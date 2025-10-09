@@ -24,9 +24,8 @@ async def scrape_meta():
 
         results = []
 
-        # ✅ Updated: Grab each ad card by the real wrapper div
-        cards = cards = await page.query_selector_all("div.x1plvlek.xryxfnj.x1gzqxud")
-
+        # Grab each ad card by wrapper
+        cards = await page.query_selector_all("div.x1plvlek.xryxfnj.x1gzqxud")
 
         for card in cards:
             ad_data = {}
@@ -43,11 +42,14 @@ async def scrape_meta():
 
             # --- Image creative ---
             img_el = await card.query_selector("img")
-            ad_data["image_url"] = await img_el.get_attribute("src") if img_el else None
+            if img_el:
+                ad_data["image_url"] = await img_el.get_attribute("src")
 
-            # --- Video creative ---
-            video_el = await card.query_selector("video source")
-            ad_data["video_url"] = await video_el.get_attribute("src") if video_el else None
+            # --- Video creative (with poster thumbnail) ---
+            video_el = await card.query_selector("video")
+            if video_el:
+                ad_data["video_url"] = await video_el.get_attribute("src")
+                ad_data["poster_url"] = await video_el.get_attribute("poster")
 
             # --- Landing page URL + CTA ---
             cta_el = await card.query_selector('a[target="_blank"][href^="http"]')
