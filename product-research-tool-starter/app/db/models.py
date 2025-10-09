@@ -1,0 +1,27 @@
+from typing import Optional
+from datetime import datetime
+from sqlmodel import SQLModel, Field, Column, JSON
+
+class AdCreative(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    platform: str
+    external_id: Optional[str] = None
+    first_seen_ts: datetime = Field(default_factory=datetime.utcnow)
+    account_name: Optional[str] = None
+    caption: Optional[str] = None
+    landing_url: Optional[str] = None
+    video_url: Optional[str] = None
+    geo: Optional[str] = None  # comma-delimited geos for simplicity
+    metrics: Optional[dict] = Field(default=None, sa_column=Column(JSON))
+    product_hash: Optional[str] = None
+    angle_tags: Optional[str] = None  # comma-delimited tags
+    embed: Optional[bytes] = None  # placeholder if you add vector store later
+    raw: Optional[dict] = Field(default=None, sa_column=Column(JSON))
+
+class OpportunityCard(SQLModel, table=True):
+    product_hash: str = Field(primary_key=True)
+    score: float = 0.0
+    price_band: Optional[str] = None
+    recommended_geos: Optional[str] = None  # comma-delimited
+    reasons: Optional[str] = None           # newline-delimited bullet points
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
