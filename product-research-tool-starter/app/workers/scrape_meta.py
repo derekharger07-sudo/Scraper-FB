@@ -13,6 +13,11 @@ async def scrape_meta():
         # Go to Meta Ad Library (example query – adjust URL for your needs)
         await page.goto("https://www.facebook.com/ads/library/?active_status=all&ad_type=all")
 
+        
+        await page.screenshot(path="meta_debug.png", full_page=True)
+        print("📸 Saved screenshot of current page to meta_debug.png")
+    
+
         results = []
 
         # Grab each ad card (wrapped in <article> or <div role="article">)
