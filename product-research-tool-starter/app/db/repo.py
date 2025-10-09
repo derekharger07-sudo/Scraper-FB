@@ -50,3 +50,23 @@ if __name__ == "__main__":
     if args.seed:
         seed_dummy_opportunities()
         print("Seeded demo opportunities")
+
+def save_ads(ad_list):
+    from .models import AdCreative
+    with get_session() as s:
+        for ad in ad_list:
+            obj = AdCreative(
+                platform=ad.get("platform"),
+                external_id=None,
+                first_seen_ts=ad.get("first_seen_ts"),
+                account_name=ad.get("account_name"),
+                caption=ad.get("caption"),
+                landing_url=ad.get("landing_url"),
+                video_url=ad.get("video_url") or ad.get("image_url"),
+                metrics={},
+                product_hash=None,
+                angle_tags=None,
+                raw=ad.get("raw")
+            )
+            s.add(obj)
+        s.commit()
