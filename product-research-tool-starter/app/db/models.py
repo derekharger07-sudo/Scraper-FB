@@ -18,6 +18,18 @@ class AdCreative(SQLModel, table=True):
     embed: Optional[bytes] = None  # placeholder if you add vector store later
     raw: Optional[dict] = Field(default=None, sa_column=Column(JSON))
 
+    # ✅ New fields for multi-keyword scraping
+    search_query: Optional[str] = None
+    country: Optional[str] = None
+
+    # ✅ New scoring fields
+    demand_score: Optional[int] = 0
+    competition_score: Optional[int] = 0
+    angle_score: Optional[int] = 0
+    geo_score: Optional[int] = 0
+    total_score: Optional[int] = 0
+
+
 class OpportunityCard(SQLModel, table=True):
     product_hash: str = Field(primary_key=True)
     score: float = 0.0
