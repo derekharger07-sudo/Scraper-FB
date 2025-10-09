@@ -1,4 +1,4 @@
-import asyncio, json
+import asyncio, json, os
 from datetime import datetime, timezone
 from typing import List, Dict, Any
 from playwright.async_api import async_playwright
@@ -9,7 +9,10 @@ from playwright.async_api import async_playwright
 async def scrape_keyword(keyword: str, max_ads: int = 30) -> List[Dict[str, Any]]:
     results: List[Dict[str, Any]] = []
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=True)
+        browser = await p.chromium.launch(
+            headless=True,
+            executable_path="/nix/store/qa9cnw4v5xkxyip6mb9kxqfq1z4x2dx1-chromium-138.0.7204.100/bin/chromium"
+        )
         context = await browser.new_context()
         page = await context.new_page()
 
