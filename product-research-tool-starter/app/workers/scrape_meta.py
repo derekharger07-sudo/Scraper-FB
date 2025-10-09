@@ -11,7 +11,12 @@ async def scrape_meta():
         page = await browser.new_page()
 
         # Go to Meta Ad Library (example query – adjust URL for your needs)
-        await page.goto("https://www.facebook.com/ads/library/?active_status=all&ad_type=all")
+        await page.goto("https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country=US&q=leggings")
+
+        # Scroll to load more ads
+        for i in range(5):
+            await page.mouse.wheel(0, 2000)
+            await page.wait_for_timeout(2000)  # wait 2s for ads to load
 
         
         await page.screenshot(path="meta_debug.png", full_page=True)
