@@ -9,7 +9,10 @@ async def scrape_meta():
     countries = ["US"]  # you can expand to ["US", "CA", "UK"]
 
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=True)
+        browser = await p.chromium.launch(
+            headless=True,
+            executable_path="/nix/store/qa9cnw4v5xkxyip6mb9kxqfq1z4x2dx1-chromium-138.0.7204.100/bin/chromium"
+        )
         page = await browser.new_page()
 
         all_results = []

@@ -1,3 +1,17 @@
+import os
+from sqlmodel import SQLModel, create_engine, Session, select
+from app.db.models import AdCreative, OpportunityCard
+
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///dev.db")
+engine = create_engine(DATABASE_URL, echo=False)
+
+def get_session():
+    return Session(engine)
+
+def init_db():
+    SQLModel.metadata.create_all(engine)
+    print("✅ Database initialized")
+
 # ✅ Final unified save_ads with scoring support
 def save_ads(ad_list: list[dict]) -> int:
     """Save scraped Meta ads into AdCreative using existing columns.
@@ -49,3 +63,8 @@ def save_ads(ad_list: list[dict]) -> int:
             saved += 1
         s.commit()
     return saved
+
+if __name__ == "__main__":
+    import sys
+    if "--init" in sys.argv:
+        init_db()
