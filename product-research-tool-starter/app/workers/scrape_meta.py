@@ -25,11 +25,8 @@ async def scrape_meta():
         results = []
 
         # ✅ Updated: Grab each ad card by the real wrapper div
-        cards = await page.query_selector_all(
-            "div.x1plvlek.xryxfnj.x1gzqxud.x178xt8z.x1lun4ml.xs00311.xpilrb4.xb9moi8."
-            "xe76qn7.x21b0me.x142aazg.x1i5p2am.x1whfx0g.xr2y4jy.x1ihp6rs.x1kmqopl."
-            "x13fuv20.x18b5jzi.x1q0q8m5.x1t7ytsu.x9f619"
-        )
+        cards = cards = await page.query_selector_all("div.x1plvlek.xryxfnj.x1gzqxud")
+
 
         for card in cards:
             ad_data = {}
