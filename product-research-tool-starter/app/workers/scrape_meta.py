@@ -89,64 +89,94 @@ async def click_all_see_more(page: Page) -> int:
 async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
     ads: List[Dict[str, Any]] = []
 
-    # Match BOTH "first screen" cards and infinite-scroll cards
-    cards = page.locator(
-        '[data-ad-preview-id], div[role="article"], div.x1n2onr6, div.x1plvlek.xryxfnj.x1gzqxud'
-    )
-    count = await cards.count()
-
-    for i in range(count):
-        card = cards.nth(i)
-        ad_data: Dict[str, Any] = {}
-
-        # Advertiser
-        try:
-            advertiser_el = card.locator('a[href*="facebook.com/"]').first
-            if await advertiser_el.count() > 0:
-                ad_data["advertiser_name"] = (await advertiser_el.inner_text()).strip()
-                ad_data["advertiser_url"] = await advertiser_el.get_attribute("href")
-        except:
-            pass
-
-        # Caption
-        try:
-            cap = card.locator('div[style*="white-space: pre-wrap"]').first
-            if await cap.count() > 0:
-                ad_data["caption"] = (await cap.inner_text()).strip()
-            else:
-                txt = (await card.inner_text()).strip()
-                ad_data["caption"] = txt[:500] if txt else None
-        except:
-            pass
-
-        # Creative (video or image)
-        try:
-            video = card.locator("video").first
-            if await video.count() > 0:
-                ad_data["video_url"] = await video.get_attribute("src")
-                ad_data["poster_url"] = await video.get_attribute("poster")
-        except:
-            pass
-        try:
-            if not ad_data.get("video_url"):
-                img = card.locator("img").first
-                if await img.count() > 0:
-                    ad_data["image_url"] = await img.get_attribute("src")
-        except:
-            pass
-
-        # Landing + CTA
-        try:
-            cta = card.locator('a[target="_blank"][href^="http"]').first
-            if await cta.count() > 0:
-                ad_data["landing_url"] = await cta.get_attribute("href")
-                ad_data["cta_text"] = (await cta.inner_text()).strip()
-        except:
-            pass
-
-        if any(ad_data.get(k) for k in ("caption", "image_url", "video_url", "landing_url")):
-            ads.append(ad_data)
-
+    # NEW APPROACH: Use JavaScript to extract ad data directly
+    extract_js = """
+    () => {
+        const images = Array.from(document.querySelectorAll('img[src*="scontent"]'));
+        const ads = [];
+        const seenAds = new Set();
+        
+        images.forEach(img => {
+            // Walk up to find ad card container
+            let current = img;
+            let depth = 0;
+            let adCard = null;
+            
+            while (current && depth < 15) {
+                const text = current.textContent?.trim() || '';
+                // Look for container with "Sponsored" text and reasonable content
+                if (text.includes('Sponsored') && text.length > 50) {
+                    adCard = current;
+                    break;
+                }
+                current = current.parentElement;
+                depth++;
+            }
+            
+            if (adCard && !seenAds.has(adCard)) {
+                seenAds.add(adCard);
+                
+                const data = {};
+                
+                // Advertiser name and URL
+                const advertiserLink = adCard.querySelector('a[href*="facebook.com/"]');
+                if (advertiserLink) {
+                    data.advertiser_name = advertiserLink.textContent?.trim();
+                    data.advertiser_url = advertiserLink.getAttribute('href');
+                }
+                
+                // Get all images (excluding small avatars)
+                const allImages = Array.from(adCard.querySelectorAll('img[src*="scontent"]'));
+                const adImages = allImages.filter(img => {
+                    const width = img.naturalWidth || parseInt(img.getAttribute('width')) || 0;
+                    return width > 100; // Filter out small avatar images
+                });
+                if (adImages.length > 0) {
+                    data.image_url = adImages[0].getAttribute('src');
+                }
+                
+                // Video
+                const video = adCard.querySelector('video');
+                if (video) {
+                    data.video_url = video.getAttribute('src') || video.querySelector('source')?.getAttribute('src');
+                    data.poster_url = video.getAttribute('poster');
+                }
+                
+                // Caption - get the main text content
+                const fullText = adCard.textContent || '';
+                const lines = fullText.split('\\n').map(l => l.trim()).filter(l => l);
+                // Filter out "Sponsored" and advertiser name
+                const caption = lines.filter(l => 
+                    l !== 'Sponsored' && 
+                    l !== data.advertiser_name &&
+                    l.length > 10
+                ).join(' ').substring(0, 500);
+                if (caption) {
+                    data.caption = caption;
+                }
+                
+                // Landing URL and CTA
+                const ctaLinks = Array.from(adCard.querySelectorAll('a[href^="http"]')).filter(a => {
+                    const href = a.getAttribute('href') || '';
+                    return !href.includes('facebook.com');
+                });
+                if (ctaLinks.length > 0) {
+                    data.landing_url = ctaLinks[0].getAttribute('href');
+                    data.cta_text = ctaLinks[0].textContent?.trim();
+                }
+                
+                // Only add if we have some useful data
+                if (data.caption || data.image_url || data.video_url || data.landing_url) {
+                    ads.push(data);
+                }
+            }
+        });
+        
+        return ads;
+    }
+    """
+    
+    ads = await page.evaluate(extract_js)
     return ads
 
 # ---------- main ----------
@@ -184,14 +214,70 @@ async def scrape_meta():
                 await accept_cookies_if_present(page)
                 await ensure_all_ads_tab(page)
 
+                # Wait for images to load (indicating ads have rendered)
+                try:
+                    await page.wait_for_selector('img[src*="scontent"]', timeout=15000)
+                    print("✅ Images loaded, ads should be visible")
+                except:
+                    print("⚠️ No images found, but continuing...")
+                
                 # 📸 Take a debug screenshot of the current page
                 await page.screenshot(path="debug.png", full_page=True)
                 print("📸 Saved screenshot of current page to debug.png")
-
-                try:
-                    await page.wait_for_selector('[data-pagelet*="AdLibrary"], [data-ad-preview-id], div[role="article"]', timeout=15000)
-                except:
-                    print("⚠️ No cards found yet; continuing anyway…")
+                
+                # 🔍 Inspect actual DOM structure to find ad card containers
+                inspect_js = """
+                () => {
+                    // Strategy: Find the smallest divs that contain ad images
+                    const images = Array.from(document.querySelectorAll('img[src*="scontent"]'));
+                    const adCards = [];
+                    const seenCards = new Set();
+                    
+                    images.forEach(img => {
+                        // Walk up the DOM tree to find a reasonable card container
+                        let current = img;
+                        let depth = 0;
+                        while (current && depth < 10) {
+                            // Check if this div looks like an ad card:
+                            // - Has some text content
+                            // - Has reasonable size
+                            // - Contains an image
+                            const textContent = current.textContent?.trim() || '';
+                            const hasText = textContent.length > 20 && textContent.length < 2000;
+                            const hasImage = current.querySelector('img[src*="scontent"]');
+                            
+                            if (hasText && hasImage && !seenCards.has(current)) {
+                                adCards.push(current);
+                                seenCards.add(current);
+                                break;
+                            }
+                            current = current.parentElement;
+                            depth++;
+                        }
+                    });
+                    
+                    if (adCards.length > 0) {
+                        const sample = adCards[0];
+                        const sampleText = sample.textContent?.substring(0, 300) || '';
+                        return {
+                            count: adCards.length,
+                            sampleHTML: sample.outerHTML.substring(0, 3000),
+                            sampleClasses: sample.className,
+                            sampleDataAttrs: Object.keys(sample.dataset),
+                            hasRole: sample.getAttribute('role'),
+                            sampleText: sampleText,
+                            tagName: sample.tagName
+                        };
+                    }
+                    return { count: 0, message: 'No ad cards found', imageCount: images.length };
+                }
+                """
+                dom_info = await page.evaluate(inspect_js)
+                print(f"🔍 DOM Inspection: {json.dumps(dom_info, indent=2)}")
+                
+                with open("dom_inspection.json", "w") as f:
+                    json.dump(dom_info, f, indent=2)
+                print("🔍 Saved DOM inspection to dom_inspection.json")
 
                 results: List[Dict[str, Any]] = []
 
