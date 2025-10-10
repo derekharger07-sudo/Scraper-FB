@@ -21,8 +21,10 @@ async def click_if_visible(page: Page, selector: str) -> bool:
     return False
 
 async def accept_cookies_if_present(page: Page):
-    # Try a few common consent button texts
-    texts = ["Allow all cookies", "Accept all", "Accept All", "Only Allow Essential", "Allow essential and optional cookies"]
+    texts = [
+        "Allow all cookies", "Accept all", "Accept All",
+        "Only Allow Essential", "Allow essential and optional cookies"
+    ]
     for t in texts:
         try:
             btn = page.get_by_role("button", name=re.compile(t, re.I))
@@ -34,7 +36,6 @@ async def accept_cookies_if_present(page: Page):
             pass
 
 async def ensure_all_ads_tab(page: Page):
-    # If the tab chips exist, force "All ads"
     try:
         chip = page.get_by_role("button", name=re.compile(r"\bAll ads\b", re.I))
         if await chip.is_visible(timeout=2000):
@@ -44,7 +45,6 @@ async def ensure_all_ads_tab(page: Page):
         pass
 
 async def smart_scroll(page: Page):
-    # Scroll inner container AND window. Ad Library often uses an inner scroller.
     js = """
     () => {
       const main = document.querySelector('div[role="main"]');
@@ -55,10 +55,8 @@ async def smart_scroll(page: Page):
     await page.evaluate(js)
 
 async def click_all_see_more(page: Page) -> int:
-    # Click all "See more ads" buttons visible in this moment
     clicked = 0
     try:
-        # 1) match by text
         buttons = page.locator("div[role='button']:has-text('See More Ads')")
         count = await buttons.count()
         for i in range(count):
@@ -71,7 +69,6 @@ async def click_all_see_more(page: Page) -> int:
             except:
                 pass
 
-        # 2) fallback: any button that literally contains "See more"
         more = page.locator("div[role='button']:has-text('See more')")
         mcount = await more.count()
         for i in range(mcount):
@@ -88,7 +85,6 @@ async def click_all_see_more(page: Page) -> int:
     return clicked
 
 def make_key(ad: Dict[str, Any]) -> Tuple:
-    # durable uniqueness: advertiser + caption + landing or creative
     return (
         (ad.get("advertiser_name") or "").strip(),
         (ad.get("caption") or "").strip(),
@@ -100,10 +96,12 @@ def make_key(ad: Dict[str, Any]) -> Tuple:
 async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
     ads: List[Dict[str, Any]] = []
 
-    # Updated selectors for current Meta Ad Library DOM
-    # Try multiple selector strategies
-    cards = page.locator('[data-ad-preview-id], div[role="article"], div.x1plvlek.xryxfnj.x1gzqxud')
+    # Match BOTH "first screen" cards and infinite-scroll cards
+    cards = page.locator(
+        '[data-ad-preview-id], div[role="article"], div.x1n2onr6, div.x1plvlek.xryxfnj.x1gzqxud'
+    )
     count = await cards.count()
+
     for i in range(count):
         card = cards.nth(i)
         ad_data: Dict[str, Any] = {}
@@ -119,18 +117,16 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
 
         # Caption
         try:
-            # many captions live in divs with pre-wrap
             cap = card.locator('div[style*="white-space: pre-wrap"]').first
             if await cap.count() > 0:
                 ad_data["caption"] = (await cap.inner_text()).strip()
             else:
-                # fallback: grab a smaller chunk of the card text
                 txt = (await card.inner_text()).strip()
                 ad_data["caption"] = txt[:500] if txt else None
         except:
             pass
 
-        # Creative
+        # Creative (video or image)
         try:
             video = card.locator("video").first
             if await video.count() > 0:
@@ -146,7 +142,7 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
         except:
             pass
 
-        # Landing + CTA (often a link to l.facebook.com redirector)
+        # Landing + CTA
         try:
             cta = card.locator('a[target="_blank"][href^="http"]').first
             if await cta.count() > 0:
@@ -155,7 +151,6 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
         except:
             pass
 
-        # only add if we have something meaningful
         if any(ad_data.get(k) for k in ("caption", "image_url", "video_url", "landing_url")):
             ads.append(ad_data)
 
@@ -165,7 +160,6 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
 
 async def scrape_meta():
     async with async_playwright() as p:
-        # Use config for Chromium path + add stealth settings
         browser = await p.chromium.launch(
             headless=True,
             executable_path=CHROMIUM_BIN,
@@ -189,16 +183,14 @@ async def scrape_meta():
 
         for query in SEARCH_QUERIES:
             for country in COUNTRIES:
-                url = f"https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country={country}&q={query}"
+                url = f"https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country={country}&q={query}"
                 print(f"\n🌍 Scraping {query!r} in {country} → {url}")
                 await page.goto(url, wait_until="domcontentloaded")
                 await page.wait_for_timeout(2500)
 
-                # handle overlays
                 await accept_cookies_if_present(page)
                 await ensure_all_ads_tab(page)
 
-                # wait for first batch of cards or timeout (try multiple selectors)
                 try:
                     await page.wait_for_selector('[data-pagelet*="AdLibrary"], [data-ad-preview-id], div[role="article"]', timeout=15000)
                 except:
@@ -206,17 +198,29 @@ async def scrape_meta():
 
                 seen: set = set()
                 results: List[Dict[str, Any]] = []
-                stalled = 0
 
+                # ✅ NEW: grab first batch immediately
+                first_batch = await extract_ads_from_page(page)
+                for ad in first_batch:
+                    key = make_key(ad)
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    ad["search_query"] = query
+                    ad["country"] = country
+                    ad_scored = score_ad(ad)
+                    save_ads([ad_scored])
+                    results.append(ad_scored)
+                print(f"📥 Initial load captured {len(first_batch)} ads for {query}/{country}")
+
+                stalled = 0
                 while len(results) < MAX_ADS_PER_QUERY and stalled < 3:
-                    # Scroll & expand more ads
                     await smart_scroll(page)
                     await page.wait_for_timeout(random.randint(1200, 2200))
                     clicked = await click_all_see_more(page)
                     if clicked:
                         print(f"👉 Clicked {clicked} 'See more ads' button(s)")
 
-                    # Extract
                     batch = await extract_ads_from_page(page)
                     new = 0
                     for ad in batch:
@@ -225,19 +229,14 @@ async def scrape_meta():
                             continue
                         seen.add(key)
 
-                        # attach context & score
                         ad["search_query"] = query
                         ad["country"] = country
                         ad_scored = score_ad(ad)
-
-                        # save one-by-one (so we don't lose progress if blocked)
                         save_ads([ad_scored])
                         results.append(ad_scored)
                         new += 1
 
                     print(f"📊 Collected {len(results)} ads so far for {query}/{country} (+{new} new)")
-
-                    # end condition: no growth
                     stalled = stalled + 1 if new == 0 else 0
 
                 print(f"✅ Done {query}/{country}: saved {len(results)}")
