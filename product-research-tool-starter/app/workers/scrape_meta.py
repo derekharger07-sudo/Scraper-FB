@@ -84,13 +84,6 @@ async def click_all_see_more(page: Page) -> int:
         pass
     return clicked
 
-def make_key(ad: Dict[str, Any]) -> Tuple:
-    return (
-        (ad.get("advertiser_name") or "").strip(),
-        (ad.get("caption") or "").strip(),
-        (ad.get("landing_url") or ad.get("video_url") or ad.get("image_url") or "").strip()
-    )
-
 # ---------- extraction ----------
 
 async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
@@ -191,21 +184,20 @@ async def scrape_meta():
                 await accept_cookies_if_present(page)
                 await ensure_all_ads_tab(page)
 
+                # 📸 Take a debug screenshot of the current page
+                await page.screenshot(path="debug.png", full_page=True)
+                print("📸 Saved screenshot of current page to debug.png")
+
                 try:
                     await page.wait_for_selector('[data-pagelet*="AdLibrary"], [data-ad-preview-id], div[role="article"]', timeout=15000)
                 except:
                     print("⚠️ No cards found yet; continuing anyway…")
 
-                seen: set = set()
                 results: List[Dict[str, Any]] = []
 
                 # ✅ NEW: grab first batch immediately
                 first_batch = await extract_ads_from_page(page)
                 for ad in first_batch:
-                    key = make_key(ad)
-                    if key in seen:
-                        continue
-                    seen.add(key)
                     ad["search_query"] = query
                     ad["country"] = country
                     ad_scored = score_ad(ad)
@@ -224,11 +216,6 @@ async def scrape_meta():
                     batch = await extract_ads_from_page(page)
                     new = 0
                     for ad in batch:
-                        key = make_key(ad)
-                        if key in seen:
-                            continue
-                        seen.add(key)
-
                         ad["search_query"] = query
                         ad["country"] = country
                         ad_scored = score_ad(ad)
