@@ -12,10 +12,9 @@ def init_db():
     SQLModel.metadata.create_all(engine)
     print("✅ Database initialized")
 
-# ✅ Final unified save_ads with scoring support
+# ✅ save_ads without deduplication
 def save_ads(ad_list: list[dict]) -> int:
     """Save scraped Meta ads into AdCreative using existing columns.
-    - Dedupes on (platform, landing_url, video_url)
     - Stores search_query, country
     - Stores scoring fields
     - Stashes full dict in `raw`
@@ -29,15 +28,6 @@ def save_ads(ad_list: list[dict]) -> int:
 
             # Skip if nothing useful
             if not landing_url and not video_url and not ad.get("caption"):
-                continue
-
-            # Simple dedupe
-            q = select(AdCreative).where(
-                AdCreative.platform == platform,
-                AdCreative.landing_url == landing_url,
-                AdCreative.video_url == video_url
-            )
-            if s.exec(q).first():
                 continue
 
             row = AdCreative(
