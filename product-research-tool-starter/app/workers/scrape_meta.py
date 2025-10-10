@@ -89,61 +89,55 @@ async def click_all_see_more(page: Page) -> int:
 async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
     ads: List[Dict[str, Any]] = []
 
-    # Match BOTH "first screen" cards and infinite-scroll cards
-    cards = page.locator(
-        '[data-ad-preview-id], div[role="article"], div.x1n2onr6, div.x1plvlek.xryxfnj.x1gzqxud'
-    )
-    count = await cards.count()
-
-    for i in range(count):
-        card = cards.nth(i)
-        ad_data: Dict[str, Any] = {}
-
-        # Advertiser
-        try:
-            advertiser_el = card.locator('a[href*="facebook.com/"]').first
-            if await advertiser_el.count() > 0:
-                ad_data["advertiser_name"] = (await advertiser_el.inner_text()).strip()
-                ad_data["advertiser_url"] = await advertiser_el.get_attribute("href")
-        except:
-            pass
-
-        # Caption
-        try:
-            cap = card.locator('div[style*="white-space: pre-wrap"]').first
-            if await cap.count() > 0:
-                ad_data["caption"] = (await cap.inner_text()).strip()
-            else:
-                txt = (await card.inner_text()).strip()
-                ad_data["caption"] = txt[:500] if txt else None
-        except:
-            pass
-
-        # Creative (video or image)
-        try:
-            video = card.locator("video").first
-            if await video.count() > 0:
-                ad_data["video_url"] = await video.get_attribute("src")
-                ad_data["poster_url"] = await video.get_attribute("poster")
-        except:
-            pass
-        try:
-            if not ad_data.get("video_url"):
-                img = card.locator("img").first
-                if await img.count() > 0:
-                    ad_data["image_url"] = await img.get_attribute("src")
-        except:
-            pass
-
-        # Landing + CTA
-        try:
-            cta = card.locator('a[target="_blank"][href^="http"]').first
-            if await cta.count() > 0:
-                ad_data["landing_url"] = await cta.get_attribute("href")
-                ad_data["cta_text"] = (await cta.inner_text()).strip()
-        except:
-            pass
-
+    # Extract ad data directly using JavaScript (Meta uses obfuscated/changing classes)
+    # Strategy: find divs with images + FB links, then extract data from each
+    raw_ads = await page.evaluate('''() => {
+        const allDivs = Array.from(document.querySelectorAll('div'));
+        const adDivs = allDivs.filter(div => {
+            const hasImg = div.querySelector('img') !== null;
+            const hasFbLink = div.querySelector('a[href*="facebook.com"]') !== null;
+            const hasText = (div.textContent || '').length > 50;
+            return hasImg && hasFbLink && hasText;
+        });
+        
+        return adDivs.map(div => {
+            const ad = {};
+            
+            // Advertiser
+            const fbLink = div.querySelector('a[href*="facebook.com/"]');
+            if (fbLink) {
+                ad.advertiser_name = fbLink.textContent.trim();
+                ad.advertiser_url = fbLink.href;
+            }
+            
+            // Caption (look for pre-wrap style divs)
+            const captionDiv = div.querySelector('div[style*="white-space: pre-wrap"]');
+            ad.caption = captionDiv ? captionDiv.textContent.trim() : div.textContent.substring(0, 500).trim();
+            
+            // Video
+            const video = div.querySelector('video');
+            if (video) {
+                ad.video_url = video.src;
+                ad.poster_url = video.poster;
+            } else {
+                // Image fallback
+                const img = div.querySelector('img');
+                if (img) ad.image_url = img.src;
+            }
+            
+            // Landing URL / CTA
+            const ctaLink = div.querySelector('a[target="_blank"][href^="http"]');
+            if (ctaLink) {
+                ad.landing_url = ctaLink.href;
+                ad.cta_text = ctaLink.textContent.trim();
+            }
+            
+            return ad;
+        });
+    }''')
+    
+    # JavaScript already extracted all data - just filter and add to list
+    for ad_data in raw_ads:
         if any(ad_data.get(k) for k in ("caption", "image_url", "video_url", "landing_url")):
             ads.append(ad_data)
 
@@ -189,9 +183,9 @@ async def scrape_meta():
                 print("📸 Saved screenshot of current page to debug.png")
 
                 try:
-                    await page.wait_for_selector('[data-pagelet*="AdLibrary"], [data-ad-preview-id], div[role="article"]', timeout=15000)
+                    await page.wait_for_selector('img', timeout=15000)
                 except:
-                    print("⚠️ No cards found yet; continuing anyway…")
+                    print("⚠️ No images loaded yet; continuing anyway…")
 
                 results: List[Dict[str, Any]] = []
 
