@@ -20,3 +20,8 @@ def load_list(path: str):
 SEARCH_QUERIES = load_list("keywords.txt") or ["leggings", "supplements", "gaming chair"]
 COUNTRIES = load_list("countries.txt") or ["US"]
 MAX_ADS_PER_QUERY = int(os.getenv("MAX_ADS_PER_QUERY", "100"))
+
+# 🔎 Debug prints
+print("🔎 Loaded queries:", SEARCH_QUERIES)
+print("🔎 Loaded countries:", COUNTRIES)
+print("🔎 Max ads per query:", MAX_ADS_PER_QUERY)
