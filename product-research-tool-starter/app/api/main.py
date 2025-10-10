@@ -51,7 +51,7 @@ def health():
 @app.get("/opportunities", response_model=List[OpportunityCardOut])
 def get_opportunities():
     with get_session() as s:
-        rows = s.exec(select(OpportunityCard).order_by(OpportunityCard.score.desc())).all()
+        rows = s.exec(select(OpportunityCard).order_by(desc(OpportunityCard.score))).all()
         return [to_out(r) for r in rows]
 
 # ✅ Improved endpoint: fetch ads with filters + sorting + pagination
@@ -72,8 +72,10 @@ def get_ads(
         if country:
             stmt = stmt.where(AdCreative.country == country)
 
-        if min_score:
-            stmt = stmt.where(AdCreative.total_score >= min_score)
+        if min_score is not None:
+            stmt = stmt.where(
+                (AdCreative.total_score != None) & (AdCreative.total_score >= min_score)
+            )
 
         stmt = stmt.order_by(desc(AdCreative.total_score)).offset(offset).limit(limit)
         rows = s.exec(stmt).all()

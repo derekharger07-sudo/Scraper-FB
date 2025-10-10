@@ -1,123 +1,104 @@
 import asyncio
-import json
 import random
 from playwright.async_api import async_playwright
-from app.db.repo import save_ads   # DB save helper
-from app.scoring.ad_scoring import score_ad   # ✅ scoring function
+from app.db.repo import save_ads
+from app.scoring.ad_scoring import score_ad
 
+SEARCH_QUERIES = ["leggings", "supplements", "gaming chair"]
+COUNTRIES = ["US", "CA", "GB"]
+
+MAX_ADS_PER_QUERY = 500   # cap to prevent infinite loop
 
 async def scrape_meta():
-    queries = ["leggings", "supplements", "gaming chair"]   # ✅ add your keywords here
-    countries = ["US"]  # expand to ["US", "CA", "UK"]
-
     async with async_playwright() as p:
-        # 🚀 launch with visible browser + spoofed UA
-        browser = await p.chromium.launch(headless=False, slow_mo=50)
+        browser = await p.chromium.launch(
+            headless=True,
+            executable_path="/nix/store/qa9cnw4v5xkxyip6mb9kxqfq1z4x2dx1-chromium-138.0.7204.100/bin/chromium"
+        )
         context = await browser.new_context(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-            viewport={"width": 1366, "height": 768},
-            locale="en-US",
-            timezone_id="America/New_York"
+            viewport={"width": 1280, "height": 900},
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                       "AppleWebKit/537.36 (KHTML, like Gecko) "
+                       "Chrome/120.0.0.0 Safari/537.36"
         )
         page = await context.new_page()
 
-        all_results = []
+        grand_total = 0
 
-        for query in queries:
-            for country in countries:
-                url = f"https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country={country}&q={query}"
-                print(f"\n🌍 Scraping {query!r} ads in {country} → {url}")
+        for query in SEARCH_QUERIES:
+            for country in COUNTRIES:
+                url = f"https://www.facebook.com/ads/library/?q={query}&country={country}"
+                print(f"\n🌍 Scraping {query} ({country}) → {url}")
                 await page.goto(url)
+                await page.wait_for_timeout(5000)
 
-                # wait until first ads appear
-                await page.wait_for_selector("div[role='article']", timeout=15000)
-
-                ads_seen = set()
-                results = []
-                last_height = 0
+                seen_ads = set()
                 stalled_rounds = 0
-                max_ads = 500
+                last_count = 0
 
-                # 🔄 scroll until stall
-                while len(results) < max_ads and stalled_rounds < 3:
-                    # 🖱️ simulate human scroll
-                    await page.mouse.wheel(0, random.randint(400, 800))
-                    await page.wait_for_timeout(random.randint(3000, 8000))
+                while len(seen_ads) < MAX_ADS_PER_QUERY and stalled_rounds < 3:
+                    # Scroll like a human
+                    await page.mouse.wheel(0, random.randint(600, 1200))
+                    await page.wait_for_timeout(random.randint(2000, 4000))
 
-                    # 👆 click "See More Ads" buttons if present
-                    buttons = await page.query_selector_all("div[role='button']")
-                    for btn in buttons:
+                    # Click "See More Ads" buttons
+                    buttons = await page.locator("text=See More Ads").all()
+                    for b in buttons:
                         try:
-                            txt = await btn.inner_text()
-                            if "See More" in txt:
-                                await btn.click()
-                                print("👉 Clicked 'See More Ads'")
-                                await page.wait_for_timeout(random.randint(3000, 6000))
+                            await b.click()
+                            await page.wait_for_timeout(2000)
                         except:
                             pass
 
-                    # grab all ads so far (broader selector)
-                    cards = await page.query_selector_all("div[role='article'], div.x1lliihq")
-                    print(f"🔎 Found {len(cards)} ad cards currently visible")
+                    # Extract ads
+                    ads = await page.locator('div[role="article"]').all()
+                    for ad in ads:
+                        try:
+                            advertiser = await ad.locator("a[role=link]").nth(0).inner_text()
+                        except:
+                            advertiser = None
+                        try:
+                            caption = await ad.inner_text()
+                        except:
+                            caption = None
+                        try:
+                            image_url = await ad.locator("img").nth(0).get_attribute("src")
+                        except:
+                            image_url = None
+                        try:
+                            video_url = await ad.locator("video").nth(0).get_attribute("src")
+                        except:
+                            video_url = None
 
-                    new_count = 0
-                    for card in cards:
-                        ad_data = {}
+                        ad_obj = {
+                            "advertiser": advertiser,
+                            "caption": caption,
+                            "image_url": image_url,
+                            "video_url": video_url,
+                            "search_query": query,
+                            "country": country
+                        }
 
-                        advertiser_el = await card.query_selector('a[href*="facebook.com/"]')
-                        if advertiser_el:
-                            ad_data["advertiser_name"] = await advertiser_el.inner_text()
-                            ad_data["advertiser_url"] = await advertiser_el.get_attribute("href")
+                        ad_id = hash(str(ad_obj))
+                        if ad_id not in seen_ads:
+                            seen_ads.add(ad_id)
+                            ad_obj.update(score_ad(ad_obj))
+                            save_ads([ad_obj])
 
-                        caption_el = await card.query_selector('div[style*="white-space: pre-wrap"]')
-                        ad_data["caption"] = await caption_el.inner_text() if caption_el else None
+                    print(f"📊 {len(seen_ads)} ads collected so far for {query}/{country}")
 
-                        img_el = await card.query_selector("img")
-                        if img_el:
-                            ad_data["image_url"] = await img_el.get_attribute("src")
-
-                        video_el = await card.query_selector("video")
-                        if video_el:
-                            ad_data["video_url"] = await video_el.get_attribute("src")
-                            ad_data["poster_url"] = await video_el.get_attribute("poster")
-
-                        cta_el = await card.query_selector('a[target="_blank"][href^="http"]')
-                        if cta_el:
-                            ad_data["landing_url"] = await cta_el.get_attribute("href")
-                            ad_data["cta_text"] = await cta_el.inner_text()
-
-                        ad_data["search_query"] = query
-                        ad_data["country"] = country
-
-                        ad_data = score_ad(ad_data)
-
-                        unique_key = (ad_data.get("caption"), ad_data.get("advertiser_url"))
-                        if unique_key not in ads_seen:
-                            ads_seen.add(unique_key)
-                            results.append(ad_data)
-                            new_count += 1
-
-                    print(f"📊 {len(results)} unique ads collected so far for {query} ({country})")
-
-                    # stop if no new ads
-                    new_height = await page.evaluate("document.body.scrollHeight")
-                    if new_height == last_height or new_count == 0:
+                    # Check if stalled
+                    if len(seen_ads) == last_count:
                         stalled_rounds += 1
-                        print(f"⏹️ No new ads this round (stall {stalled_rounds}/3)")
                     else:
                         stalled_rounds = 0
-                    last_height = new_height
+                        last_count = len(seen_ads)
 
-                saved = save_ads(results)
-                print(f"✅ Finished scraping {query} ({country}) → {saved} ads saved\n")
-                all_results.extend(results)
+                print(f"✅ Finished {query}/{country} → {len(seen_ads)} ads saved")
+                grand_total += len(seen_ads)
 
-        print(f"\n🎉 Finished all queries → {len(all_results)} ads total")
-        if all_results:
-            print("📌 Example ads:", json.dumps(all_results[:3], indent=2))
-
+        print(f"\n🎉 GRAND TOTAL: {grand_total} ads scraped across all queries/countries")
         await browser.close()
-
 
 if __name__ == "__main__":
     asyncio.run(scrape_meta())
