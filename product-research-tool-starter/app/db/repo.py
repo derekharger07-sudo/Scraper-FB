@@ -12,12 +12,13 @@ def init_db():
     SQLModel.metadata.create_all(engine)
     print("✅ Database initialized")
 
-# ✅ save_ads without deduplication
+# ✅ save_ads with deduplication
 def save_ads(ad_list: list[dict]) -> int:
     """Save scraped Meta ads into AdCreative using existing columns.
     - Stores search_query, country
     - Stores scoring fields
     - Stashes full dict in `raw`
+    - Deduplicates based on platform, landing_url, and video_url
     """
     saved = 0
     with get_session() as s:
@@ -29,6 +30,18 @@ def save_ads(ad_list: list[dict]) -> int:
             # Skip if nothing useful
             if not landing_url and not video_url and not ad.get("caption"):
                 continue
+
+            # Check if ad already exists (deduplication)
+            existing = s.exec(
+                select(AdCreative).where(
+                    AdCreative.platform == platform,
+                    AdCreative.landing_url == landing_url,
+                    AdCreative.video_url == video_url
+                )
+            ).first()
+            
+            if existing:
+                continue  # Skip duplicate
 
             row = AdCreative(
                 platform=platform,
