@@ -30,7 +30,7 @@ outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd /home/runner/workspace/product-research-tool-starter && python -m uvicorn app.api.main:app --host 0.0.0.0 --port 5000"
+args = "cd product-research-tool-starter && uvicorn app.api.main:app --host 0.0.0.0 --port 5000 --reload"
 waitForPort = 5000
 
 [[workflows.workflow]]
@@ -58,7 +58,3 @@ args = "Server"
 [[ports]]
 localPort = 5000
 externalPort = 80
-
-[[ports]]
-localPort = 8000
-externalPort = 8000
