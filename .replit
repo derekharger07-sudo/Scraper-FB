@@ -12,7 +12,7 @@ language = "python3"
 requiredFiles = [".replit", "replit.nix"]
 
 [deployment]
-run = ["python3", "main.py"]
+run = ["uvicorn", "app.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 deploymentTarget = "cloudrun"
 
 [agent]
@@ -20,6 +20,31 @@ expertMode = true
 
 [workflows]
 runButton = "Project"
+
+[[workflows.workflow]]
+name = "Server"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd /home/runner/workspace/product-research-tool-starter && python -m uvicorn app.api.main:app --host 0.0.0.0 --port 5000"
+waitForPort = 5000
+
+[[workflows.workflow]]
+name = "Server"
+mode = "parallel"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd product-research-tool-starter && PYTHONPATH=/home/runner/workspace/product-research-tool-starter uvicorn app.api.main:app --host 0.0.0.0 --port 5000"
+waitForPort = 5000
 
 [[workflows.workflow]]
 name = "Project"
@@ -30,18 +55,6 @@ author = "agent"
 task = "workflow.run"
 args = "Server"
 
-[[workflows.workflow]]
-name = "Server"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd product-research-tool-starter && uvicorn app.api.main:app --host 0.0.0.0 --port 5000"
-waitForPort = 5000
-
-[workflows.workflow.metadata]
-outputType = "webview"
-
 [[ports]]
 localPort = 5000
 externalPort = 80
@@ -49,3 +62,7 @@ externalPort = 80
 [[ports]]
 localPort = 8000
 externalPort = 8000
+
+[[ports]]
+localPort = 33585
+externalPort = 3000
