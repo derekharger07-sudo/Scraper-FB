@@ -38,6 +38,9 @@ class AdCreative(SQLModel, table=True):
     geo_score: Optional[int] = 0
     total_score: Optional[int] = 0
 
+    # 💻 Traffic Intelligence (NEW)
+    monthly_visits: Optional[int] = 0  # <-- added field for SimilarWeb data
+
     # 🆕 Creative-level fingerprint tracking
     creative_hash: Optional[str] = Field(default=None, index=True)
     creative_variant_count: int = Field(default=1)  # how many duplicates/variants of this creative were seen
