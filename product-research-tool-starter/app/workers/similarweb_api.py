@@ -4,7 +4,6 @@ import requests
 # 🔑 Your RapidAPI credentials
 RAPIDAPI_KEY = os.getenv("RAPIDAPI_KEY", "0021f31222mshc787216197e8947p13e89bjsn11276befd073")
 BASE_URL = "https://similarweb12.p.rapidapi.com/v2/website-analytics/"
-
 HEADERS = {
     "x-rapidapi-key": RAPIDAPI_KEY,
     "x-rapidapi-host": "similarweb12.p.rapidapi.com",
@@ -13,7 +12,7 @@ HEADERS = {
 
 def get_monthly_visits(domain: str) -> dict:
     """
-    Fetch ONLY monthly visit data for a given domain using your Similarweb12 API plan.
+    Fetch ONLY monthly visit data for a given domain using your SimilarWeb12 (ULTRA) subscription.
     """
     params = {"domain": domain}
 
@@ -26,18 +25,10 @@ def get_monthly_visits(domain: str) -> dict:
         if data.get("status") == "success":
             visits = data.get("visitsTotalCount")
 
-        result = {
-            "domain": domain,
-            "monthly_visits": visits
-        }
-
+        result = {"domain": domain, "monthly_visits": visits}
         print(f"✅ {domain} — Monthly Visits: {visits}")
         return result
 
-    except requests.exceptions.HTTPError as e:
-        print(f"❌ HTTP error fetching monthly visits for {domain}: {e}")
-        return {"domain": domain, "monthly_visits": None}
-
-    except Exception as e:
-        print(f"❌ General error fetching monthly visits for {domain}: {e}")
+    except requests.exceptions.RequestException as e:
+        print(f"❌ Error fetching monthly visits for {domain}: {e}")
         return {"domain": domain, "monthly_visits": None}
