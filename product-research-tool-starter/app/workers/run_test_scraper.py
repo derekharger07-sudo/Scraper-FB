@@ -175,6 +175,10 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                 // ✅ Improved Landing URL + CTA extraction
                 const ctaLinks = Array.from(adCard.querySelectorAll('a[href^="http"]')).filter(a => {
                     const href = a.getAttribute('href') || '';
+                    // Include Facebook redirect links but exclude Facebook pages/profiles
+                    if (href.includes('.facebook.com/') && href.includes('.php?u=')) {
+                        return true; // Keep redirect links like l.facebook.com/l.php?u=... or 1.facebook.com/1.php?u=...
+                    }
                     return !href.includes('facebook.com/ads/library') &&
                            !href.includes('facebook.com/profile') &&
                            !href.includes('facebook.com/pages/') &&
@@ -183,8 +187,8 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                 if (ctaLinks.length > 0) {
                     let rawUrl = ctaLinks[0].getAttribute('href') || '';
 
-                    // 🧠 Handle redirect links (l.facebook.com/l.php?u=...)
-                    if (rawUrl.includes('l.facebook.com/l.php?u=')) {
+                    // 🧠 Handle redirect links (l.facebook.com/l.php?u=... or 1.facebook.com/1.php?u=...)
+                    if (rawUrl.includes('.facebook.com/') && rawUrl.includes('.php?u=')) {
                         const match = rawUrl.match(/u=([^&]+)/);
                         if (match && match[1]) {
                             rawUrl = decodeURIComponent(match[1]);
