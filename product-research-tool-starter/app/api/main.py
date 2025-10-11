@@ -50,6 +50,7 @@ class AdCreativeOut(BaseModel):
     total_score: Optional[int]
     creative_variant_count: Optional[int]
     creative_hash: Optional[str]
+    monthly_visits: Optional[int]
     raw: Optional[dict]
 
 
