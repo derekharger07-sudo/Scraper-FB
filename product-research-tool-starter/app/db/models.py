@@ -1,12 +1,20 @@
 from typing import Optional
-from datetime import datetime
+from datetime import datetime, date
 from sqlmodel import SQLModel, Field, Column, JSON
 
 class AdCreative(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     platform: str
     external_id: Optional[str] = None
+
+    # 🕓 Lifetime tracking fields
+    started_running_on: Optional[date] = None  # from "Started running on..."
     first_seen_ts: datetime = Field(default_factory=datetime.utcnow)
+    last_seen_ts: datetime = Field(default_factory=datetime.utcnow)
+    is_active: bool = True
+    days_running: Optional[int] = 0
+
+    # 🧠 Core ad data
     account_name: Optional[str] = None
     caption: Optional[str] = None
     landing_url: Optional[str] = None
@@ -18,11 +26,11 @@ class AdCreative(SQLModel, table=True):
     embed: Optional[bytes] = None  # placeholder if you add vector store later
     raw: Optional[dict] = Field(default=None, sa_column=Column(JSON))
 
-    # ✅ New fields for multi-keyword scraping
+    # 🔍 Multi-keyword scraping
     search_query: Optional[str] = None
     country: Optional[str] = None
 
-    # ✅ New scoring fields
+    # 🧮 Scoring fields
     demand_score: Optional[int] = 0
     competition_score: Optional[int] = 0
     angle_score: Optional[int] = 0
