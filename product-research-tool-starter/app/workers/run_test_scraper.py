@@ -10,7 +10,7 @@ from app.db.repo import save_ads
 from app.scoring.ad_scoring import score_ad
 from app.config import CHROMIUM_BIN, SEARCH_QUERIES, COUNTRIES
 from app.db import Session, engine
-from app.models.ads import Ad
+from app.db.models import AdCreative
 
 # ---------- settings ----------
 MAX_TEST_ADS = 50
@@ -292,7 +292,8 @@ async def run_test_scrape():
         print(f"\n🎯 TEST complete — scraped {total_ads} ads total!")
 
         with Session(engine) as session:
-            count = session.query(Ad).count()
+            from sqlmodel import select, func
+            count = session.exec(select(func.count()).select_from(AdCreative)).one()
             print(f"📊 Ads now stored in DB: {count}")
 
 if __name__ == "__main__":
