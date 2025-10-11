@@ -6,5 +6,6 @@ authors = ["Your Name <you@example.com>"]
 requires-python = ">=3.11"
 dependencies = [
     "python-dateutil>=2.9.0.post0",
+    "requests>=2.32.5",
     "sqlmodel>=0.0.27",
 ]
