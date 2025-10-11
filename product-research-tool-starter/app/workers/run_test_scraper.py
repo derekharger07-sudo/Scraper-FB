@@ -19,11 +19,15 @@ MAX_TEST_ADS = 50
 
 # ---------- 🆕 creative hash ----------
 def creative_fingerprint(ad: Dict[str, Any]) -> Optional[str]:
-    """Generate a stable fingerprint for a creative (video/image URL)."""
-    creative_url = ad.get("video_url") or ad.get("image_url") or ""
-    if not creative_url:
+    """Generate a stable hash for a creative using its video/image/caption content."""
+    key = (
+        (ad.get("video_url") or "") +
+        (ad.get("image_url") or "") +
+        (ad.get("caption") or "")
+    ).strip()
+    if not key:
         return None
-    return hashlib.md5(creative_url.encode()).hexdigest()
+    return hashlib.md5(key.encode("utf-8")).hexdigest()
 
 
 # ---------- date parsing ----------

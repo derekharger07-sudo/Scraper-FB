@@ -1,4 +1,5 @@
 import os
+import hashlib
 from sqlmodel import SQLModel, create_engine, Session, select
 from sqlalchemy import text  # ✅ NEW: Import for SQL query
 from app.db.models import AdCreative, OpportunityCard
@@ -12,6 +13,17 @@ def get_session():
 def init_db():
     SQLModel.metadata.create_all(engine)
     print("✅ Database initialized")
+
+def make_creative_hash(ad: dict) -> str:
+    """Generate a stable hash for a creative using its video/image/caption content."""
+    key = (
+        (ad.get("video_url") or "") +
+        (ad.get("image_url") or "") +
+        (ad.get("caption") or "")
+    ).strip()
+    if not key:
+        return ""
+    return hashlib.md5(key.encode("utf-8")).hexdigest()
 
 # ✅ save_ads with deduplication and lifetime tracking
 def save_ads(ad_list: list[dict]) -> int:
@@ -51,6 +63,9 @@ def save_ads(ad_list: list[dict]) -> int:
                 s.add(existing)
                 continue
 
+            # Calculate creative hash for variant detection
+            creative_hash = make_creative_hash(ad)
+            
             row = AdCreative(
                 platform=platform,
                 external_id=None,
@@ -66,6 +81,9 @@ def save_ads(ad_list: list[dict]) -> int:
                 # 🕓 Lifetime tracking fields
                 started_running_on=ad.get("started_running_on"),
                 days_running=ad.get("days_running", 0),
+
+                # 🎨 Creative tracking
+                creative_hash=creative_hash,
 
                 # ✅ scoring fields
                 demand_score=ad.get("demand_score"),
