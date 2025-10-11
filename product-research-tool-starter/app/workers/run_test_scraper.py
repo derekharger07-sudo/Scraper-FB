@@ -18,8 +18,8 @@ MAX_TEST_ADS = 50
 
 # ---------- date parsing ----------
 
-def parse_ad_start_date(date_str: str) -> tuple[date | None, int]:
-    """Parse 'Started running on [date]' and return (date, days_running)"""
+def parse_ad_start_date(date_str: str) -> tuple[str | None, int]:
+    """Parse 'Started running on [date]' and return (ISO date string, days_running)"""
     if not date_str:
         return None, 0
     
@@ -27,7 +27,8 @@ def parse_ad_start_date(date_str: str) -> tuple[date | None, int]:
         # Parse various date formats like "October 8, 2024" or "Oct 8, 2024"
         start_date = date_parser.parse(date_str).date()
         days_running = (date.today() - start_date).days
-        return start_date, days_running
+        # Return ISO string instead of date object for JSON serialization
+        return start_date.isoformat(), days_running
     except:
         return None, 0
 
@@ -157,10 +158,22 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                 const fullText = adCard.textContent || '';
                 const lines = fullText.split('\\n').map(l => l.trim()).filter(l => l);
                 
-                // Extract "Started running on" date
-                const startedMatch = fullText.match(/Started running on (.+?)(?:\\n|$)/i);
-                if (startedMatch) {
-                    data.started_running_on = startedMatch[1].trim();
+                // Extract "Started running on" date - search in parent container and siblings
+                let containerToSearch = adCard.parentElement;
+                let searchDepth = 0;
+                while (containerToSearch && searchDepth < 5) {
+                    const containerText = containerToSearch.textContent || '';
+                    const startedMatch = containerText.match(/Started running on\\s+([A-Za-z]+\\s+\\d{1,2},\\s+\\d{4})/i);
+                    if (startedMatch) {
+                        data.started_running_on = startedMatch[1].trim();
+                        const fullMatch = containerText.match(/Started running on[^\\n·]+(·[^\\n]+)?/i);
+                        if (fullMatch) {
+                            data.raw_runtime_text = fullMatch[0].trim();
+                        }
+                        break;
+                    }
+                    containerToSearch = containerToSearch.parentElement;
+                    searchDepth++;
                 }
                 
                 const caption = lines.filter(l => 

@@ -178,19 +178,22 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                 const fullText = adCard.textContent || '';
                 const lines = fullText.split('\\n').map(l => l.trim()).filter(l => l);
                 
-                // Extract "Started running on" date from span elements
-                const spans = Array.from(adCard.querySelectorAll('span'));
-                for (const span of spans) {
-                    const spanText = span.textContent || '';
-                    if (spanText.includes('Started running on')) {
-                        data.raw_runtime_text = spanText.trim();
-                        // Extract date using regex - matches formats like "Oct 10, 2025" or "October 10, 2025"
-                        const dateMatch = spanText.match(/Started running on\\s+([A-Za-z]+\\s+\\d{1,2},\\s+\\d{4})/);
-                        if (dateMatch) {
-                            data.started_running_on = dateMatch[1].trim();
+                // Extract "Started running on" date - search in parent container
+                let containerToSearch = adCard.parentElement;
+                let searchDepth = 0;
+                while (containerToSearch && searchDepth < 5) {
+                    const containerText = containerToSearch.textContent || '';
+                    const startedMatch = containerText.match(/Started running on\\s+([A-Za-z]+\\s+\\d{1,2},\\s+\\d{4})/i);
+                    if (startedMatch) {
+                        data.started_running_on = startedMatch[1].trim();
+                        const fullMatch = containerText.match(/Started running on[^\\n·]+(·[^\\n]+)?/i);
+                        if (fullMatch) {
+                            data.raw_runtime_text = fullMatch[0].trim();
                         }
                         break;
                     }
+                    containerToSearch = containerToSearch.parentElement;
+                    searchDepth++;
                 }
                 
                 // Filter out "Sponsored", advertiser name, and runtime text from caption
