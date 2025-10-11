@@ -15,7 +15,7 @@ from app.db.models import AdCreative
 from sqlmodel import select, func
 
 # ---------- settings ----------
-MAX_TEST_ADS = 50
+MAX_TEST_ADS = 100
 
 # ---------- 🆕 creative hash ----------
 def normalize_media_url(url: str) -> str:
