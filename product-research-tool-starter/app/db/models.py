@@ -2,6 +2,7 @@ from typing import Optional
 from datetime import datetime, date
 from sqlmodel import SQLModel, Field, Column, JSON
 
+
 class AdCreative(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     platform: str
@@ -36,6 +37,10 @@ class AdCreative(SQLModel, table=True):
     angle_score: Optional[int] = 0
     geo_score: Optional[int] = 0
     total_score: Optional[int] = 0
+
+    # 🆕 Creative-level fingerprint tracking
+    creative_hash: Optional[str] = Field(default=None, index=True)
+    creative_variant_count: int = Field(default=1)  # how many duplicates/variants of this creative were seen
 
 
 class OpportunityCard(SQLModel, table=True):

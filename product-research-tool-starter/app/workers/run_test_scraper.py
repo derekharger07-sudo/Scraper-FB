@@ -2,6 +2,7 @@ import asyncio
 import json
 import random
 import re
+import hashlib  # 🆕 for creative fingerprint
 from datetime import datetime, date
 from typing import Dict, Any, List, Optional
 from dateutil import parser as date_parser
@@ -11,12 +12,21 @@ from app.scoring.ad_scoring import score_ad
 from app.config import CHROMIUM_BIN, SEARCH_QUERIES, COUNTRIES
 from app.db import Session, engine
 from app.db.models import AdCreative
+from sqlmodel import select, func
 
 # ---------- settings ----------
 MAX_TEST_ADS = 50
 
-# ---------- date parsing ----------
+# ---------- 🆕 creative hash ----------
+def creative_fingerprint(ad: Dict[str, Any]) -> Optional[str]:
+    """Generate a stable fingerprint for a creative (video/image URL)."""
+    creative_url = ad.get("video_url") or ad.get("image_url") or ""
+    if not creative_url:
+        return None
+    return hashlib.md5(creative_url.encode()).hexdigest()
 
+
+# ---------- date parsing ----------
 def parse_ad_start_date(date_str: str) -> tuple[Optional[str], int]:
     """Parse 'Started running on [date]' and return (ISO date string, days_running)"""
     if not date_str:
@@ -31,7 +41,6 @@ def parse_ad_start_date(date_str: str) -> tuple[Optional[str], int]:
 
 
 # ---------- helpers ----------
-
 async def click_if_visible(page: Page, selector: str) -> bool:
     try:
         el = page.locator(selector).first
@@ -111,10 +120,8 @@ async def click_all_see_more(page: Page) -> int:
     return clicked
 
 
-# ---------- 🆕 product name extraction ----------
-
+# ---------- product name extraction ----------
 async def extract_product_name_from_url(page: Page, url: str) -> Optional[str]:
-    """Try to extract product name from landing page (Shopify / eCom friendly)"""
     if not url or "facebook.com" in url:
         return None
 
@@ -151,7 +158,6 @@ async def extract_product_name_from_url(page: Page, url: str) -> Optional[str]:
             except:
                 continue
 
-        # Shopify-specific JS var
         if not product_name:
             try:
                 product_name = await new_page.evaluate(
@@ -160,7 +166,6 @@ async def extract_product_name_from_url(page: Page, url: str) -> Optional[str]:
             except:
                 pass
 
-        # fallback <title>
         if not product_name:
             title_el = await new_page.query_selector("title")
             if title_el:
@@ -181,7 +186,6 @@ async def extract_product_name_from_url(page: Page, url: str) -> Optional[str]:
 
 
 # ---------- extraction ----------
-
 async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
     extract_js = """
     () => {
@@ -230,7 +234,6 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                 const fullText = adCard.textContent || '';
                 const lines = fullText.split('\\n').map(l => l.trim()).filter(l => l);
 
-                // Extract "Started running on" date
                 let containerToSearch = adCard.parentElement;
                 let searchDepth = 0;
                 while (containerToSearch && searchDepth < 5) {
@@ -255,7 +258,6 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
 
                 const ctaLinks = Array.from(adCard.querySelectorAll('a[href^="http"]')).filter(a => {
                     const href = a.getAttribute('href') || '';
-                    // Include Facebook redirect links but exclude Facebook pages/profiles
                     if (href.includes('.facebook.com/') && href.includes('.php?u=')) {
                         return true;
                     }
@@ -267,7 +269,6 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                 if (ctaLinks.length > 0) {
                     let rawUrl = ctaLinks[0].getAttribute('href') || '';
 
-                    // Handle redirect links (l.facebook.com/l.php?u=... or 1.facebook.com/1.php?u=...)
                     if (rawUrl.includes('.facebook.com/') && rawUrl.includes('.php?u=')) {
                         const match = rawUrl.match(/u=([^&]+)/);
                         if (match && match[1]) {
@@ -275,7 +276,6 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                         }
                     }
 
-                    // Clean tracking params
                     rawUrl = rawUrl.replace(/(\?|&)fbclid=[^&]+/g, '').replace(/(\?|&)utm_[^&]+/g, '');
 
                     data.landing_url = rawUrl;
@@ -295,7 +295,6 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
 
 
 # ---------- main test runner ----------
-
 async def run_test_scrape():
     async with async_playwright() as p:
         browser = await p.chromium.launch(
@@ -339,10 +338,10 @@ async def run_test_scrape():
                 except:
                     print("⚠️ No images found, continuing...")
 
-                # First batch
                 results: List[Dict[str, Any]] = []
                 batch = await extract_ads_from_page(page)
                 new_count = 0
+
                 for ad in batch:
                     if total_ads >= MAX_TEST_ADS:
                         break
@@ -350,13 +349,27 @@ async def run_test_scrape():
                     ad["search_query"] = query
                     ad["country"] = country
 
-                    # lifetime tracking
                     if ad.get("started_running_on"):
                         start_date, days_running = parse_ad_start_date(ad["started_running_on"])
                         ad["started_running_on"] = start_date
                         ad["days_running"] = days_running
 
-                    # product name
+                    # 🆕 creative hash + variant check
+                    ad["creative_hash"] = creative_fingerprint(ad)
+                    if ad["creative_hash"]:
+                        with Session(engine) as session:
+                            existing = session.exec(
+                                select(AdCreative).where(AdCreative.creative_hash == ad["creative_hash"])
+                            ).first()
+                            if existing:
+                                existing.creative_variant_count = (existing.creative_variant_count or 1) + 1
+                                session.add(existing)
+                                session.commit()
+                                print(f"🌀 Duplicate creative found → variant +1 ({existing.creative_variant_count})")
+                                continue
+                            else:
+                                ad["creative_variant_count"] = 1
+
                     if ad.get("landing_url"):
                         product_name = await extract_product_name_from_url(page, ad["landing_url"])
                         if product_name:
@@ -368,65 +381,14 @@ async def run_test_scrape():
                     total_ads += 1
                     new_count += 1
 
-                    # gentle throttle
                     await asyncio.sleep(random.uniform(0.5, 1.0))
 
                 print(f"📥 Initial load captured {len(batch)} ads (saved {new_count}, total {total_ads})")
 
-                # Continue scrolling until cap reached
-                stalled = 0
-                while total_ads < MAX_TEST_ADS and stalled < 3:
-                    await smart_scroll(page)
-                    await page.wait_for_timeout(random.randint(1200, 2000))
-                    clicked = await click_all_see_more(page)
-                    if clicked:
-                        print(f"👉 Clicked {clicked} 'See more ads' button(s)")
-
-                    batch = await extract_ads_from_page(page)
-                    if not batch:
-                        stalled += 1
-                        continue
-
-                    new_count = 0
-                    for ad in batch:
-                        if total_ads >= MAX_TEST_ADS:
-                            break
-
-                        ad["search_query"] = query
-                        ad["country"] = country
-
-                        if ad.get("started_running_on"):
-                            start_date, days_running = parse_ad_start_date(ad["started_running_on"])
-                            ad["started_running_on"] = start_date
-                            ad["days_running"] = days_running
-
-                        if ad.get("landing_url"):
-                            product_name = await extract_product_name_from_url(page, ad["landing_url"])
-                            if product_name:
-                                ad["product_name"] = product_name
-
-                        ad_scored = score_ad(ad)
-                        save_ads([ad_scored])
-                        results.append(ad_scored)
-                        total_ads += 1
-                        new_count += 1
-
-                        await asyncio.sleep(random.uniform(0.5, 1.0))
-
-                    print(f"📊 Collected +{new_count} ads this scroll (total {total_ads})")
-                    stalled = stalled + 1 if new_count == 0 else 0
-
-                print(f"✅ Done {query}/{country}: saved {len(results)}")
-                # move to next query/country or stop if cap hit
-                if total_ads >= MAX_TEST_ADS:
-                    break
-
         await browser.close()
         print(f"\n🎯 TEST complete — scraped {total_ads} ads total!")
 
-        # optional: show DB count
         with Session(engine) as session:
-            from sqlmodel import select, func
             count = session.exec(select(func.count()).select_from(AdCreative)).one()
             print(f"📊 Ads now stored in DB: {count}")
 
