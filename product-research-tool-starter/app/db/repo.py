@@ -12,14 +12,17 @@ def init_db():
     SQLModel.metadata.create_all(engine)
     print("✅ Database initialized")
 
-# ✅ save_ads with deduplication
+# ✅ save_ads with deduplication and lifetime tracking
 def save_ads(ad_list: list[dict]) -> int:
     """Save scraped Meta ads into AdCreative using existing columns.
     - Stores search_query, country
     - Stores scoring fields
+    - Stores lifetime tracking: started_running_on, days_running
     - Stashes full dict in `raw`
     - Deduplicates based on platform, landing_url, and video_url
+    - Updates last_seen_ts for existing ads
     """
+    from datetime import datetime
     saved = 0
     with get_session() as s:
         for ad in ad_list:
@@ -41,7 +44,11 @@ def save_ads(ad_list: list[dict]) -> int:
             ).first()
             
             if existing:
-                continue  # Skip duplicate
+                # Update last_seen_ts for existing ad to track when it was last active
+                existing.last_seen_ts = datetime.utcnow()
+                existing.is_active = True
+                s.add(existing)
+                continue
 
             row = AdCreative(
                 platform=platform,
@@ -52,8 +59,12 @@ def save_ads(ad_list: list[dict]) -> int:
                 video_url=video_url,
                 metrics={"cta_text": ad.get("cta_text")},
                 raw=ad,  # stash full original dict
-                search_query=ad.get("search_query"),  # ✅ new field
-                country=ad.get("country"),            # ✅ new field
+                search_query=ad.get("search_query"),
+                country=ad.get("country"),
+                
+                # 🕓 Lifetime tracking fields
+                started_running_on=ad.get("started_running_on"),
+                days_running=ad.get("days_running", 0),
 
                 # ✅ scoring fields
                 demand_score=ad.get("demand_score"),
