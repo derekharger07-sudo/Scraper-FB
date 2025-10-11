@@ -18,11 +18,23 @@ from sqlmodel import select, func
 MAX_TEST_ADS = 50
 
 # ---------- 🆕 creative hash ----------
+def normalize_media_url(url: str) -> str:
+    """Normalize video/image URLs by removing tracking parameters."""
+    if not url:
+        return ""
+    # Remove tracking params - keep only base URL
+    base = url.split('?')[0] if '?' in url else url
+    return base
+
 def creative_fingerprint(ad: Dict[str, Any]) -> Optional[str]:
     """Generate a stable hash for a creative using its video/image/caption content."""
+    # Normalize URLs to remove tracking parameters
+    video_url = normalize_media_url(ad.get("video_url") or "")
+    image_url = normalize_media_url(ad.get("image_url") or "")
+    
     key = (
-        (ad.get("video_url") or "") +
-        (ad.get("image_url") or "") +
+        video_url +
+        image_url +
         (ad.get("caption") or "")
     ).strip()
     if not key:

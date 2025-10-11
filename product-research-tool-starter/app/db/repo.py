@@ -14,11 +14,25 @@ def init_db():
     SQLModel.metadata.create_all(engine)
     print("✅ Database initialized")
 
+def normalize_media_url(url: str) -> str:
+    """Normalize video/image URLs by removing tracking parameters."""
+    if not url:
+        return ""
+    # Remove common tracking params: _nc_gid, _nc_zt, oh, oe, ccb, efg
+    import re
+    # Keep only the base URL up to the first ? and essential params
+    base = url.split('?')[0] if '?' in url else url
+    return base
+
 def make_creative_hash(ad: dict) -> str:
     """Generate a stable hash for a creative using its video/image/caption content."""
+    # Normalize URLs to remove tracking parameters
+    video_url = normalize_media_url(ad.get("video_url") or "")
+    image_url = normalize_media_url(ad.get("image_url") or "")
+    
     key = (
-        (ad.get("video_url") or "") +
-        (ad.get("image_url") or "") +
+        video_url +
+        image_url +
         (ad.get("caption") or "")
     ).strip()
     if not key:
@@ -47,12 +61,19 @@ def save_ads(ad_list: list[dict]) -> int:
             if not landing_url and not video_url and not ad.get("caption"):
                 continue
 
+            # Calculate creative hash for variant detection (with normalized URLs)
+            creative_hash = make_creative_hash(ad)
+            
+            # Normalize video URL for deduplication (remove tracking params)
+            normalized_video_url = normalize_media_url(video_url)
+
             # Check if ad already exists (deduplication)
+            # True duplicate = same platform + landing_url + normalized video
             existing = s.exec(
                 select(AdCreative).where(
                     AdCreative.platform == platform,
                     AdCreative.landing_url == landing_url,
-                    AdCreative.video_url == video_url
+                    AdCreative.video_url.like(f"{normalized_video_url}%") if normalized_video_url else False
                 )
             ).first()
 
@@ -61,10 +82,8 @@ def save_ads(ad_list: list[dict]) -> int:
                 existing.last_seen_ts = datetime.utcnow()
                 existing.is_active = True
                 s.add(existing)
+                print(f"🔄 Duplicate ad found → updating last_seen for '{existing.account_name}'")
                 continue
-
-            # Calculate creative hash for variant detection
-            creative_hash = make_creative_hash(ad)
             
             row = AdCreative(
                 platform=platform,
