@@ -6,6 +6,7 @@ from fastapi import FastAPI, Query, BackgroundTasks
 from pydantic import BaseModel
 from typing import List, Optional
 from sqlmodel import select, desc
+from sqlalchemy import or_, String   # ✅ added for smarter keyword search
 from app.db.repo import get_session, init_db
 from app.db.models import OpportunityCard, AdCreative
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,11 +19,12 @@ app = FastAPI(title="Product Research Tool — Thin Slice API")
 
 # ✅ enable CORS so your React frontend can call the backend
 app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],   # for dev: allow all origins (lock down later if needed)
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    CORSMiddleware(
+        allow_origins=["*"],   # for dev: allow all origins (lock down later if needed)
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 )
 
 # ---------- MODELS ----------
@@ -80,7 +82,7 @@ def get_opportunities():
 # ✅ Improved endpoint: fetch ads with filters + sorting + pagination
 @app.get("/ads", response_model=List[AdCreativeOut])
 def get_ads(
-    search_query: Optional[str] = Query(None, description="Filter by search keyword"),
+    search_query: Optional[str] = Query(None, description="Filter by keyword or brand name"),
     country: Optional[str] = Query(None, description="Filter by country"),
     min_score: Optional[int] = Query(None, description="Minimum total score"),
     limit: int = 20,
@@ -89,8 +91,17 @@ def get_ads(
     with get_session() as s:
         stmt = select(AdCreative)
 
+        # ✅ Smarter search: partial match across caption, brand, and keywords
         if search_query:
-            stmt = stmt.where(AdCreative.search_query == search_query)
+            like_pattern = f"%{search_query}%"
+            stmt = stmt.where(
+                or_(
+                    AdCreative.search_query.ilike(like_pattern),
+                    AdCreative.account_name.ilike(like_pattern),
+                    AdCreative.caption.ilike(like_pattern),
+                    AdCreative.raw.cast(String).ilike(like_pattern),
+                )
+            )
 
         if country:
             stmt = stmt.where(AdCreative.country == country)
