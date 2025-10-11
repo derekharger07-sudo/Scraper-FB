@@ -65,17 +65,20 @@ def save_ads(ad_list: list[dict]) -> int:
             creative_hash = make_creative_hash(ad)
             
             # Normalize video URL for deduplication (remove tracking params)
-            normalized_video_url = normalize_media_url(video_url)
+            normalized_video_url = normalize_media_url(video_url) if video_url else ""
 
             # Check if ad already exists (deduplication)
             # True duplicate = same platform + landing_url + normalized video
-            existing = s.exec(
-                select(AdCreative).where(
-                    AdCreative.platform == platform,
-                    AdCreative.landing_url == landing_url,
-                    AdCreative.video_url.like(f"{normalized_video_url}%") if normalized_video_url else False
-                )
-            ).first()
+            if normalized_video_url:
+                existing = s.exec(
+                    select(AdCreative).where(
+                        AdCreative.platform == platform,
+                        AdCreative.landing_url == landing_url,
+                        AdCreative.video_url.like(f"{normalized_video_url}%")
+                    )
+                ).first()
+            else:
+                existing = None
 
             if existing:
                 # Update last_seen_ts for existing ad to track when it was last active
