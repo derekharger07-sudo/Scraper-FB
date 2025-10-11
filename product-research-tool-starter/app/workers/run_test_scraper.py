@@ -3,8 +3,9 @@ import asyncio
 import json
 import random
 import re
-from datetime import datetime
+from datetime import datetime, date
 from typing import Dict, Any, List
+from dateutil import parser as date_parser
 from playwright.async_api import async_playwright, Page
 from app.db.repo import save_ads
 from app.scoring.ad_scoring import score_ad
@@ -14,6 +15,21 @@ from app.db.models import AdCreative
 
 # ---------- settings ----------
 MAX_TEST_ADS = 50
+
+# ---------- date parsing ----------
+
+def parse_ad_start_date(date_str: str) -> tuple[date | None, int]:
+    """Parse 'Started running on [date]' and return (date, days_running)"""
+    if not date_str:
+        return None, 0
+    
+    try:
+        # Parse various date formats like "October 8, 2024" or "Oct 8, 2024"
+        start_date = date_parser.parse(date_str).date()
+        days_running = (date.today() - start_date).days
+        return start_date, days_running
+    except:
+        return None, 0
 
 # ---------- helpers ----------
 
@@ -263,6 +279,13 @@ async def run_test_scrape():
                         break
                     ad["search_query"] = query
                     ad["country"] = country
+                    
+                    # Parse start date and calculate days_running
+                    if ad.get("started_running_on"):
+                        start_date, days_running = parse_ad_start_date(ad["started_running_on"])
+                        ad["started_running_on"] = start_date
+                        ad["days_running"] = days_running
+                    
                     ad_scored = score_ad(ad)
                     save_ads([ad_scored])
                     results.append(ad_scored)
@@ -283,6 +306,13 @@ async def run_test_scrape():
                             break
                         ad["search_query"] = query
                         ad["country"] = country
+                        
+                        # Parse start date and calculate days_running
+                        if ad.get("started_running_on"):
+                            start_date, days_running = parse_ad_start_date(ad["started_running_on"])
+                            ad["started_running_on"] = start_date
+                            ad["days_running"] = days_running
+                        
                         ad_scored = score_ad(ad)
                         save_ads([ad_scored])
                         results.append(ad_scored)
