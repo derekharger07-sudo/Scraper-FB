@@ -235,6 +235,29 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
 
                     data.landing_url = rawUrl;
                     data.cta_text = ctaLinks[0].textContent?.trim() || null;
+                } else {
+                    // Fallback: Extract URLs from plain text  
+                    const httpIndex = fullText.toLowerCase().indexOf('http');
+                    const wwwIndex = fullText.toLowerCase().indexOf('www.');
+                    let startIndex = -1;
+                    
+                    if (httpIndex >= 0 && (wwwIndex < 0 || httpIndex < wwwIndex)) {
+                        startIndex = httpIndex;
+                    } else if (wwwIndex >= 0) {
+                        startIndex = wwwIndex;
+                    }
+                    
+                    if (startIndex >= 0) {
+                        let endIndex = fullText.indexOf(' ', startIndex);
+                        if (endIndex < 0) endIndex = fullText.indexOf('\\n', startIndex);
+                        if (endIndex < 0) endIndex = fullText.length;
+                        
+                        let extractedUrl = fullText.substring(startIndex, endIndex).trim().toLowerCase();
+                        if (!extractedUrl.startsWith('http')) {
+                            extractedUrl = 'https://' + extractedUrl;
+                        }
+                        data.landing_url = extractedUrl;
+                    }
                 }
                 
                 // Only add if we have some useful data

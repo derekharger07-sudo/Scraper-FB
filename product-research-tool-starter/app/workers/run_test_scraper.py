@@ -243,10 +243,30 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
 
                 const ctaLinks = Array.from(adCard.querySelectorAll('a[href^="http"]')).filter(a => {
                     const href = a.getAttribute('href') || '';
-                    return !href.includes('facebook.com');
+                    // Include Facebook redirect links but exclude Facebook pages/profiles
+                    if (href.includes('.facebook.com/') && href.includes('.php?u=')) {
+                        return true;
+                    }
+                    return !href.includes('facebook.com/ads/library') &&
+                           !href.includes('facebook.com/profile') &&
+                           !href.includes('facebook.com/pages/') &&
+                           !href.includes('facebook.com/');
                 });
                 if (ctaLinks.length > 0) {
-                    data.landing_url = ctaLinks[0].getAttribute('href');
+                    let rawUrl = ctaLinks[0].getAttribute('href') || '';
+                    
+                    // Handle redirect links (l.facebook.com/l.php?u=... or 1.facebook.com/1.php?u=...)
+                    if (rawUrl.includes('.facebook.com/') && rawUrl.includes('.php?u=')) {
+                        const match = rawUrl.match(/u=([^&]+)/);
+                        if (match && match[1]) {
+                            rawUrl = decodeURIComponent(match[1]);
+                        }
+                    }
+                    
+                    // Clean tracking params
+                    rawUrl = rawUrl.replace(/(\?|&)fbclid=[^&]+/g, '').replace(/(\?|&)utm_[^&]+/g, '');
+                    
+                    data.landing_url = rawUrl;
                     data.cta_text = ctaLinks[0].textContent?.trim();
                 }
 
