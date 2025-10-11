@@ -1,48 +1,38 @@
-# run_test_scraper.py
 import asyncio
 import json
 import random
 import re
-from datetime import datetime, date
-from typing import Dict, Any, List
-from dateutil import parser as date_parser
-from playwright.async_api import async_playwright, Page
+from datetime import datetime
+from typing import Dict, Any, List, Tuple, Optional
+from urllib.parse import unquote, urlparse, parse_qs
+from playwright.async_api import async_playwright, Page, Locator
 from app.db.repo import save_ads
 from app.scoring.ad_scoring import score_ad
 from app.config import CHROMIUM_BIN, SEARCH_QUERIES, COUNTRIES
-from app.db import Session, engine
-from app.db.models import AdCreative
 
-# ---------- settings ----------
-MAX_TEST_ADS = 50
-
-# ---------- date parsing ----------
-
-def parse_ad_start_date(date_str: str) -> tuple[str | None, int]:
-    """Parse 'Started running on [date]' and return (ISO date string, days_running)"""
-    if not date_str:
-        return None, 0
-    
-    try:
-        # Parse various date formats like "October 8, 2024" or "Oct 8, 2024"
-        start_date = date_parser.parse(date_str).date()
-        days_running = (date.today() - start_date).days
-        # Return ISO string instead of date object for JSON serialization
-        return start_date.isoformat(), days_running
-    except:
-        return None, 0
+# ---------- SETTINGS ----------
+MAX_TEST_ADS = 50  # 👈 total cap for testing
 
 # ---------- helpers ----------
 
-async def click_if_visible(page: Page, selector: str) -> bool:
+def compute_run_time(ad: Dict[str, Any]) -> None:
+    date_str = ad.get("started_running_on")
+    if not date_str:
+        return
     try:
-        el = page.locator(selector).first
-        if await el.is_visible(timeout=1000):
-            await el.click()
-            return True
-    except:
+        parsed_date = None
+        for fmt in ["%b %d, %Y", "%B %d, %Y"]:
+            try:
+                parsed_date = datetime.strptime(date_str, fmt)
+                break
+            except ValueError:
+                continue
+        if parsed_date:
+            days_running = (datetime.utcnow() - parsed_date).days
+            ad["started_running_on"] = parsed_date.date().isoformat()
+            ad["days_running"] = days_running
+    except Exception:
         pass
-    return False
 
 async def accept_cookies_if_present(page: Page):
     texts = [
@@ -92,7 +82,6 @@ async def click_all_see_more(page: Page) -> int:
                     await page.wait_for_timeout(1200)
             except:
                 pass
-
         more = page.locator("div[role='button']:has-text('See more')")
         mcount = await more.count()
         for i in range(mcount):
@@ -147,7 +136,9 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                     const width = img.naturalWidth || parseInt(img.getAttribute('width')) || 0;
                     return width > 100;
                 });
-                if (adImages.length > 0) data.image_url = adImages[0].getAttribute('src');
+                if (adImages.length > 0) {
+                    data.image_url = adImages[0].getAttribute('src');
+                }
 
                 const video = adCard.querySelector('video');
                 if (video) {
@@ -157,8 +148,7 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
 
                 const fullText = adCard.textContent || '';
                 const lines = fullText.split('\\n').map(l => l.trim()).filter(l => l);
-                
-                // Extract "Started running on" date - search in parent container and siblings
+
                 let containerToSearch = adCard.parentElement;
                 let searchDepth = 0;
                 while (containerToSearch && searchDepth < 5) {
@@ -167,27 +157,45 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                     if (startedMatch) {
                         data.started_running_on = startedMatch[1].trim();
                         const fullMatch = containerText.match(/Started running on[^\\n·]+(·[^\\n]+)?/i);
-                        if (fullMatch) {
-                            data.raw_runtime_text = fullMatch[0].trim();
-                        }
+                        if (fullMatch) data.raw_runtime_text = fullMatch[0].trim();
                         break;
                     }
                     containerToSearch = containerToSearch.parentElement;
                     searchDepth++;
                 }
-                
+
                 const caption = lines.filter(l => 
-                    l !== 'Sponsored' && l !== data.advertiser_name && l.length > 10 && !l.startsWith('Started running on')
+                    l !== 'Sponsored' &&
+                    l !== data.advertiser_name &&
+                    !l.includes('Started running on') &&
+                    l.length > 10
                 ).join(' ').substring(0, 500);
                 if (caption) data.caption = caption;
 
+                // ✅ Improved Landing URL + CTA extraction
                 const ctaLinks = Array.from(adCard.querySelectorAll('a[href^="http"]')).filter(a => {
                     const href = a.getAttribute('href') || '';
-                    return !href.includes('facebook.com');
+                    return !href.includes('facebook.com/ads/library') &&
+                           !href.includes('facebook.com/profile') &&
+                           !href.includes('facebook.com/pages/') &&
+                           !href.includes('facebook.com/');
                 });
                 if (ctaLinks.length > 0) {
-                    data.landing_url = ctaLinks[0].getAttribute('href');
-                    data.cta_text = ctaLinks[0].textContent?.trim();
+                    let rawUrl = ctaLinks[0].getAttribute('href') || '';
+
+                    // 🧠 Handle redirect links (l.facebook.com/l.php?u=...)
+                    if (rawUrl.includes('l.facebook.com/l.php?u=')) {
+                        const match = rawUrl.match(/u=([^&]+)/);
+                        if (match && match[1]) {
+                            rawUrl = decodeURIComponent(match[1]);
+                        }
+                    }
+
+                    // 🧹 Clean tracking params
+                    rawUrl = rawUrl.replace(/(\?|&)fbclid=[^&]+/g, '').replace(/(\?|&)utm_[^&]+/g, '');
+
+                    data.landing_url = rawUrl;
+                    data.cta_text = ctaLinks[0].textContent?.trim() || null;
                 }
 
                 if (data.caption || data.image_url || data.video_url || data.landing_url) {
@@ -201,9 +209,10 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
     ads = await page.evaluate(extract_js)
     return ads
 
-# ---------- main test runner ----------
+# ---------- main ----------
 
-async def run_test_scrape():
+async def scrape_meta():
+    total_ads = 0  # 👈 keep count
     async with async_playwright() as p:
         browser = await p.chromium.launch(
             headless=True,
@@ -216,16 +225,11 @@ async def run_test_scrape():
         )
         context = await browser.new_context(
             viewport={"width": 1366, "height": 850},
-            user_agent=(
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/120.0.0.0 Safari/537.36"
-            )
+            user_agent=("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                        "AppleWebKit/537.36 (KHTML, like Gecko) "
+                        "Chrome/120.0.0.0 Safari/537.36")
         )
         page = await context.new_page()
-
-        total_ads = 0
-        print(f"🚀 Running TEST scrape (max {MAX_TEST_ADS} ads)")
 
         for query in SEARCH_QUERIES:
             for country in COUNTRIES:
@@ -246,72 +250,27 @@ async def run_test_scrape():
                 except:
                     print("⚠️ No images found, continuing...")
 
-                await page.screenshot(path="debug.png", full_page=True)
-                print("📸 Saved screenshot of current page to debug.png")
-
-                inspect_js = """
-                () => {
-                    const images = Array.from(document.querySelectorAll('img[src*="scontent"]'));
-                    const adCards = [];
-                    const seenCards = new Set();
-                    images.forEach(img => {
-                        let current = img;
-                        let depth = 0;
-                        while (current && depth < 10) {
-                            const textContent = current.textContent?.trim() || '';
-                            const hasText = textContent.length > 20 && textContent.length < 2000;
-                            const hasImage = current.querySelector('img[src*="scontent"]');
-                            if (hasText && hasImage && !seenCards.has(current)) {
-                                adCards.push(current);
-                                seenCards.add(current);
-                                break;
-                            }
-                            current = current.parentElement;
-                            depth++;
-                        }
-                    });
-                    if (adCards.length > 0) {
-                        const sample = adCards[0];
-                        return {
-                            count: adCards.length,
-                            sampleHTML: sample.outerHTML.substring(0, 3000),
-                            sampleText: sample.textContent?.substring(0, 200)
-                        };
-                    }
-                    return { count: 0 };
-                }
-                """
-                dom_info = await page.evaluate(inspect_js)
-                print(f"🔍 DOM Inspection: {json.dumps(dom_info, indent=2)}")
-
-                results: List[Dict[str, Any]] = []
-
                 first_batch = await extract_ads_from_page(page)
                 for ad in first_batch:
                     if total_ads >= MAX_TEST_ADS:
                         break
                     ad["search_query"] = query
                     ad["country"] = country
-                    
-                    # Parse start date and calculate days_running
-                    if ad.get("started_running_on"):
-                        start_date, days_running = parse_ad_start_date(ad["started_running_on"])
-                        ad["started_running_on"] = start_date
-                        ad["days_running"] = days_running
-                    
+                    compute_run_time(ad)
                     ad_scored = score_ad(ad)
                     save_ads([ad_scored])
-                    results.append(ad_scored)
                     total_ads += 1
-                print(f"📥 Initial load captured {len(first_batch)} ads (total so far: {total_ads})")
 
+                print(f"📥 First batch captured, total so far: {total_ads}")
                 stalled = 0
+
                 while total_ads < MAX_TEST_ADS and stalled < 3:
                     await smart_scroll(page)
                     await page.wait_for_timeout(random.randint(1200, 2200))
                     clicked = await click_all_see_more(page)
                     if clicked:
-                        print(f"👉 Clicked {clicked} 'See more ads' button(s)")
+                        print(f"👉 Clicked {clicked} 'See more ads'")
+
                     batch = await extract_ads_from_page(page)
                     new = 0
                     for ad in batch:
@@ -319,32 +278,20 @@ async def run_test_scrape():
                             break
                         ad["search_query"] = query
                         ad["country"] = country
-                        
-                        # Parse start date and calculate days_running
-                        if ad.get("started_running_on"):
-                            start_date, days_running = parse_ad_start_date(ad["started_running_on"])
-                            ad["started_running_on"] = start_date
-                            ad["days_running"] = days_running
-                        
+                        compute_run_time(ad)
                         ad_scored = score_ad(ad)
                         save_ads([ad_scored])
-                        results.append(ad_scored)
-                        new += 1
                         total_ads += 1
-                    print(f"📊 Collected {len(results)} ads so far (+{new} new)")
+                        new += 1
+                    print(f"📊 {new} new ads collected (total {total_ads})")
                     stalled = stalled + 1 if new == 0 else 0
 
-                print(f"✅ Done {query}/{country}: saved {len(results)} ads")
+                print(f"✅ Done {query}/{country}: total so far {total_ads}")
                 if total_ads >= MAX_TEST_ADS:
                     break
 
+        print(f"\n🎯 TEST COMPLETE — scraped {total_ads} total ads")
         await browser.close()
-        print(f"\n🎯 TEST complete — scraped {total_ads} ads total!")
-
-        with Session(engine) as session:
-            from sqlmodel import select, func
-            count = session.exec(select(func.count()).select_from(AdCreative)).one()
-            print(f"📊 Ads now stored in DB: {count}")
 
 if __name__ == "__main__":
-    asyncio.run(run_test_scrape())
+    asyncio.run(scrape_meta())
