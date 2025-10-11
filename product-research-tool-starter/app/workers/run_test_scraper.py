@@ -1,4 +1,3 @@
-```python
 import asyncio
 import json
 import random
@@ -393,7 +392,8 @@ async def run_test_scrape():
                                     if domain in domain_cache:
                                         ad["monthly_visits"] = domain_cache[domain]
                                     else:
-                                        traffic_data = await get_monthly_visits(domain)  # Ensure async call
+                                        # Run sync function in thread pool to avoid blocking
+                                        traffic_data = await asyncio.to_thread(get_monthly_visits, domain)
                                         ad["monthly_visits"] = traffic_data.get("monthly_visits")
                                         domain_cache[domain] = ad["monthly_visits"]
                                         if ad["monthly_visits"]:
@@ -427,4 +427,3 @@ async def run_test_scrape():
 
 if __name__ == "__main__":
     asyncio.run(run_test_scrape())
-```
