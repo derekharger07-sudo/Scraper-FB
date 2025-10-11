@@ -1,5 +1,6 @@
 import os
 from sqlmodel import SQLModel, create_engine, Session, select
+from sqlalchemy import text  # ✅ NEW: Import for SQL query
 from app.db.models import AdCreative, OpportunityCard
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///dev.db")
@@ -42,7 +43,7 @@ def save_ads(ad_list: list[dict]) -> int:
                     AdCreative.video_url == video_url
                 )
             ).first()
-            
+
             if existing:
                 # Update last_seen_ts for existing ad to track when it was last active
                 existing.last_seen_ts = datetime.utcnow()
@@ -61,7 +62,7 @@ def save_ads(ad_list: list[dict]) -> int:
                 raw=ad,  # stash full original dict
                 search_query=ad.get("search_query"),
                 country=ad.get("country"),
-                
+
                 # 🕓 Lifetime tracking fields
                 started_running_on=ad.get("started_running_on"),
                 days_running=ad.get("days_running", 0),
@@ -76,6 +77,19 @@ def save_ads(ad_list: list[dict]) -> int:
             s.add(row)
             saved += 1
         s.commit()
+
+        # ✅ NEW: Update creative_variant_count after saving all ads
+        s.execute(text("""
+            UPDATE adcreative
+            SET creative_variant_count = (
+                SELECT COUNT(*)
+                FROM adcreative AS a2
+                WHERE a2.creative_hash = adcreative.creative_hash
+            )
+            WHERE creative_hash IS NOT NULL;
+        """))
+        s.commit()
+
     return saved
 
 if __name__ == "__main__":
