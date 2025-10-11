@@ -2,37 +2,46 @@ import asyncio
 import json
 import random
 import re
-from datetime import datetime
-from typing import Dict, Any, List, Tuple, Optional
-from urllib.parse import unquote, urlparse, parse_qs
-from playwright.async_api import async_playwright, Page, Locator
+from datetime import datetime, date
+from typing import Dict, Any, List, Optional
+from dateutil import parser as date_parser
+from playwright.async_api import async_playwright, Page
 from app.db.repo import save_ads
 from app.scoring.ad_scoring import score_ad
 from app.config import CHROMIUM_BIN, SEARCH_QUERIES, COUNTRIES
+from app.db import Session, engine
+from app.db.models import AdCreative
 
-# ---------- SETTINGS ----------
-MAX_TEST_ADS = 50  # 👈 total cap for testing
+# ---------- settings ----------
+MAX_TEST_ADS = 50
+
+# ---------- date parsing ----------
+
+def parse_ad_start_date(date_str: str) -> tuple[Optional[str], int]:
+    """Parse 'Started running on [date]' and return (ISO date string, days_running)"""
+    if not date_str:
+        return None, 0
+
+    try:
+        start_date = date_parser.parse(date_str).date()
+        days_running = (date.today() - start_date).days
+        return start_date.isoformat(), days_running
+    except:
+        return None, 0
+
 
 # ---------- helpers ----------
 
-def compute_run_time(ad: Dict[str, Any]) -> None:
-    date_str = ad.get("started_running_on")
-    if not date_str:
-        return
+async def click_if_visible(page: Page, selector: str) -> bool:
     try:
-        parsed_date = None
-        for fmt in ["%b %d, %Y", "%B %d, %Y"]:
-            try:
-                parsed_date = datetime.strptime(date_str, fmt)
-                break
-            except ValueError:
-                continue
-        if parsed_date:
-            days_running = (datetime.utcnow() - parsed_date).days
-            ad["started_running_on"] = parsed_date.date().isoformat()
-            ad["days_running"] = days_running
-    except Exception:
+        el = page.locator(selector).first
+        if await el.is_visible(timeout=1000):
+            await el.click()
+            return True
+    except:
         pass
+    return False
+
 
 async def accept_cookies_if_present(page: Page):
     texts = [
@@ -49,6 +58,7 @@ async def accept_cookies_if_present(page: Page):
         except:
             pass
 
+
 async def ensure_all_ads_tab(page: Page):
     try:
         chip = page.get_by_role("button", name=re.compile(r"\bAll ads\b", re.I))
@@ -57,6 +67,7 @@ async def ensure_all_ads_tab(page: Page):
             await page.wait_for_timeout(1200)
     except:
         pass
+
 
 async def smart_scroll(page: Page):
     js = """
@@ -67,6 +78,7 @@ async def smart_scroll(page: Page):
     }
     """
     await page.evaluate(js)
+
 
 async def click_all_see_more(page: Page) -> int:
     clicked = 0
@@ -82,6 +94,7 @@ async def click_all_see_more(page: Page) -> int:
                     await page.wait_for_timeout(1200)
             except:
                 pass
+
         more = page.locator("div[role='button']:has-text('See more')")
         mcount = await more.count()
         for i in range(mcount):
@@ -96,6 +109,64 @@ async def click_all_see_more(page: Page) -> int:
     except:
         pass
     return clicked
+
+
+# ---------- 🆕 product name extraction ----------
+
+async def extract_product_name_from_url(page: Page, url: str) -> Optional[str]:
+    """Try to extract product name from landing page (Shopify / eCom friendly)"""
+    if not url or "facebook.com" in url:
+        return None
+
+    try:
+        new_page = await page.context.new_page()
+        await new_page.goto(url, wait_until="domcontentloaded", timeout=8000)
+
+        selectors = [
+            "h1",
+            "h1.product-title",
+            "meta[property='og:title']",
+            "meta[name='title']"
+        ]
+
+        product_name = None
+        for sel in selectors:
+            try:
+                if "meta" in sel:
+                    el = await new_page.query_selector(sel)
+                    if el:
+                        content = await el.get_attribute("content")
+                        if content and 3 < len(content) < 120:
+                            product_name = content.strip()
+                            break
+                else:
+                    el = await new_page.query_selector(sel)
+                    if el:
+                        text = (await el.text_content() or "").strip()
+                        if 3 < len(text) < 120:
+                            product_name = text
+                            break
+            except:
+                continue
+
+        # fallback <title>
+        if not product_name:
+            title_el = await new_page.query_selector("title")
+            if title_el:
+                title_text = (await title_el.text_content() or "").strip()
+                if title_text and len(title_text) < 120:
+                    product_name = title_text
+
+        await new_page.close()
+        return product_name
+
+    except Exception:
+        try:
+            await new_page.close()
+        except:
+            pass
+        return None
+
 
 # ---------- extraction ----------
 
@@ -136,9 +207,7 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                     const width = img.naturalWidth || parseInt(img.getAttribute('width')) || 0;
                     return width > 100;
                 });
-                if (adImages.length > 0) {
-                    data.image_url = adImages[0].getAttribute('src');
-                }
+                if (adImages.length > 0) data.image_url = adImages[0].getAttribute('src');
 
                 const video = adCard.querySelector('video');
                 if (video) {
@@ -149,6 +218,7 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                 const fullText = adCard.textContent || '';
                 const lines = fullText.split('\\n').map(l => l.trim()).filter(l => l);
 
+                // Extract "Started running on" date
                 let containerToSearch = adCard.parentElement;
                 let searchDepth = 0;
                 while (containerToSearch && searchDepth < 5) {
@@ -157,7 +227,9 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                     if (startedMatch) {
                         data.started_running_on = startedMatch[1].trim();
                         const fullMatch = containerText.match(/Started running on[^\\n·]+(·[^\\n]+)?/i);
-                        if (fullMatch) data.raw_runtime_text = fullMatch[0].trim();
+                        if (fullMatch) {
+                            data.raw_runtime_text = fullMatch[0].trim();
+                        }
                         break;
                     }
                     containerToSearch = containerToSearch.parentElement;
@@ -165,41 +237,17 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                 }
 
                 const caption = lines.filter(l => 
-                    l !== 'Sponsored' &&
-                    l !== data.advertiser_name &&
-                    !l.includes('Started running on') &&
-                    l.length > 10
+                    l !== 'Sponsored' && l !== data.advertiser_name && l.length > 10 && !l.startsWith('Started running on')
                 ).join(' ').substring(0, 500);
                 if (caption) data.caption = caption;
 
-                // ✅ Improved Landing URL + CTA extraction
                 const ctaLinks = Array.from(adCard.querySelectorAll('a[href^="http"]')).filter(a => {
                     const href = a.getAttribute('href') || '';
-                    // Include Facebook redirect links but exclude Facebook pages/profiles
-                    if (href.includes('.facebook.com/') && href.includes('.php?u=')) {
-                        return true; // Keep redirect links like l.facebook.com/l.php?u=... or 1.facebook.com/1.php?u=...
-                    }
-                    return !href.includes('facebook.com/ads/library') &&
-                           !href.includes('facebook.com/profile') &&
-                           !href.includes('facebook.com/pages/') &&
-                           !href.includes('facebook.com/');
+                    return !href.includes('facebook.com');
                 });
                 if (ctaLinks.length > 0) {
-                    let rawUrl = ctaLinks[0].getAttribute('href') || '';
-
-                    // 🧠 Handle redirect links (l.facebook.com/l.php?u=... or 1.facebook.com/1.php?u=...)
-                    if (rawUrl.includes('.facebook.com/') && rawUrl.includes('.php?u=')) {
-                        const match = rawUrl.match(/u=([^&]+)/);
-                        if (match && match[1]) {
-                            rawUrl = decodeURIComponent(match[1]);
-                        }
-                    }
-
-                    // 🧹 Clean tracking params
-                    rawUrl = rawUrl.replace(/(\?|&)fbclid=[^&]+/g, '').replace(/(\?|&)utm_[^&]+/g, '');
-
-                    data.landing_url = rawUrl;
-                    data.cta_text = ctaLinks[0].textContent?.trim() || null;
+                    data.landing_url = ctaLinks[0].getAttribute('href');
+                    data.cta_text = ctaLinks[0].textContent?.trim();
                 }
 
                 if (data.caption || data.image_url || data.video_url || data.landing_url) {
@@ -213,10 +261,10 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
     ads = await page.evaluate(extract_js)
     return ads
 
-# ---------- main ----------
 
-async def scrape_meta():
-    total_ads = 0  # 👈 keep count
+# ---------- main test runner ----------
+
+async def run_test_scrape():
     async with async_playwright() as p:
         browser = await p.chromium.launch(
             headless=True,
@@ -229,11 +277,16 @@ async def scrape_meta():
         )
         context = await browser.new_context(
             viewport={"width": 1366, "height": 850},
-            user_agent=("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                        "AppleWebKit/537.36 (KHTML, like Gecko) "
-                        "Chrome/120.0.0.0 Safari/537.36")
+            user_agent=(
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/120.0.0.0 Safari/537.36"
+            )
         )
         page = await context.new_page()
+
+        total_ads = 0
+        print(f"🚀 Running TEST scrape (max {MAX_TEST_ADS} ads)")
 
         for query in SEARCH_QUERIES:
             for country in COUNTRIES:
@@ -258,44 +311,39 @@ async def scrape_meta():
                 for ad in first_batch:
                     if total_ads >= MAX_TEST_ADS:
                         break
+
                     ad["search_query"] = query
                     ad["country"] = country
-                    compute_run_time(ad)
+
+                    # lifetime tracking
+                    if ad.get("started_running_on"):
+                        start_date, days_running = parse_ad_start_date(ad["started_running_on"])
+                        ad["started_running_on"] = start_date
+                        ad["days_running"] = days_running
+
+                    # 🆕 extract product name
+                    if ad.get("landing_url"):
+                        product_name = await extract_product_name_from_url(page, ad["landing_url"])
+                        if product_name:
+                            ad["product_name"] = product_name
+
                     ad_scored = score_ad(ad)
                     save_ads([ad_scored])
                     total_ads += 1
 
-                print(f"📥 First batch captured, total so far: {total_ads}")
-                stalled = 0
+                print(f"📥 Captured {len(first_batch)} ads (total {total_ads})")
 
-                while total_ads < MAX_TEST_ADS and stalled < 3:
-                    await smart_scroll(page)
-                    await page.wait_for_timeout(random.randint(1200, 2200))
-                    clicked = await click_all_see_more(page)
-                    if clicked:
-                        print(f"👉 Clicked {clicked} 'See more ads'")
-
-                    batch = await extract_ads_from_page(page)
-                    new = 0
-                    for ad in batch:
-                        if total_ads >= MAX_TEST_ADS:
-                            break
-                        ad["search_query"] = query
-                        ad["country"] = country
-                        compute_run_time(ad)
-                        ad_scored = score_ad(ad)
-                        save_ads([ad_scored])
-                        total_ads += 1
-                        new += 1
-                    print(f"📊 {new} new ads collected (total {total_ads})")
-                    stalled = stalled + 1 if new == 0 else 0
-
-                print(f"✅ Done {query}/{country}: total so far {total_ads}")
                 if total_ads >= MAX_TEST_ADS:
                     break
 
-        print(f"\n🎯 TEST COMPLETE — scraped {total_ads} total ads")
         await browser.close()
+        print(f"\n🎯 TEST complete — scraped {total_ads} ads total!")
+
+        with Session(engine) as session:
+            from sqlmodel import select, func
+            count = session.exec(select(func.count()).select_from(AdCreative)).one()
+            print(f"📊 Ads now stored in DB: {count}")
+
 
 if __name__ == "__main__":
-    asyncio.run(scrape_meta())
+    asyncio.run(run_test_scrape())
