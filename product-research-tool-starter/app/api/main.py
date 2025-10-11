@@ -9,6 +9,7 @@ from sqlmodel import select, desc
 from app.db.repo import get_session, init_db
 from app.db.models import OpportunityCard, AdCreative
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.encoders import jsonable_encoder
 
 # import your scraper function
 from app.workers.scrape_meta import scrape_meta
@@ -24,12 +25,30 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# ---------- MODELS ----------
+
 class OpportunityCardOut(BaseModel):
     product_hash: str
     score: float
     price_band: str | None = None
     recommended_geos: List[str] | None = None
     reasons: List[str] | None = None
+
+
+class AdCreativeOut(BaseModel):
+    id: int
+    account_name: Optional[str]
+    caption: Optional[str]
+    landing_url: Optional[str]
+    video_url: Optional[str]
+    country: Optional[str]
+    started_running_on: Optional[str]
+    days_running: Optional[int]
+    total_score: Optional[int]
+    creative_variant_count: Optional[int]
+    creative_hash: Optional[str]
+    raw: Optional[dict]
+
 
 def to_out(card: OpportunityCard) -> OpportunityCardOut:
     return OpportunityCardOut(
@@ -40,13 +59,16 @@ def to_out(card: OpportunityCard) -> OpportunityCardOut:
         reasons=card.reasons.split("\n") if card.reasons else None,
     )
 
+
 @app.on_event("startup")
 def _startup():
     init_db()
 
+
 @app.get("/health")
 def health():
     return {"ok": True}
+
 
 @app.get("/opportunities", response_model=List[OpportunityCardOut])
 def get_opportunities():
@@ -54,8 +76,9 @@ def get_opportunities():
         rows = s.exec(select(OpportunityCard).order_by(desc(OpportunityCard.score))).all()
         return [to_out(r) for r in rows]
 
+
 # ✅ Improved endpoint: fetch ads with filters + sorting + pagination
-@app.get("/ads")
+@app.get("/ads", response_model=List[AdCreativeOut])
 def get_ads(
     search_query: Optional[str] = Query(None, description="Filter by search keyword"),
     country: Optional[str] = Query(None, description="Filter by country"),
@@ -79,7 +102,10 @@ def get_ads(
 
         stmt = stmt.order_by(desc(AdCreative.total_score)).offset(offset).limit(limit)
         rows = s.exec(stmt).all()
-        return rows
+
+        # ✅ Convert SQLModel -> JSON-safe output
+        return jsonable_encoder(rows)
+
 
 # ✅ New endpoint: trigger scraper in the background
 @app.post("/scrape")
