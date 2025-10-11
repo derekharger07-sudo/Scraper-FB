@@ -118,15 +118,17 @@ async def extract_product_name_from_url(page: Page, url: str) -> Optional[str]:
     if not url or "facebook.com" in url:
         return None
 
+    new_page = None
     try:
         new_page = await page.context.new_page()
         await new_page.goto(url, wait_until="domcontentloaded", timeout=8000)
 
         selectors = [
-            "h1",
             "h1.product-title",
+            "h1",
             "meta[property='og:title']",
-            "meta[name='title']"
+            "meta[name='title']",
+            "meta[name='og:title']",
         ]
 
         product_name = None
@@ -149,6 +151,15 @@ async def extract_product_name_from_url(page: Page, url: str) -> Optional[str]:
             except:
                 continue
 
+        # Shopify-specific JS var
+        if not product_name:
+            try:
+                product_name = await new_page.evaluate(
+                    "() => window.ShopifyAnalytics?.meta?.product?.title || null"
+                )
+            except:
+                pass
+
         # fallback <title>
         if not product_name:
             title_el = await new_page.query_selector("title")
@@ -162,7 +173,8 @@ async def extract_product_name_from_url(page: Page, url: str) -> Optional[str]:
 
     except Exception:
         try:
-            await new_page.close()
+            if new_page:
+                await new_page.close()
         except:
             pass
         return None
@@ -254,7 +266,7 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                 });
                 if (ctaLinks.length > 0) {
                     let rawUrl = ctaLinks[0].getAttribute('href') || '';
-                    
+
                     // Handle redirect links (l.facebook.com/l.php?u=... or 1.facebook.com/1.php?u=...)
                     if (rawUrl.includes('.facebook.com/') && rawUrl.includes('.php?u=')) {
                         const match = rawUrl.match(/u=([^&]+)/);
@@ -262,10 +274,10 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                             rawUrl = decodeURIComponent(match[1]);
                         }
                     }
-                    
+
                     // Clean tracking params
                     rawUrl = rawUrl.replace(/(\?|&)fbclid=[^&]+/g, '').replace(/(\?|&)utm_[^&]+/g, '');
-                    
+
                     data.landing_url = rawUrl;
                     data.cta_text = ctaLinks[0].textContent?.trim();
                 }
@@ -327,8 +339,11 @@ async def run_test_scrape():
                 except:
                     print("⚠️ No images found, continuing...")
 
-                first_batch = await extract_ads_from_page(page)
-                for ad in first_batch:
+                # First batch
+                results: List[Dict[str, Any]] = []
+                batch = await extract_ads_from_page(page)
+                new_count = 0
+                for ad in batch:
                     if total_ads >= MAX_TEST_ADS:
                         break
 
@@ -341,7 +356,7 @@ async def run_test_scrape():
                         ad["started_running_on"] = start_date
                         ad["days_running"] = days_running
 
-                    # 🆕 extract product name
+                    # product name
                     if ad.get("landing_url"):
                         product_name = await extract_product_name_from_url(page, ad["landing_url"])
                         if product_name:
@@ -349,16 +364,67 @@ async def run_test_scrape():
 
                     ad_scored = score_ad(ad)
                     save_ads([ad_scored])
+                    results.append(ad_scored)
                     total_ads += 1
+                    new_count += 1
 
-                print(f"📥 Captured {len(first_batch)} ads (total {total_ads})")
+                    # gentle throttle
+                    await asyncio.sleep(random.uniform(0.5, 1.0))
 
+                print(f"📥 Initial load captured {len(batch)} ads (saved {new_count}, total {total_ads})")
+
+                # Continue scrolling until cap reached
+                stalled = 0
+                while total_ads < MAX_TEST_ADS and stalled < 3:
+                    await smart_scroll(page)
+                    await page.wait_for_timeout(random.randint(1200, 2000))
+                    clicked = await click_all_see_more(page)
+                    if clicked:
+                        print(f"👉 Clicked {clicked} 'See more ads' button(s)")
+
+                    batch = await extract_ads_from_page(page)
+                    if not batch:
+                        stalled += 1
+                        continue
+
+                    new_count = 0
+                    for ad in batch:
+                        if total_ads >= MAX_TEST_ADS:
+                            break
+
+                        ad["search_query"] = query
+                        ad["country"] = country
+
+                        if ad.get("started_running_on"):
+                            start_date, days_running = parse_ad_start_date(ad["started_running_on"])
+                            ad["started_running_on"] = start_date
+                            ad["days_running"] = days_running
+
+                        if ad.get("landing_url"):
+                            product_name = await extract_product_name_from_url(page, ad["landing_url"])
+                            if product_name:
+                                ad["product_name"] = product_name
+
+                        ad_scored = score_ad(ad)
+                        save_ads([ad_scored])
+                        results.append(ad_scored)
+                        total_ads += 1
+                        new_count += 1
+
+                        await asyncio.sleep(random.uniform(0.5, 1.0))
+
+                    print(f"📊 Collected +{new_count} ads this scroll (total {total_ads})")
+                    stalled = stalled + 1 if new_count == 0 else 0
+
+                print(f"✅ Done {query}/{country}: saved {len(results)}")
+                # move to next query/country or stop if cap hit
                 if total_ads >= MAX_TEST_ADS:
                     break
 
         await browser.close()
         print(f"\n🎯 TEST complete — scraped {total_ads} ads total!")
 
+        # optional: show DB count
         with Session(engine) as session:
             from sqlmodel import select, func
             count = session.exec(select(func.count()).select_from(AdCreative)).one()
