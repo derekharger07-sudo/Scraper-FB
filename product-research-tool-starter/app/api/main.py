@@ -19,12 +19,11 @@ app = FastAPI(title="Product Research Tool — Thin Slice API")
 
 # ✅ enable CORS so your React frontend can call the backend
 app.add_middleware(
-    CORSMiddleware(
-        allow_origins=["*"],   # for dev: allow all origins (lock down later if needed)
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+    CORSMiddleware,  # ✅ fixed — pass the class, not an instance
+    allow_origins=["*"],   # for dev: allow all origins (lock down later if needed)
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # ---------- MODELS ----------

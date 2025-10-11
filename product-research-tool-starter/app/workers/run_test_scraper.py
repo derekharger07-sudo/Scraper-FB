@@ -31,7 +31,7 @@ def creative_fingerprint(ad: Dict[str, Any]) -> Optional[str]:
     # Normalize URLs to remove tracking parameters
     video_url = normalize_media_url(ad.get("video_url") or "")
     image_url = normalize_media_url(ad.get("image_url") or "")
-    
+
     key = (
         video_url +
         image_url +
@@ -40,7 +40,6 @@ def creative_fingerprint(ad: Dict[str, Any]) -> Optional[str]:
     if not key:
         return None
     return hashlib.md5(key.encode("utf-8")).hexdigest()
-
 
 # ---------- date parsing ----------
 def parse_ad_start_date(date_str: str) -> tuple[Optional[str], int]:
@@ -55,7 +54,6 @@ def parse_ad_start_date(date_str: str) -> tuple[Optional[str], int]:
     except:
         return None, 0
 
-
 # ---------- helpers ----------
 async def click_if_visible(page: Page, selector: str) -> bool:
     try:
@@ -66,7 +64,6 @@ async def click_if_visible(page: Page, selector: str) -> bool:
     except:
         pass
     return False
-
 
 async def accept_cookies_if_present(page: Page):
     texts = [
@@ -83,7 +80,6 @@ async def accept_cookies_if_present(page: Page):
         except:
             pass
 
-
 async def ensure_all_ads_tab(page: Page):
     try:
         chip = page.get_by_role("button", name=re.compile(r"\bAll ads\b", re.I))
@@ -92,7 +88,6 @@ async def ensure_all_ads_tab(page: Page):
             await page.wait_for_timeout(1200)
     except:
         pass
-
 
 async def smart_scroll(page: Page):
     js = """
@@ -103,7 +98,6 @@ async def smart_scroll(page: Page):
     }
     """
     await page.evaluate(js)
-
 
 async def click_all_see_more(page: Page) -> int:
     clicked = 0
@@ -134,7 +128,6 @@ async def click_all_see_more(page: Page) -> int:
     except:
         pass
     return clicked
-
 
 # ---------- product name extraction ----------
 async def extract_product_name_from_url(page: Page, url: str) -> Optional[str]:
@@ -200,7 +193,6 @@ async def extract_product_name_from_url(page: Page, url: str) -> Optional[str]:
             pass
         return None
 
-
 # ---------- extraction ----------
 async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
     extract_js = """
@@ -231,7 +223,7 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                 const advertiserLink = adCard.querySelector('a[href*="facebook.com/"]');
                 if (advertiserLink) {
                     data.advertiser_name = advertiserLink.textContent?.trim();
-                    data.advertiser_url = advertiserLink.getAttribute('href');
+                    data.advertiser_url = adCard.querySelector('a[href*="facebook.com/"]').getAttribute('href');
                 }
 
                 const allImages = Array.from(adCard.querySelectorAll('img[src*="scontent"]'));
@@ -272,6 +264,17 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                 ).join(' ').substring(0, 500);
                 if (caption) data.caption = caption;
 
+                // 🆕 CTA DETECTION
+                // First look for visible button-like divs (covers "Learn more", "Shop now", etc.)
+                let ctaElement = adCard.querySelector('div[role="button"], a[role="button"], button');
+                if (ctaElement) {
+                    const ctaText = ctaElement.textContent?.trim() || "";
+                    if (ctaText && ctaText.length < 50 && /shop|learn|get|buy|download|sign|subscribe|watch|apply|book/i.test(ctaText)) {
+                        data.cta_text = ctaText;
+                    }
+                }
+
+                // 🧠 CTA fallback — same as before (anchor links)
                 const ctaLinks = Array.from(adCard.querySelectorAll('a[href^="http"]')).filter(a => {
                     const href = a.getAttribute('href') || '';
                     if (href.includes('.facebook.com/') && href.includes('.php?u=')) {
@@ -293,9 +296,12 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                     }
 
                     rawUrl = rawUrl.replace(/(\?|&)fbclid=[^&]+/g, '').replace(/(\?|&)utm_[^&]+/g, '');
-
                     data.landing_url = rawUrl;
-                    data.cta_text = ctaLinks[0].textContent?.trim();
+
+                    if (!data.cta_text && ctaLinks[0].textContent) {
+                        const linkText = ctaLinks[0].textContent.trim();
+                        if (linkText && linkText.length < 50) data.cta_text = linkText;
+                    }
                 }
 
                 if (data.caption || data.image_url || data.video_url || data.landing_url) {
@@ -308,7 +314,6 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
     """
     ads = await page.evaluate(extract_js)
     return ads
-
 
 # ---------- main test runner ----------
 async def run_test_scrape():
@@ -361,12 +366,12 @@ async def run_test_scrape():
 
                 while total_ads < MAX_TEST_ADS and scroll_attempts < max_scrolls:
                     batch = await extract_ads_from_page(page)
-                    
+
                     # If no new ads found after scrolling, break and move to next query
                     if scroll_attempts > 0 and len(batch) == 0:
                         print(f"⏭️  No new ads found, moving to next query")
                         break
-                    
+
                     for ad in batch:
                         if total_ads >= MAX_TEST_ADS:
                             break
@@ -413,7 +418,6 @@ async def run_test_scrape():
         with Session(engine) as session:
             count = session.exec(select(func.count()).select_from(AdCreative)).one()
             print(f"📊 Ads now stored in DB: {count}")
-
 
 if __name__ == "__main__":
     asyncio.run(run_test_scrape())
