@@ -355,7 +355,6 @@ async def run_test_scrape():
                     print("⚠️ No images found, continuing...")
 
                 results: List[Dict[str, Any]] = []
-                seen_hashes = set()
                 scroll_attempts = 0
                 max_scrolls = 50
                 new_count = 0
@@ -380,27 +379,8 @@ async def run_test_scrape():
                             ad["started_running_on"] = start_date
                             ad["days_running"] = days_running
 
-                        # 🆕 creative hash + variant check
+                        # 🆕 Calculate creative hash (repo.py will handle deduplication and variant counting)
                         ad["creative_hash"] = creative_fingerprint(ad)
-                        
-                        # Skip if we already processed this ad in this session
-                        if ad["creative_hash"] in seen_hashes:
-                            continue
-                        seen_hashes.add(ad["creative_hash"])
-                        
-                        if ad["creative_hash"]:
-                            with Session(engine) as session:
-                                existing = session.exec(
-                                    select(AdCreative).where(AdCreative.creative_hash == ad["creative_hash"])
-                                ).first()
-                                if existing:
-                                    existing.creative_variant_count = (existing.creative_variant_count or 1) + 1
-                                    session.add(existing)
-                                    session.commit()
-                                    print(f"🌀 Duplicate creative found → variant +1 ({existing.creative_variant_count})")
-                                    continue
-                                else:
-                                    ad["creative_variant_count"] = 1
 
                         # Skip product name extraction for speed - can add later if needed
                         # if ad.get("landing_url"):
