@@ -2,6 +2,7 @@ import asyncio
 import json
 import random
 import re
+from datetime import datetime
 from typing import Dict, Any, List, Tuple, Optional
 from playwright.async_api import async_playwright, Page, Locator
 from app.db.repo import save_ads
@@ -9,6 +10,37 @@ from app.scoring.ad_scoring import score_ad
 from app.config import CHROMIUM_BIN, SEARCH_QUERIES, COUNTRIES, MAX_ADS_PER_QUERY
 
 # ---------- helpers ----------
+
+def compute_run_time(ad: Dict[str, Any]) -> None:
+    """
+    Parse started_running_on date and calculate days_running.
+    Updates the ad dictionary in-place with:
+    - started_running_on (as ISO string)
+    - days_running (as integer)
+    """
+    date_str = ad.get("started_running_on")
+    if not date_str:
+        return
+    
+    try:
+        # Try both short and long month formats
+        parsed_date = None
+        for fmt in ["%b %d, %Y", "%B %d, %Y"]:
+            try:
+                parsed_date = datetime.strptime(date_str, fmt)
+                break
+            except ValueError:
+                continue
+        
+        if parsed_date:
+            # Calculate days running
+            days_running = (datetime.utcnow() - parsed_date).days
+            # Store as ISO string and days
+            ad["started_running_on"] = parsed_date.date().isoformat()
+            ad["days_running"] = days_running
+    except Exception as e:
+        # If parsing fails, just skip
+        pass
 
 async def click_if_visible(page: Page, selector: str) -> bool:
     try:
@@ -145,10 +177,27 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                 // Caption - get the main text content
                 const fullText = adCard.textContent || '';
                 const lines = fullText.split('\\n').map(l => l.trim()).filter(l => l);
-                // Filter out "Sponsored" and advertiser name
+                
+                // Extract "Started running on" date from span elements
+                const spans = Array.from(adCard.querySelectorAll('span'));
+                for (const span of spans) {
+                    const spanText = span.textContent || '';
+                    if (spanText.includes('Started running on')) {
+                        data.raw_runtime_text = spanText.trim();
+                        // Extract date using regex - matches formats like "Oct 10, 2025" or "October 10, 2025"
+                        const dateMatch = spanText.match(/Started running on\\s+([A-Za-z]+\\s+\\d{1,2},\\s+\\d{4})/);
+                        if (dateMatch) {
+                            data.started_running_on = dateMatch[1].trim();
+                        }
+                        break;
+                    }
+                }
+                
+                // Filter out "Sponsored", advertiser name, and runtime text from caption
                 const caption = lines.filter(l => 
                     l !== 'Sponsored' && 
                     l !== data.advertiser_name &&
+                    !l.includes('Started running on') &&
                     l.length > 10
                 ).join(' ').substring(0, 500);
                 if (caption) {
@@ -286,6 +335,7 @@ async def scrape_meta():
                 for ad in first_batch:
                     ad["search_query"] = query
                     ad["country"] = country
+                    compute_run_time(ad)  # Parse date and calculate days_running
                     ad_scored = score_ad(ad)
                     save_ads([ad_scored])
                     results.append(ad_scored)
@@ -304,6 +354,7 @@ async def scrape_meta():
                     for ad in batch:
                         ad["search_query"] = query
                         ad["country"] = country
+                        compute_run_time(ad)  # Parse date and calculate days_running
                         ad_scored = score_ad(ad)
                         save_ads([ad_scored])
                         results.append(ad_scored)
