@@ -140,8 +140,15 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
 
                 const fullText = adCard.textContent || '';
                 const lines = fullText.split('\\n').map(l => l.trim()).filter(l => l);
+                
+                // Extract "Started running on" date
+                const startedMatch = fullText.match(/Started running on (.+?)(?:\\n|$)/i);
+                if (startedMatch) {
+                    data.started_running_on = startedMatch[1].trim();
+                }
+                
                 const caption = lines.filter(l => 
-                    l !== 'Sponsored' && l !== data.advertiser_name && l.length > 10
+                    l !== 'Sponsored' && l !== data.advertiser_name && l.length > 10 && !l.startsWith('Started running on')
                 ).join(' ').substring(0, 500);
                 if (caption) data.caption = caption;
 
