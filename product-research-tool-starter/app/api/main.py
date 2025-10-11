@@ -3,6 +3,7 @@ import sys, os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 from fastapi import FastAPI, Query, BackgroundTasks
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from typing import List, Optional
 from sqlmodel import select, desc
@@ -11,6 +12,7 @@ from app.db.repo import get_session, init_db
 from app.db.models import OpportunityCard, AdCreative
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.encoders import jsonable_encoder
+import os
 
 # import your scraper function
 from app.workers.scrape_meta import scrape_meta
@@ -65,6 +67,12 @@ def to_out(card: OpportunityCard) -> OpportunityCardOut:
 def _startup():
     init_db()
 
+
+@app.get("/")
+def serve_frontend():
+    """Serve the frontend HTML page"""
+    frontend_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "frontend.html")
+    return FileResponse(frontend_path)
 
 @app.get("/health")
 def health():
