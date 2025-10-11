@@ -355,51 +355,77 @@ async def run_test_scrape():
                     print("⚠️ No images found, continuing...")
 
                 results: List[Dict[str, Any]] = []
-                batch = await extract_ads_from_page(page)
+                seen_hashes = set()
+                scroll_attempts = 0
+                max_scrolls = 50
                 new_count = 0
 
-                for ad in batch:
-                    if total_ads >= MAX_TEST_ADS:
+                while total_ads < MAX_TEST_ADS and scroll_attempts < max_scrolls:
+                    batch = await extract_ads_from_page(page)
+                    
+                    # If no new ads found after scrolling, break and move to next query
+                    if scroll_attempts > 0 and len(batch) == 0:
+                        print(f"⏭️  No new ads found, moving to next query")
                         break
+                    
+                    for ad in batch:
+                        if total_ads >= MAX_TEST_ADS:
+                            break
 
-                    ad["search_query"] = query
-                    ad["country"] = country
+                        ad["search_query"] = query
+                        ad["country"] = country
 
-                    if ad.get("started_running_on"):
-                        start_date, days_running = parse_ad_start_date(ad["started_running_on"])
-                        ad["started_running_on"] = start_date
-                        ad["days_running"] = days_running
+                        if ad.get("started_running_on"):
+                            start_date, days_running = parse_ad_start_date(ad["started_running_on"])
+                            ad["started_running_on"] = start_date
+                            ad["days_running"] = days_running
 
-                    # 🆕 creative hash + variant check
-                    ad["creative_hash"] = creative_fingerprint(ad)
-                    if ad["creative_hash"]:
-                        with Session(engine) as session:
-                            existing = session.exec(
-                                select(AdCreative).where(AdCreative.creative_hash == ad["creative_hash"])
-                            ).first()
-                            if existing:
-                                existing.creative_variant_count = (existing.creative_variant_count or 1) + 1
-                                session.add(existing)
-                                session.commit()
-                                print(f"🌀 Duplicate creative found → variant +1 ({existing.creative_variant_count})")
-                                continue
-                            else:
-                                ad["creative_variant_count"] = 1
+                        # 🆕 creative hash + variant check
+                        ad["creative_hash"] = creative_fingerprint(ad)
+                        
+                        # Skip if we already processed this ad in this session
+                        if ad["creative_hash"] in seen_hashes:
+                            continue
+                        seen_hashes.add(ad["creative_hash"])
+                        
+                        if ad["creative_hash"]:
+                            with Session(engine) as session:
+                                existing = session.exec(
+                                    select(AdCreative).where(AdCreative.creative_hash == ad["creative_hash"])
+                                ).first()
+                                if existing:
+                                    existing.creative_variant_count = (existing.creative_variant_count or 1) + 1
+                                    session.add(existing)
+                                    session.commit()
+                                    print(f"🌀 Duplicate creative found → variant +1 ({existing.creative_variant_count})")
+                                    continue
+                                else:
+                                    ad["creative_variant_count"] = 1
 
-                    if ad.get("landing_url"):
-                        product_name = await extract_product_name_from_url(page, ad["landing_url"])
-                        if product_name:
-                            ad["product_name"] = product_name
+                        # Skip product name extraction for speed - can add later if needed
+                        # if ad.get("landing_url"):
+                        #     product_name = await extract_product_name_from_url(page, ad["landing_url"])
+                        #     if product_name:
+                        #         ad["product_name"] = product_name
 
-                    ad_scored = score_ad(ad)
-                    save_ads([ad_scored])
-                    results.append(ad_scored)
-                    total_ads += 1
-                    new_count += 1
+                        ad_scored = score_ad(ad)
+                        save_ads([ad_scored])
+                        results.append(ad_scored)
+                        total_ads += 1
+                        new_count += 1
 
-                    await asyncio.sleep(random.uniform(0.5, 1.0))
+                        # Reduced sleep for faster collection
+                        await asyncio.sleep(random.uniform(0.1, 0.3))
 
-                print(f"📥 Initial load captured {len(batch)} ads (saved {new_count}, total {total_ads})")
+                    # Scroll to load more ads
+                    if total_ads < MAX_TEST_ADS:
+                        await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+                        await page.wait_for_timeout(2000)  # Reduced from 3s to 2s
+                        scroll_attempts += 1
+                        if scroll_attempts % 5 == 0:  # Print every 5 scrolls to reduce noise
+                            print(f"📜 Scrolled {scroll_attempts} times (total ads: {total_ads})")
+
+                print(f"📥 Scraping complete for this query — saved {new_count} ads (total {total_ads})")
 
         await browser.close()
         print(f"\n🎯 TEST complete — scraped {total_ads} ads total!")
