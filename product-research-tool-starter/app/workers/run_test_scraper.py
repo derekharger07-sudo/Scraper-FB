@@ -16,6 +16,7 @@ from app.db.models import AdCreative
 from sqlmodel import select, func
 from app.workers.spyfu_api import get_seo_clicks  # SpyFu for traffic estimation
 from app.workers.traffic_estimator import estimate_monthly_visits, get_tier_from_visits
+from app.workers.platform_detector import detect_platform_from_html_only
 import requests
 
 # ---------- settings ----------
@@ -158,15 +159,22 @@ async def click_all_see_more(page: Page) -> int:
     return clicked
 
 # ---------- product name extraction ----------
-async def extract_product_name_from_url(page: Page, url: str) -> Optional[str]:
-    """Extract product name from a given URL."""
+async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[str], Optional[str]]:
+    """Extract product name and HTML from a given URL.
+    
+    Returns:
+        Tuple of (product_name, html_content)
+    """
     if not url or "facebook.com" in url:
-        return None
+        return None, None
 
     new_page = None
     try:
         new_page = await page.context.new_page()
         await new_page.goto(url, wait_until="domcontentloaded", timeout=8000)
+        
+        # Get HTML content for platform detection
+        html_content = await new_page.content()
 
         selectors = [
             "h1.product-title",
@@ -212,12 +220,12 @@ async def extract_product_name_from_url(page: Page, url: str) -> Optional[str]:
                     product_name = title_text
 
         await new_page.close()
-        return product_name
+        return product_name, html_content
 
     except Exception:
         if new_page:
             await new_page.close()
-        return None
+        return None, None
 
 # ---------- extraction ----------
 async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
@@ -408,21 +416,36 @@ async def run_test_scrape():
 
                         ad["creative_hash"] = creative_fingerprint(ad)
 
-                        # Extract product name from landing page
+                        # Extract product name and platform from landing page
                         ad["product_name"] = None
+                        ad["platform_type"] = None
+                        landing_html = None
+                        
                         if ad.get("landing_url"):
                             try:
-                                product_name = await extract_product_name_from_url(page, ad["landing_url"])
+                                product_name, landing_html = await extract_product_name_from_url(page, ad["landing_url"])
                                 ad["product_name"] = product_name
                                 if product_name:
                                     print(f"🏷️ Product: {product_name}")
                             except Exception as e:
                                 print(f"⚠️ Product name extraction failed for {ad.get('landing_url')}: {e}")
 
-                        # Detect Spark Ads (Instagram URLs) and skip traffic lookup
+                        # Detect Spark Ads (Instagram URLs) and skip traffic lookup + platform detection
                         landing_url = ad.get("landing_url", "").lower()
                         ad["is_spark_ad"] = "instagram.com" in landing_url
                         ad["monthly_visits"] = None
+                        
+                        # Detect platform type (skip for Instagram Spark Ads)
+                        if ad["is_spark_ad"]:
+                            ad["platform_type"] = "instagram"
+                        elif landing_html:
+                            try:
+                                platform = detect_platform_from_html_only(landing_html)
+                                ad["platform_type"] = platform
+                                if platform and platform != "custom":
+                                    print(f"🛒 Platform: {platform.title()}")
+                            except Exception as e:
+                                print(f"⚠️ Platform detection failed: {e}")
                         
                         if ad["is_spark_ad"]:
                             print(f"✨ Spark Ad detected (Instagram) - skipping traffic lookup")

@@ -113,6 +113,7 @@ def save_ads(ad_list: list[dict]) -> int:
                 # 📊 Traffic data
                 monthly_visits=ad.get("monthly_visits"),
                 is_spark_ad=ad.get("is_spark_ad", False),
+                platform_type=ad.get("platform_type"),
 
                 # ✅ scoring fields
                 demand_score=ad.get("demand_score"),
