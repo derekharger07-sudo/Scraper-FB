@@ -15,6 +15,7 @@ from app.db import Session, engine
 from app.db.models import AdCreative
 from sqlmodel import select, func
 from app.workers.spyfu_api import get_seo_clicks  # SpyFu for traffic estimation
+from app.workers.traffic_estimator import estimate_monthly_visits, get_tier_from_visits
 
 # ---------- settings ----------
 MAX_TEST_ADS = 100
@@ -383,7 +384,7 @@ async def run_test_scrape():
 
                         ad["creative_hash"] = creative_fingerprint(ad)
 
-                        # Get SpyFu traffic data
+                        # Get SpyFu traffic data and estimate total visits
                         ad["monthly_visits"] = None
                         if ad.get("landing_url"):
                             try:
@@ -395,9 +396,13 @@ async def run_test_scrape():
                                         # Run SpyFu API in thread pool to avoid blocking
                                         spyfu_data = await asyncio.to_thread(get_seo_clicks, domain)
                                         if spyfu_data.get("status") == "ok" and spyfu_data.get("seo_clicks"):
-                                            ad["monthly_visits"] = spyfu_data["seo_clicks"]
+                                            seo_clicks = spyfu_data["seo_clicks"]
+                                            tier = get_tier_from_visits(seo_clicks)
+                                            # Convert SEO clicks to estimated total visits
+                                            estimated_visits = estimate_monthly_visits(seo_clicks, tier)
+                                            ad["monthly_visits"] = int(estimated_visits)
                                             domain_cache[domain] = ad["monthly_visits"]
-                                            print(f"📊 SpyFu SEO: {domain} → {ad['monthly_visits']:,} monthly organic clicks")
+                                            print(f"📊 SpyFu: {domain} → {seo_clicks:,} SEO clicks ({tier} tier) → {ad['monthly_visits']:,} est. visits")
                                         else:
                                             domain_cache[domain] = None
                                             print(f"⚠️ SpyFu: No SEO data for {domain}")
