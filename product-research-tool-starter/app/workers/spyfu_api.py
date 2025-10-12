@@ -16,8 +16,8 @@ else:
     API_ID = None  # Optional for query-only
     SECRET_KEY = SPYFU_API_KEY
 
-# Updated endpoint from SpyFu docs (v1 Domain Stats for SEO/PPC metrics)
-BASE_URL = "https://www.spyfu.com/api/v1/domain-stats"  # Returns organic_clicks_per_month, paid_clicks_per_month, etc.
+# SpyFu API endpoint from official docs
+BASE_URL = "https://www.spyfu.com/apis/domain_stats_api/all_domain_stats_us"  # Returns monthlyOrganicClicks, monthlyPaidClicks
 
 # Optional adjustment to approximate total visits (PPC influence)
 PPC_MULTIPLIER = 1.10
@@ -49,10 +49,19 @@ def get_seo_clicks(domain: str) -> Dict[str, Any]:
 
         data = resp.json()
 
-        # Extract metrics (adjust keys if docs vary; these are standard)
-        seo_clicks = data.get("organic_clicks_per_month", 0) or data.get("seo_clicks", 0)
-        paid_clicks = data.get("paid_clicks_per_month", 0) or data.get("ppc_clicks", 0)
-        ad_budget = data.get("monthly_adwords_budget", 0) or data.get("ad_budget", 0)
+        # Extract metrics from SpyFu response (based on official docs)
+        # Look for results array and get the most recent data
+        results = data.get("results", [])
+        if results and len(results) > 0:
+            latest = results[0]  # Most recent month
+            seo_clicks = latest.get("monthlyOrganicClicks", 0) or 0
+            paid_clicks = latest.get("monthlyPaidClicks", 0) or 0
+            ad_budget = latest.get("monthlyBudget", 0) or 0
+        else:
+            # Fallback to direct keys if different format
+            seo_clicks = data.get("monthlyOrganicClicks", 0) or 0
+            paid_clicks = data.get("monthlyPaidClicks", 0) or 0
+            ad_budget = data.get("monthlyBudget", 0) or 0
 
         est_total = round(seo_clicks * PPC_MULTIPLIER) if seo_clicks else None
 
