@@ -261,6 +261,7 @@
                                 <span class="badge ${badge.class}">${badge.text}</span>
                                 ${ad.days_running ? `<span class="badge badge-country">${ad.days_running}d running</span>` : ''}
                                 ${ad.country ? `<span class="badge badge-country">${ad.country}</span>` : ''}
+                                ${ad.monthly_visits && ad.monthly_visits > 0 ? `<span class="badge badge-country">📊 ${ad.monthly_visits.toLocaleString()} visits/mo</span>` : `<span class="badge badge-country">📊 Unknown visits</span>`}
                                 ${ad.total_score ? `<span class="ad-score">Score: ${ad.total_score}</span>` : ''}
                                 ${ad.creative_variant_count > 1 ? `<span class="ad-variants">🔥 ${ad.creative_variant_count} variants</span>` : ''}
                             </div>
