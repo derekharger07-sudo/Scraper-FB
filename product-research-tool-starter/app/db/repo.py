@@ -124,7 +124,7 @@ def save_ads(ad_list: list[dict]) -> int:
             saved += 1
         s.commit()
 
-        # ✅ NEW: Update creative_variant_count after saving all ads
+        # ✅ Update creative_variant_count after saving all ads
         s.execute(text("""
             UPDATE adcreative
             SET creative_variant_count = (
@@ -135,6 +135,32 @@ def save_ads(ad_list: list[dict]) -> int:
             WHERE creative_hash IS NOT NULL;
         """))
         s.commit()
+        
+        # 🎯 Rescore ads with updated variant counts using SQL for efficiency
+        from app.scoring.ad_scoring import calculate_ad_score
+        
+        # Get all unique creative hashes from this batch
+        batch_hashes = set()
+        for ad in ad_list:
+            creative_hash = make_creative_hash(ad)
+            if creative_hash:
+                batch_hashes.add(creative_hash)
+        
+        # Rescore all ads that share these creative hashes
+        if batch_hashes:
+            ads_to_rescore = s.exec(
+                select(AdCreative).where(AdCreative.creative_hash.in_(batch_hashes))
+            ).all()
+            
+            for ad_row in ads_to_rescore:
+                monthly_visits = ad_row.monthly_visits or 0
+                days_running = ad_row.days_running or 0
+                duplicate_count = max(0, (ad_row.creative_variant_count or 1) - 1)
+                
+                new_score = calculate_ad_score(monthly_visits, days_running, duplicate_count)
+                ad_row.total_score = new_score
+            
+            s.commit()
 
     return saved
 

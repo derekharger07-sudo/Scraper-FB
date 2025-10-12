@@ -148,7 +148,7 @@ async def click_all_see_more(page: Page) -> int:
             try:
                 btn = more.nth(i)
                 if await btn.is_visible():
-                    btn.click()
+                    await btn.click()
                     clicked += 1
                     await page.wait_for_timeout(1200)
             except:

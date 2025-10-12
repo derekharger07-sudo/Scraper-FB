@@ -15,11 +15,22 @@ A Product Research Tool for discovering ads and analyzing product/SKU intelligen
   - `/opportunities` - Returns product opportunity cards
 
 ## Recent Changes (Oct 12, 2025)
-1. **Integrated SpyFu API**: Replaced SimilarWeb with SpyFu for traffic data collection
+1. **NEW WEIGHTED SCORING FORMULA**: Replaced old rule-based scoring with data-driven formula
+   - **Duplicates (45%)**: Creative variant count (shows testing/scaling activity)
+   - **Age (35%)**: Days ad has been running (proven longevity)
+   - **Traffic (20%)**: Monthly visits (validation metric)
+   - Saturating transforms for each metric (diminishing returns)
+   - Scores range 0-100, with star ratings (1-5 stars)
+   - Automatic rescoring after variant count updates
+2. **Product Name Extraction**: Enabled automatic product name extraction
+   - Extracts from og:title, page title, and product schema
+   - Stored in `product_name` column
+   - Logs extraction success/failure during scraping
+3. **Integrated SpyFu API**: Replaced SimilarWeb with SpyFu for traffic data collection
    - run_test_scraper.py now uses `app.workers.spyfu_api.get_seo_clicks()`
    - Collects `est_total_visits` (organic + paid clicks estimate)
    - Caches results per domain to avoid duplicate API calls
-2. **Fixed main.py errors**: 
+4. **Fixed main.py errors**: 
    - Removed redis dependency (not installed)
    - Fixed scraper endpoint to use run_test_scraper
    - Fixed syntax errors and type issues
@@ -44,15 +55,22 @@ A Product Research Tool for discovering ads and analyzing product/SKU intelligen
 ### Directory Structure
 ```
 app/
-  api/main.py              # FastAPI routes and application
-  workers/scrape_tiktok.py # Playwright scraper for TikTok (stub with placeholder selectors)
-  models/                  # Business logic models
-    angles.py              # Angle tagging logic
-    fingerprint.py         # Product fingerprinting
-    scoring.py             # Opportunity scoring
+  api/main.py                    # FastAPI routes and application
+  workers/
+    run_test_scraper.py          # Facebook Ads Library scraper (MAIN)
+    scrape_tiktok.py             # TikTok scraper (stub)
+    scrape_meta.py               # Meta scraper variant
+    spyfu_api.py                 # SpyFu API integration
+    traffic_estimator.py         # Traffic tier-based estimation
+  scoring/
+    ad_scoring.py                # NEW weighted scoring formula
+  models/                        # Business logic models
+    angles.py                    # Angle tagging logic
+    fingerprint.py               # Product fingerprinting
+    scoring.py                   # Opportunity scoring
   db/
-    models.py              # Database models (AdCreative, OpportunityCard)
-    repo.py                # Database session and operations
+    models.py                    # Database models (AdCreative, OpportunityCard)
+    repo.py                      # Database session and operations
 ```
 
 ### Key Components
@@ -67,8 +85,25 @@ app/
    - Auto-initializes database and seeds demo data on startup
    - Returns JSON responses with product recommendations
 
-3. **Database Models**:
-   - `AdCreative`: Stores scraped ad data with platform, caption, video URL, metrics
+3. **Ad Scoring System** (app/scoring/ad_scoring.py):
+   - **Weighted Formula**: Scores ads 0-100 based on three key metrics
+     - Duplicate Count (45%): Number of creative variants - indicates active testing/scaling
+     - Ad Age (35%): Days running - proves longevity and performance
+     - Monthly Visits (20%): Estimated site traffic - validates market demand
+   - **Saturating Transforms**: Each metric uses logarithmic/exponential curves for diminishing returns
+     - Traffic: saturates at 10M visits (95th percentile)
+     - Age: plateau at 120 days, bonus for evergreen ads (>120d)
+     - Duplicates: exponential decay with half-life at 5 variants
+   - **Star Ratings**: Score converted to 1-5 stars
+     - 5 stars: 80-100 (exceptional)
+     - 4 stars: 60-79 (strong)
+     - 3 stars: 40-59 (decent)
+     - 2 stars: 20-39 (weak)
+     - 1 star: 0-19 (poor)
+   - **Auto-rescoring**: Scores automatically recalculate after variant count updates
+
+4. **Database Models**:
+   - `AdCreative`: Stores scraped ad data with platform, caption, video URL, metrics, product_name
    - `OpportunityCard`: Stores product opportunities with score, price band, recommended geos
 
 ## Environment Variables
