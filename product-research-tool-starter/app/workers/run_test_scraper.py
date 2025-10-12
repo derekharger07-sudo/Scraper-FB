@@ -408,6 +408,17 @@ async def run_test_scrape():
 
                         ad["creative_hash"] = creative_fingerprint(ad)
 
+                        # Extract product name from landing page
+                        ad["product_name"] = None
+                        if ad.get("landing_url"):
+                            try:
+                                product_name = await extract_product_name_from_url(page, ad["landing_url"])
+                                ad["product_name"] = product_name
+                                if product_name:
+                                    print(f"🏷️ Product: {product_name}")
+                            except Exception as e:
+                                print(f"⚠️ Product name extraction failed for {ad.get('landing_url')}: {e}")
+
                         # Get SpyFu traffic data and estimate total visits
                         ad["monthly_visits"] = None
                         if ad.get("landing_url"):

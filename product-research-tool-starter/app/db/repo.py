@@ -107,6 +107,9 @@ def save_ads(ad_list: list[dict]) -> int:
                 # 🎨 Creative tracking
                 creative_hash=creative_hash,
 
+                # 🏷️ Product data
+                product_name=ad.get("product_name"),
+
                 # 📊 Traffic data
                 monthly_visits=ad.get("monthly_visits"),
 
