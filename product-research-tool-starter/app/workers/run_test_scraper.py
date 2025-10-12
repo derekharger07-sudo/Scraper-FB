@@ -14,7 +14,7 @@ from app.config import CHROMIUM_BIN, SEARCH_QUERIES, COUNTRIES
 from app.db import Session, engine
 from app.db.models import AdCreative
 from sqlmodel import select, func
-from app.workers.similarweb_api import get_monthly_visits  # 🆕 for traffic estimation
+from app.workers.spyfu_api import get_seo_clicks  # SpyFu for traffic estimation
 
 # ---------- settings ----------
 MAX_TEST_ADS = 100
@@ -335,7 +335,7 @@ async def run_test_scrape():
         page = await context.new_page()
 
         total_ads = 0
-        domain_cache = {}  # 🆕 Cache for SimilarWeb API calls
+        domain_cache = {}  # Cache for SpyFu API calls
         print(f"🚀 Running TEST scrape (max {MAX_TEST_ADS} ads)")
 
         for query in SEARCH_QUERIES:
@@ -383,7 +383,7 @@ async def run_test_scrape():
 
                         ad["creative_hash"] = creative_fingerprint(ad)
 
-                        # 🆕 Get SimilarWeb monthly visits
+                        # Get SpyFu traffic data
                         ad["monthly_visits"] = None
                         if ad.get("landing_url"):
                             try:
@@ -392,14 +392,17 @@ async def run_test_scrape():
                                     if domain in domain_cache:
                                         ad["monthly_visits"] = domain_cache[domain]
                                     else:
-                                        # Run sync function in thread pool to avoid blocking
-                                        traffic_data = await asyncio.to_thread(get_monthly_visits, domain)
-                                        ad["monthly_visits"] = traffic_data.get("monthly_visits")
-                                        domain_cache[domain] = ad["monthly_visits"]
-                                        if ad["monthly_visits"]:
-                                            print(f"🌍 {domain} → {ad['monthly_visits']:,} monthly visits")
+                                        # Run SpyFu API in thread pool to avoid blocking
+                                        spyfu_data = await asyncio.to_thread(get_seo_clicks, domain)
+                                        if spyfu_data.get("status") == "ok" and spyfu_data.get("est_total_visits"):
+                                            ad["monthly_visits"] = spyfu_data["est_total_visits"]
+                                            domain_cache[domain] = ad["monthly_visits"]
+                                            print(f"📊 SpyFu: {domain} → {ad['monthly_visits']:,} monthly visits")
+                                        else:
+                                            domain_cache[domain] = None
+                                            print(f"⚠️ SpyFu: No data for {domain}")
                             except Exception as e:
-                                print(f"⚠️ Error getting traffic for {ad.get('landing_url')}: {e}")
+                                print(f"❌ SpyFu error for {ad.get('landing_url')}: {e}")
 
                         ad_scored = score_ad(ad)
                         save_ads([ad_scored])

@@ -10,7 +10,17 @@ A Product Research Tool for discovering ads and analyzing product/SKU intelligen
   - `/health` - Health check endpoint
   - `/opportunities` - Returns product opportunity cards
 
-## Recent Changes (Oct 9, 2025)
+## Recent Changes (Oct 12, 2025)
+1. **Integrated SpyFu API**: Replaced SimilarWeb with SpyFu for traffic data collection
+   - run_test_scraper.py now uses `app.workers.spyfu_api.get_seo_clicks()`
+   - Collects `est_total_visits` (organic + paid clicks estimate)
+   - Caches results per domain to avoid duplicate API calls
+2. **Fixed main.py errors**: 
+   - Removed redis dependency (not installed)
+   - Fixed scraper endpoint to use run_test_scraper
+   - Fixed syntax errors and type issues
+
+## Previous Changes (Oct 9, 2025)
 1. **Fixed Playwright Version**: Updated from 1.47.2 to 1.55.0 in requirements.txt (1.47.2 was not available)
 2. **Installed System Dependencies**: 
    - Added Chromium as a system dependency via Nix
@@ -60,6 +70,8 @@ app/
 ## Environment Variables
 - `DATABASE_URL`: PostgreSQL connection string (set by Replit)
 - `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS`: Set to "true" for Nix compatibility
+- `SPYFU_API_KEY`: SpyFu API credentials (format: "API_ID:SECRET_KEY" or single key)
+- `RAPIDAPI_KEY`: RapidAPI key for SimilarWeb (legacy, not currently used)
 
 ## Known Issues & Notes
 - **LSP Warning**: Type checker shows error on `OpportunityCard.score.desc()` - this is a SQLModel type annotation limitation, code works correctly at runtime
