@@ -48,9 +48,11 @@ class AdCreativeOut(BaseModel):
     started_running_on: Optional[str]
     days_running: Optional[int]
     total_score: Optional[int]
+    stars: Optional[int]  # Star rating (1-5)
     creative_variant_count: Optional[int]
     creative_hash: Optional[str]
     monthly_visits: Optional[int]  # This will be populated by hybrid
+    product_name: Optional[str]  # Product name extracted from landing page
     raw: Optional[dict]
 
 def to_out(card: OpportunityCard) -> OpportunityCardOut:

@@ -39,6 +39,7 @@ class AdCreative(SQLModel, table=True):
     angle_score: Optional[int] = 0
     geo_score: Optional[int] = 0
     total_score: Optional[int] = 0
+    stars: Optional[int] = 0  # Star rating (1-5) based on total_score
 
     # 💻 Traffic Intelligence (NEW)
     monthly_visits: Optional[int] = Field(default=0, sa_column=Column(BigInteger))  # supports large traffic numbers

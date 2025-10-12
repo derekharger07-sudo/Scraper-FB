@@ -119,6 +119,7 @@ def save_ads(ad_list: list[dict]) -> int:
                 angle_score=ad.get("angle_score"),
                 geo_score=ad.get("geo_score"),
                 total_score=ad.get("total_score"),
+                stars=ad.get("stars"),
             )
             s.add(row)
             saved += 1
@@ -159,6 +160,10 @@ def save_ads(ad_list: list[dict]) -> int:
                 
                 new_score = calculate_ad_score(monthly_visits, days_running, duplicate_count)
                 ad_row.total_score = new_score
+                
+                # Also update stars field
+                from app.scoring.ad_scoring import stars_from_score
+                ad_row.stars = stars_from_score(new_score)
             
             s.commit()
 
