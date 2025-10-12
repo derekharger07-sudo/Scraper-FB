@@ -394,13 +394,13 @@ async def run_test_scrape():
                                     else:
                                         # Run SpyFu API in thread pool to avoid blocking
                                         spyfu_data = await asyncio.to_thread(get_seo_clicks, domain)
-                                        if spyfu_data.get("status") == "ok" and spyfu_data.get("est_total_visits"):
-                                            ad["monthly_visits"] = spyfu_data["est_total_visits"]
+                                        if spyfu_data.get("status") == "ok" and spyfu_data.get("seo_clicks"):
+                                            ad["monthly_visits"] = spyfu_data["seo_clicks"]
                                             domain_cache[domain] = ad["monthly_visits"]
-                                            print(f"📊 SpyFu: {domain} → {ad['monthly_visits']:,} monthly visits")
+                                            print(f"📊 SpyFu SEO: {domain} → {ad['monthly_visits']:,} monthly organic clicks")
                                         else:
                                             domain_cache[domain] = None
-                                            print(f"⚠️ SpyFu: No data for {domain}")
+                                            print(f"⚠️ SpyFu: No SEO data for {domain}")
                             except Exception as e:
                                 print(f"❌ SpyFu error for {ad.get('landing_url')}: {e}")
 
