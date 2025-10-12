@@ -15,7 +15,14 @@ A Product Research Tool for discovering ads and analyzing product/SKU intelligen
   - `/opportunities` - Returns product opportunity cards
 
 ## Recent Changes (Oct 12, 2025)
-1. **Spark Ad Detection**: Automatically identifies Instagram-based ads (UGC/Spark ads)
+1. **E-commerce Platform Detection**: Automatically identifies website platform/technology
+   - Detects Shopify, Wix, WooCommerce, Squarespace, BigCommerce, WordPress, Magento, PrestaShop, Webflow
+   - Analyzes HTML patterns, headers, and meta tags
+   - Stored in `platform_type` field (e.g., "shopify", "wix", "custom")
+   - **Efficient**: Reuses HTML from product name extraction (no extra HTTP requests)
+   - Instagram Spark Ads automatically marked as `platform_type: "instagram"`
+   - Logs: `🛒 Platform: Shopify` during scraping
+2. **Spark Ad Detection**: Automatically identifies Instagram-based ads (UGC/Spark ads)
    - Detects Instagram URLs in landing_url field
    - Marks as `is_spark_ad: true` in database and API
    - **Skips traffic lookup** for Instagram URLs (saves API calls)
@@ -67,6 +74,7 @@ app/
     scrape_meta.py               # Meta scraper variant
     spyfu_api.py                 # SpyFu API integration
     traffic_estimator.py         # Traffic tier-based estimation
+    platform_detector.py         # E-commerce platform detection
   scoring/
     ad_scoring.py                # NEW weighted scoring formula
   models/                        # Business logic models
@@ -108,7 +116,7 @@ app/
    - **Auto-rescoring**: Scores automatically recalculate after variant count updates
 
 4. **Database Models**:
-   - `AdCreative`: Stores scraped ad data with platform, caption, video URL, metrics, product_name
+   - `AdCreative`: Stores scraped ad data with platform, caption, video URL, metrics, product_name, platform_type, is_spark_ad
    - `OpportunityCard`: Stores product opportunities with score, price band, recommended geos
 
 ## Environment Variables
