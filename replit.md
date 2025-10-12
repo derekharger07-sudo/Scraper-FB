@@ -3,6 +3,10 @@
 ## Overview
 A Product Research Tool for discovering ads and analyzing product/SKU intelligence. Built with FastAPI, SQLModel, and Playwright for web scraping TikTok's Creative Center.
 
+## User Preferences
+- **MUST use SpyFu API** for traffic data - never switch to SimilarWeb without explicit request
+- SpyFu integration is non-negotiable even if API has issues
+
 ## Current State
 - **Server**: Running successfully on port 5000
 - **Database**: PostgreSQL (DATABASE_URL configured)
