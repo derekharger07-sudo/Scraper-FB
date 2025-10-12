@@ -53,6 +53,7 @@ class AdCreativeOut(BaseModel):
     creative_hash: Optional[str]
     monthly_visits: Optional[int]  # This will be populated by hybrid
     is_spark_ad: Optional[bool]  # True if Instagram Spark Ad
+    platform_type: Optional[str]  # E-commerce platform: shopify, wix, etc.
     product_name: Optional[str]  # Product name extracted from landing page
     raw: Optional[dict]
 
