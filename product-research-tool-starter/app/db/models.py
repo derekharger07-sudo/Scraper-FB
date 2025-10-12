@@ -43,6 +43,7 @@ class AdCreative(SQLModel, table=True):
 
     # 💻 Traffic Intelligence (NEW)
     monthly_visits: Optional[int] = Field(default=0, sa_column=Column(BigInteger))  # supports large traffic numbers
+    is_spark_ad: bool = Field(default=False)  # True if brand site is Instagram (UGC/Spark ad)
 
     # 🆕 Creative-level fingerprint tracking
     creative_hash: Optional[str] = Field(default=None, index=True)

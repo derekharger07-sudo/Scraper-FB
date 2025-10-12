@@ -419,9 +419,14 @@ async def run_test_scrape():
                             except Exception as e:
                                 print(f"⚠️ Product name extraction failed for {ad.get('landing_url')}: {e}")
 
-                        # Get SpyFu traffic data and estimate total visits
+                        # Detect Spark Ads (Instagram URLs) and skip traffic lookup
+                        landing_url = ad.get("landing_url", "").lower()
+                        ad["is_spark_ad"] = "instagram.com" in landing_url
                         ad["monthly_visits"] = None
-                        if ad.get("landing_url"):
+                        
+                        if ad["is_spark_ad"]:
+                            print(f"✨ Spark Ad detected (Instagram) - skipping traffic lookup")
+                        elif ad.get("landing_url"):
                             try:
                                 # Resolve redirects to get final destination domain
                                 final_domain = await asyncio.to_thread(resolve_final_domain, ad["landing_url"])

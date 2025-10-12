@@ -15,14 +15,19 @@ A Product Research Tool for discovering ads and analyzing product/SKU intelligen
   - `/opportunities` - Returns product opportunity cards
 
 ## Recent Changes (Oct 12, 2025)
-1. **NEW WEIGHTED SCORING FORMULA**: Replaced old rule-based scoring with data-driven formula
+1. **Spark Ad Detection**: Automatically identifies Instagram-based ads (UGC/Spark ads)
+   - Detects Instagram URLs in landing_url field
+   - Marks as `is_spark_ad: true` in database and API
+   - **Skips traffic lookup** for Instagram URLs (saves API calls)
+   - Logs: `✨ Spark Ad detected (Instagram) - skipping traffic lookup`
+2. **NEW WEIGHTED SCORING FORMULA**: Replaced old rule-based scoring with data-driven formula
    - **Duplicates (45%)**: Creative variant count (shows testing/scaling activity)
    - **Age (35%)**: Days ad has been running (proven longevity)
    - **Traffic (20%)**: Monthly visits (validation metric)
    - Saturating transforms for each metric (diminishing returns)
    - Scores range 0-100, with star ratings (1-5 stars)
    - Automatic rescoring after variant count updates
-2. **Product Name Extraction**: Enabled automatic product name extraction
+3. **Product Name Extraction**: Enabled automatic product name extraction
    - Extracts from og:title, page title, and product schema
    - Stored in `product_name` column
    - Logs extraction success/failure during scraping
