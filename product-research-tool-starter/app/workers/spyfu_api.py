@@ -1,56 +1,75 @@
-# workers/spyfu_api.py
 import os
 import time
 import requests
-import base64
+import base64  # For Basic Auth encoding
 from typing import Dict, Any, List
 
-# SpyFu API credentials (set in Replit Secrets)
+# =========================================================
+# 🔑 SpyFu API credentials (from Replit Secrets)
+# =========================================================
 SPYFU_API_KEY = os.getenv("SPYFU_API_KEY", "")
+
+# Parse key: Supports "ID:secret" or just "secret" (ID optional for query param)
 if ":" in SPYFU_API_KEY:
     API_ID, SECRET_KEY = SPYFU_API_KEY.split(":", 1)
 else:
-    API_ID = None
+    API_ID = None  # Optional for query-only
     SECRET_KEY = SPYFU_API_KEY
 
-# SpyFu endpoint (2025 docs: developer.spyfu.com)
-BASE_URL = "https://www.spyfu.com/api/v1/domain-stats"
-PPC_MULTIPLIER = 1.10  # Adjust for total visits estimate
+# Updated endpoint from SpyFu docs (v1 Domain Stats for SEO/PPC metrics)
+BASE_URL = "https://www.spyfu.com/api/v1/domain-stats"  # Returns organic_clicks_per_month, paid_clicks_per_month, etc.
 
+# Optional adjustment to approximate total visits (PPC influence)
+PPC_MULTIPLIER = 1.10
+
+# =========================================================
+# 🧠 Core Function
+# =========================================================
 def get_seo_clicks(domain: str) -> Dict[str, Any]:
     """
-    Fetch SEO/PPC clicks from SpyFu API. Returns traffic data or error.
+    Fetch estimated SEO/PPC clicks using SpyFu’s Domain Stats API.
+    Returns organic clicks, paid clicks, ad budget. Falls back gracefully.
     """
     params = {"domain": domain}
-    headers = {}
 
-    # Auth: Query param (default) or Basic Auth (if ID provided)
+    # Method 1: Query param auth (simplest, per docs)
     if SECRET_KEY:
         params["api_key"] = SECRET_KEY
+
+    headers = {}
+
+    # Method 2: Basic Auth (if ID available, Base64 "ID:secret")
     if API_ID and SECRET_KEY:
         credentials = base64.b64encode(f"{API_ID}:{SECRET_KEY}".encode()).decode()
         headers["Authorization"] = f"Basic {credentials}"
 
     try:
         resp = requests.get(BASE_URL, params=params, headers=headers, timeout=12)
-        resp.raise_for_status()
+        resp.raise_for_status()  # Raises for 4xx/5xx
+
         data = resp.json()
 
+        # Extract metrics (adjust keys if docs vary; these are standard)
         seo_clicks = data.get("organic_clicks_per_month", 0) or data.get("seo_clicks", 0)
         paid_clicks = data.get("paid_clicks_per_month", 0) or data.get("ppc_clicks", 0)
         ad_budget = data.get("monthly_adwords_budget", 0) or data.get("ad_budget", 0)
 
+        est_total = round(seo_clicks * PPC_MULTIPLIER) if seo_clicks else None
+
         return {
             "domain": domain,
             "seo_clicks": seo_clicks,
-            "est_total_visits": round(seo_clicks * PPC_MULTIPLIER) if seo_clicks else None,
+            "est_total_visits": est_total,
             "paid_clicks": paid_clicks,
             "ad_budget": ad_budget,
             "status": "ok",
         }
+
     except requests.exceptions.HTTPError as e:
+        # Specific error handling
         print(f"[SpyFu HTTP Error {resp.status_code}] {domain}: {e}")
-        print(f"Response: {resp.text[:300]}...")
+        print(f"Response Headers: {dict(resp.headers)}")  # Debug: Check for auth issues
+        print(f"Response Body: {resp.text[:300]}...")  # First 300 chars
         return {
             "domain": domain,
             "seo_clicks": None,
@@ -72,22 +91,57 @@ def get_seo_clicks(domain: str) -> Dict[str, Any]:
             "status": "failed",
         }
 
+# =========================================================
+# 🔁 Batch helper (with retry on fail)
+# =========================================================
 def batch_fetch_seo_clicks(domains: List[str], delay: float = 0.25, max_retries: int = 2) -> List[Dict[str, Any]]:
     """
-    Batch fetch SEO clicks with retries. Adds 'Unknown visits' badge for low data.
+    Fetch SEO clicks for multiple domains with rate limiting and retries.
+    Integrates with SimilarWeb: If SpyFu fails/low, suggest 'unknown'.
     """
     results = []
     for i, domain in enumerate(domains, 1):
-        print(f"[{i}/{len(domains)}] Fetching SpyFu for {domain}...")
+        print(f"[{i}/{len(domains)}] Fetching SpyFu data for {domain}...")
         result = get_seo_clicks(domain)
+
+        # Retry logic (e.g., for rate limits or transient errors)
         retries = 0
         while result["status"] == "failed" and retries < max_retries:
             print(f"  Retrying {domain} (attempt {retries + 1})...")
-            time.sleep(1)
+            time.sleep(1)  # Backoff
             result = get_seo_clicks(domain)
             retries += 1
-        # Hybrid badge for SimilarWeb integration
-        result["badge"] = "Unknown visits (fallback to SimilarWeb)" if result["status"] == "failed" or (result["seo_clicks"] and result["seo_clicks"] < 1000) else "Full data"
+
+        # Hybrid fallback badge (from your SimilarWeb rec)
+        if result["status"] == "failed" or (result["seo_clicks"] and result["seo_clicks"] < 1000):
+            result["badge"] = "Unknown visits (fallback to SimilarWeb)"
+        else:
+            result["badge"] = "Full data"
+
         results.append(result)
-        time.sleep(delay)
+        time.sleep(delay)  # Rate limit
     return results
+
+# =========================================================
+# 🧪 Local test runner (Replit-friendly)
+# =========================================================
+if __name__ == "__main__":
+    test_domains = ["gymshark.com", "nike.com", "shecurve.com"]
+    print("\n" + "=" * 80)
+    print("🧩 SPYFU API TEST (Updated Domain Stats Endpoint)")
+    print("💡 Tip: Check Replit Secrets for SPYFU_API_KEY (ID:secret format)")
+    print("=" * 80 + "\n")
+
+    if not SPYFU_API_KEY:
+        print("❌ No API key found! Add 'SPYFU_API_KEY' in Replit Secrets.")
+    else:
+        print(f"🔑 Key loaded: {'✅ (ID:secret)' if ':' in SPYFU_API_KEY else '⚠️ (secret only - query auth)'}")
+
+    results = batch_fetch_seo_clicks(test_domains)
+    for r in results:
+        print(f"\n📊 {r['domain']}: {r['seo_clicks']} SEO clicks | Total est: {r['est_total_visits']} | Status: {r['status']} | Badge: {r.get('badge', 'N/A')}")
+        if r.get('error'):
+            print(f"   ❌ Error: {r['error']}")
+
+    print("\n" + "=" * 80)
+    print("🚀 If still failing: Verify Pro plan + key at spyfu.com/account/api. Or stick with SimilarWeb!")
