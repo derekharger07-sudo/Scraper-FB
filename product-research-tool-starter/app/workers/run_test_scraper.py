@@ -16,9 +16,33 @@ from app.db.models import AdCreative
 from sqlmodel import select, func
 from app.workers.spyfu_api import get_seo_clicks  # SpyFu for traffic estimation
 from app.workers.traffic_estimator import estimate_monthly_visits, get_tier_from_visits
+import requests
 
 # ---------- settings ----------
 MAX_TEST_ADS = 100
+
+# ---------- redirect resolver ----------
+def resolve_final_domain(url: str, timeout: int = 5) -> str:
+    """
+    Follow redirects to get the final destination domain.
+    Returns the final domain without 'www.' prefix.
+    Falls back to original domain if redirect fails.
+    """
+    try:
+        # Extract original domain as fallback
+        from urllib.parse import urlparse
+        original_domain = urlparse(url).netloc.replace("www.", "")
+        
+        # Follow redirects with HEAD request (faster than GET)
+        response = requests.head(url, allow_redirects=True, timeout=timeout)
+        final_url = response.url
+        final_domain = urlparse(final_url).netloc.replace("www.", "")
+        
+        return final_domain if final_domain else original_domain
+    except Exception as e:
+        # If redirect fails, return original domain
+        from urllib.parse import urlparse
+        return urlparse(url).netloc.replace("www.", "")
 
 # ---------- creative hash ----------
 def normalize_media_url(url: str) -> str:
@@ -388,24 +412,28 @@ async def run_test_scrape():
                         ad["monthly_visits"] = None
                         if ad.get("landing_url"):
                             try:
-                                domain = urlparse(ad["landing_url"]).netloc.replace("www.", "")
-                                if domain:
-                                    if domain in domain_cache:
-                                        ad["monthly_visits"] = domain_cache[domain]
+                                # Resolve redirects to get final destination domain
+                                final_domain = await asyncio.to_thread(resolve_final_domain, ad["landing_url"])
+                                
+                                if final_domain:
+                                    if final_domain in domain_cache:
+                                        ad["monthly_visits"] = domain_cache[final_domain]
                                     else:
                                         # Run SpyFu API in thread pool to avoid blocking
-                                        spyfu_data = await asyncio.to_thread(get_seo_clicks, domain)
+                                        spyfu_data = await asyncio.to_thread(get_seo_clicks, final_domain)
                                         if spyfu_data.get("status") == "ok" and spyfu_data.get("seo_clicks"):
                                             seo_clicks = spyfu_data["seo_clicks"]
                                             tier = get_tier_from_visits(seo_clicks)
                                             # Convert SEO clicks to estimated total visits
                                             estimated_visits = estimate_monthly_visits(seo_clicks, tier)
                                             ad["monthly_visits"] = int(estimated_visits)
-                                            domain_cache[domain] = ad["monthly_visits"]
-                                            print(f"📊 SpyFu: {domain} → {seo_clicks:,} SEO clicks ({tier} tier) → {ad['monthly_visits']:,} est. visits")
+                                            domain_cache[final_domain] = ad["monthly_visits"]
+                                            original_domain = urlparse(ad["landing_url"]).netloc.replace("www.", "")
+                                            redirect_info = f" (redirect: {original_domain} → {final_domain})" if original_domain != final_domain else ""
+                                            print(f"📊 SpyFu: {final_domain}{redirect_info} → {seo_clicks:,} SEO clicks ({tier} tier) → {ad['monthly_visits']:,} est. visits")
                                         else:
-                                            domain_cache[domain] = None
-                                            print(f"⚠️ SpyFu: No SEO data for {domain}")
+                                            domain_cache[final_domain] = None
+                                            print(f"⚠️ SpyFu: No SEO data for {final_domain}")
                             except Exception as e:
                                 print(f"❌ SpyFu error for {ad.get('landing_url')}: {e}")
 
