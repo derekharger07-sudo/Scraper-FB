@@ -15,14 +15,14 @@ else:
     API_ID = SPYFU_API_KEY
     SECRET_KEY = ""
 
-BASE_URL = "https://api.spyfu.com/apis/DomainStatsApi/GetAllDomainStats"
+BASE_URL = "https://www.spyfu.com/apis/overview_api"
 
-def get_seo_clicks(domain: str, country_code: str = "US") -> Dict[str, Any]:
+def get_seo_clicks(domain: str) -> Dict[str, Any]:
     """
     Fetch monthly SEO clicks and PPC clicks for a domain using SpyFu API.
     Returns the most recent month's data.
     """
-    params = {"domain": domain, "countryCode": country_code}
+    params = {"query": domain}
     
     try:
         resp = requests.get(
