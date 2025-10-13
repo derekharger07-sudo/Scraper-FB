@@ -114,8 +114,12 @@ TEXT & CAPTIONS:
             max_completion_tokens=1000
         )
         
+        print(f"🔍 GPT Response: {response}")
+        print(f"🔍 Response choices: {response.choices}")
+        
         analysis = response.choices[0].message.content
         print(f"✅ GPT-5 returned {len(analysis) if analysis else 0} characters of analysis")
+        print(f"🔍 Analysis content: {analysis[:200] if analysis else 'NONE'}")
         
         if not analysis or analysis.strip() == "":
             raise ValueError("GPT-5 returned empty analysis")
