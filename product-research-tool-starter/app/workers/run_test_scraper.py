@@ -221,6 +221,26 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                     product_name = title_text
 
         # Extract product price
+        import re
+        
+        # First, try to detect currency from page
+        detected_currency = "USD"
+        currency_symbol = "$"
+        try:
+            # Check meta tags
+            currency_meta = await new_page.query_selector("meta[property='og:price:currency'], meta[property='product:price:currency']")
+            if currency_meta:
+                detected_currency = await currency_meta.get_attribute("content")
+            else:
+                # Check Shopify
+                detected_currency = await new_page.evaluate("() => window.Shopify?.currency?.active || 'USD'")
+        except:
+            pass
+        
+        # Map currency to symbol
+        currency_symbols = {"USD": "$", "EUR": "€", "GBP": "£", "CAD": "$", "AUD": "$", "JPY": "¥", "CHF": "CHF"}
+        currency_symbol = currency_symbols.get(detected_currency, "$")
+        
         price_selectors = [
             ".product-price",
             ".price",
@@ -240,11 +260,7 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                 el = await new_page.query_selector(meta_sel)
                 if el:
                     amount = await el.get_attribute("content")
-                    currency_el = await new_page.query_selector("meta[property='og:price:currency'], meta[property='product:price:currency']")
-                    currency = await currency_el.get_attribute("content") if currency_el else "USD"
-                    
                     if amount:
-                        currency_symbol = {"USD": "$", "EUR": "€", "GBP": "£"}.get(currency, "$")
                         product_price = f"{currency_symbol}{amount}"
                         break
             except:
@@ -256,7 +272,10 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                 product_price = await new_page.evaluate(
                     """() => {
                         const price = window.ShopifyAnalytics?.meta?.product?.price;
-                        return price ? `$${(price / 100).toFixed(2)}` : null;
+                        const currency = window.Shopify?.currency?.active || 'USD';
+                        const symbols = {USD: '$', EUR: '€', GBP: '£', CAD: '$', AUD: '$', JPY: '¥'};
+                        const symbol = symbols[currency] || '$';
+                        return price ? `${symbol}${(price / 100).toFixed(2)}` : null;
                     }"""
                 )
             except:
@@ -264,22 +283,29 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
         
         # Try DOM selectors
         if not product_price:
-            import re
             for sel in price_selectors:
                 try:
                     el = await new_page.query_selector(sel)
                     if el:
                         if "data-price" in sel:
                             price_data = await el.get_attribute("data-price")
-                            if price_data and re.match(r'^[\d.]+$', price_data):
-                                product_price = f"${price_data}"
+                            # Assume cents for integer values (Shopify standard)
+                            if price_data and re.match(r'^\d+$', price_data):
+                                price_cents = int(price_data)
+                                product_price = f"{currency_symbol}{price_cents / 100:.2f}"
                                 break
                         else:
                             text = (await el.text_content() or "").strip()
-                            # Look for price pattern: $XX.XX or XX.XX
-                            price_match = re.search(r'[$€£¥]?\s*(\d+[.,]\d{2})', text)
+                            # Look for price with currency symbol (leading or trailing)
+                            # Matches: $59, $59.99, $1,099.00, €45, £23.50, 59,99€
+                            price_match = re.search(r'([$€£¥]\s*[\d,.]+|\d[\d,.]+\s*[$€£¥])', text)
                             if price_match:
-                                product_price = price_match.group(0).strip()
+                                product_price = price_match.group(1).strip()
+                                break
+                            # Try without currency symbol (fallback with detected currency)
+                            price_match = re.search(r'(\d{1,3}(?:[,.\s]\d{3})*(?:[.,]\d{2})?)', text)
+                            if price_match and len(text) < 50:
+                                product_price = f"{currency_symbol}{price_match.group(1)}"
                                 break
                 except:
                     continue
