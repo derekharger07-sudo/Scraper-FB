@@ -120,6 +120,7 @@ def save_ads(ad_list: list[dict]) -> int:
                 raw=ad,  # stash full original dict
                 search_query=ad.get("search_query"),
                 country=ad.get("country"),
+                page_id=ad.get("page_id"),  # 📍 Facebook page ID
 
                 # 🕓 Lifetime tracking fields
                 started_running_on=ad.get("started_running_on"),
