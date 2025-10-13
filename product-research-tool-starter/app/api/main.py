@@ -59,6 +59,7 @@ class AdCreativeOut(BaseModel):
     is_active: Optional[bool]  # Whether ad is currently active
     fb_delivery_status: Optional[str]  # Facebook's delivery status: ACTIVE/INACTIVE
     detection_method: Optional[str]  # How status was detected: facebook_status/3_miss_detection/hybrid
+    page_id: Optional[str]  # Facebook page ID extracted from advertiser URL
     raw: Optional[dict]
 
 def to_out(card: OpportunityCard) -> OpportunityCardOut:
