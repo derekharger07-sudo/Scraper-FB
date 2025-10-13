@@ -16,6 +16,11 @@ class AdCreative(SQLModel, table=True):
     is_active: bool = True
     days_running: Optional[int] = 0
     missing_count: int = Field(default=0)  # Track consecutive misses (inactive after 3)
+    
+    # 🔄 Two-Layer Detection System
+    fb_delivery_status: Optional[str] = None  # Facebook's status: "ACTIVE", "INACTIVE", or None
+    fb_delivery_stop_time: Optional[date] = None  # When Facebook says ad stopped (from HTML)
+    detection_method: Optional[str] = Field(default="3_miss_detection")  # "facebook_status", "3_miss_detection", "hybrid"
 
     # 🧠 Core ad data
     account_name: Optional[str] = None
