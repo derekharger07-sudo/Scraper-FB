@@ -15,7 +15,28 @@ A Product Research Tool for discovering ads and analyzing product/SKU intelligen
   - `/opportunities` - Returns product opportunity cards
 
 ## Recent Changes (Oct 13, 2025)
-1. **GPT-5 AI Video Analyzer**: Integrated OpenAI GPT-5 for intelligent ad creative analysis
+1. **Distributed Facebook Ad Scraper**: High-performance parallel scraping system
+   - **Architecture**: 5 workers × 10 threads each (50 total threads)
+   - **Deduplication**: Uses `make_creative_hash()` to skip duplicate ads
+   - **Thread-Safe**: Retry logic with exponential backoff for SQLite concurrency
+   - **SpyFu Integration**: Automatic traffic lookup with domain-level caching
+   - **Logging**: Separate log file per worker for debugging
+   - **Files**: 
+     - `distributed_scraper.py` - Main orchestrator script
+     - `DISTRIBUTED_SCRAPER_README.md` - Full usage guide
+     - `keywords.txt` - 247 product keywords ready to scrape
+   - **Database Helper Functions** (repo.py):
+     - `db_get_ad_by_hash()` - Check for duplicate ads
+     - `db_insert_ad()` - Insert single ad
+     - `db_domain_exists()` - Check domain cache
+     - `db_insert_domain()` - Store domain traffic data
+   - **Scraper Refactor** (run_test_scraper.py):
+     - Now accepts `keyword`, `limit`, `country` parameters
+     - Returns list of scraped ads for distributed workers
+     - Maintains backwards compatibility
+   - **Usage**: `python3 distributed_scraper.py`
+   - **Recommendation**: Use PostgreSQL for best performance (SQLite works but may have lock errors)
+2. **GPT-5 AI Video Analyzer**: Integrated OpenAI GPT-5 for intelligent ad creative analysis
    - Extracts video frames (1 frame every 2 seconds) from ad videos
    - Performs OCR text extraction using pytesseract
    - Analyzes emotions, scene types, product focus, and creative structure
@@ -23,22 +44,23 @@ A Product Research Tool for discovering ads and analyzing product/SKU intelligen
    - Available via `analyze_video()` function in `app/api/analyze_ad.py`
    - Dependencies: opencv-python, pytesseract, pillow, openai
    - Requires: OPENAI_API_KEY environment variable
-2. **Removed Page ID Extraction**: Removed automatic page ID extraction feature (user request)
-3. **Advertiser Favicon Extraction**: Automatically extracts advertiser profile picture
+   - **Token Fix**: Increased max_completion_tokens from 1000 to 4000 to allow GPT-5 reasoning + output
+3. **Removed Page ID Extraction**: Removed automatic page ID extraction feature (user request)
+4. **Advertiser Favicon Extraction**: Automatically extracts advertiser profile picture
    - Scrapes the advertiser's profile image/favicon from Facebook ad cards
    - Stored in `advertiser_favicon` field
    - Available via API in `/ads` endpoint
-4. **Product Name Required Filter**: Automatically skips ads without extractable product information
+5. **Product Name Required Filter**: Automatically skips ads without extractable product information
    - Skips ads with no landing URL
    - Skips ads where product extraction fails or returns no product name
    - Logs: `⏭️ Skipping ad - no product name found for [url]`
    - Ensures database only contains ads with complete product data
-5. **Broken Media Detection**: Automatically skips ads where media failed to load
+6. **Broken Media Detection**: Automatically skips ads where media failed to load
    - Detects error message: "Sorry, we're having trouble playing this video"
    - Skips broken ads completely (won't scrape or save them)
    - Logs: `⏭️ Skipping ad with failed media`
    - Keeps database clean with only working ads
-6. **Two-Layer Ad Inactive Detection System**: Intelligently detects when ads stop running using hybrid approach
+7. **Two-Layer Ad Inactive Detection System**: Intelligently detects when ads stop running using hybrid approach
    - **Layer 1 (Primary)**: Uses Facebook's own `ad_delivery_status` from Ads Library HTML
      - Extracts "Stopped on [date]" or "Active" status directly from Facebook
      - Instant detection when Facebook provides status
