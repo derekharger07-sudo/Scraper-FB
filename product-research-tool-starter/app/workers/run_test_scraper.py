@@ -379,6 +379,16 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                         if (fullMatch) {
                             data.raw_runtime_text = fullMatch[0].trim();
                         }
+                        
+                        // 🔄 Two-Layer Detection: Extract Facebook's delivery status
+                        const stoppedMatch = containerText.match(/(Stopped|Ended)\\s+running\\s+on\\s+([A-Za-z]+\\s+\\d{1,2},\\s+\\d{4})/i);
+                        if (stoppedMatch) {
+                            data.fb_delivery_stop_time = stoppedMatch[2].trim();
+                            data.fb_delivery_status = 'INACTIVE';
+                        } else if (containerText.match(/\\bActive\\b|\\bCurrently\\s+running\\b/i)) {
+                            data.fb_delivery_status = 'ACTIVE';
+                        }
+                        
                         break;
                     }
                     containerToSearch = containerToSearch.parentElement;

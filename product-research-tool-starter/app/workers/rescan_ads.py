@@ -87,22 +87,55 @@ async def perform_daily_rescan():
                     continue
                 
                 # Check if ad was found in today's scrape
+                scraped_ad_data = scraped_ads_by_hash.get(ad.creative_hash)
+                
                 if ad.creative_hash in scraped_hashes:
-                    # Ad is active - update last_seen and reset missing_count
+                    # Ad found in scrape - update status
                     ad.last_seen_ts = datetime.utcnow()
-                    ad.is_active = True
                     ad.missing_count = 0
                     found_in_batch += 1
+                    
+                    # 🔄 Layer 1: Check Facebook's delivery status (if available)
+                    if scraped_ad_data and scraped_ad_data.get('fb_delivery_status'):
+                        fb_status = scraped_ad_data['fb_delivery_status']
+                        ad.fb_delivery_status = fb_status
+                        
+                        if fb_status == 'INACTIVE':
+                            # Facebook says inactive - mark it immediately
+                            ad.is_active = False
+                            ad.detection_method = 'facebook_status'
+                            if scraped_ad_data.get('fb_delivery_stop_time'):
+                                from datetime import datetime as dt
+                                try:
+                                    ad.fb_delivery_stop_time = dt.strptime(scraped_ad_data['fb_delivery_stop_time'], '%B %d, %Y').date()
+                                except:
+                                    pass
+                        else:
+                            # Facebook says active
+                            ad.is_active = True
+                            ad.detection_method = 'facebook_status'
+                    else:
+                        # No Facebook status - ad is active since we found it
+                        ad.is_active = True
+                        ad.detection_method = '3_miss_detection'
                 else:
                     # Ad not found - increment missing_count
                     ad.missing_count += 1
                     missing_in_batch += 1
                     
-                    # Mark inactive if missing for 3+ consecutive scans
+                    # 🔄 Layer 2: Use 3-miss detection as fallback
                     if ad.missing_count >= INACTIVE_THRESHOLD and ad.is_active:
                         ad.is_active = False
                         newly_inactive += 1
-                        print(f"  ⛔ Marking inactive: {ad.account_name} (missed {ad.missing_count} times)")
+                        
+                        # Determine detection method
+                        if ad.fb_delivery_status == 'ACTIVE':
+                            # Facebook said active but we haven't seen it in 3 scans
+                            ad.detection_method = 'hybrid'
+                            print(f"  ⛔ Marking inactive (hybrid): {ad.account_name} (FB says active but missed {ad.missing_count} times)")
+                        else:
+                            ad.detection_method = '3_miss_detection'
+                            print(f"  ⛔ Marking inactive (3-miss): {ad.account_name} (missed {ad.missing_count} times)")
             
             session.commit()
             print(f"  ✅ Batch complete: {found_in_batch} found, {missing_in_batch} missing, {newly_inactive} newly inactive")
