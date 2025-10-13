@@ -20,7 +20,7 @@ from app.workers.platform_detector import detect_platform_from_html_only
 import requests
 
 # ---------- settings ----------
-MAX_TEST_ADS = 100
+MAX_TEST_ADS = 50
 
 # ---------- redirect resolver ----------
 def resolve_final_domain(url: str, timeout: int = 5) -> str:
@@ -350,37 +350,6 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                 if (advertiserLink) {
                     data.advertiser_name = advertiserLink.textContent?.trim();
                     data.advertiser_url = adCard.querySelector('a[href*="facebook.com/"]').getAttribute('href');
-                }
-
-                // Extract page_id from Ads Library link (view_all_page_id parameter)
-                const adsLibraryLink = adCard.querySelector('a[href*="ads/library"][href*="view_all_page_id"]');
-                if (adsLibraryLink) {
-                    const href = adsLibraryLink.getAttribute('href');
-                    const pageIdMatch = href.match(/view_all_page_id=(\\d+)/);
-                    if (pageIdMatch) {
-                        data.page_id = pageIdMatch[1];
-                    }
-                }
-                
-                // Fallback: Extract from advertiser URL if Ads Library link not found
-                if (!data.page_id && data.advertiser_url) {
-                    // Format 1: /profile.php?id=PAGE_ID
-                    const profileMatch = data.advertiser_url.match(/profile\\.php\\?id=(\\d+)/);
-                    if (profileMatch) {
-                        data.page_id = profileMatch[1];
-                    } else {
-                        // Format 2: /pages/PAGE_NAME/PAGE_ID
-                        const pagesMatch = data.advertiser_url.match(/\\/pages\\/[^\\/]+\\/(\\d+)/);
-                        if (pagesMatch) {
-                            data.page_id = pagesMatch[1];
-                        } else {
-                            // Format 3: Numeric ID from URL
-                            const numericMatch = data.advertiser_url.match(/facebook\\.com\\/(\\d+)/);
-                            if (numericMatch) {
-                                data.page_id = numericMatch[1];
-                            }
-                        }
-                    }
                 }
 
                 const allImages = Array.from(adCard.querySelectorAll('img[src*="scontent"]'));
