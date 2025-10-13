@@ -85,6 +85,18 @@ def save_ads(ad_list: list[dict]) -> int:
                 existing.last_seen_ts = datetime.utcnow()
                 existing.is_active = True
                 existing.missing_count = 0  # Reset missing count when ad is seen again
+                
+                # 🔄 Update Two-Layer Detection fields from latest scrape
+                if ad.get("fb_delivery_status"):
+                    existing.fb_delivery_status = ad["fb_delivery_status"]
+                    existing.detection_method = "facebook_status"
+                    
+                    if ad.get("fb_delivery_stop_time"):
+                        try:
+                            existing.fb_delivery_stop_time = datetime.strptime(ad["fb_delivery_stop_time"], '%B %d, %Y').date()
+                        except:
+                            pass
+                
                 s.add(existing)
                 print(f"🔄 Duplicate ad found → updating last_seen for '{existing.account_name}'")
                 continue

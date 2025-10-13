@@ -15,14 +15,21 @@ A Product Research Tool for discovering ads and analyzing product/SKU intelligen
   - `/opportunities` - Returns product opportunity cards
 
 ## Recent Changes (Oct 13, 2025)
-1. **Automated Daily Rescan System**: Detects when ads stop running and marks them inactive
-   - Added `missing_count` field to track consecutive misses
-   - Increments `missing_count` for ads not found in daily scrape
-   - Marks ads as `is_active=false` after 3 consecutive misses
-   - Resets `missing_count=0` when ad is seen again
+1. **Two-Layer Ad Inactive Detection System**: Intelligently detects when ads stop running using hybrid approach
+   - **Layer 1 (Primary)**: Uses Facebook's own `ad_delivery_status` from Ads Library HTML
+     - Extracts "Stopped on [date]" or "Active" status directly from Facebook
+     - Instant detection when Facebook provides status
+     - Stores exact stop date in `fb_delivery_stop_time`
+   - **Layer 2 (Fallback)**: 3-miss disappearance detection
+     - Increments `missing_count` for ads not found in daily scrape
+     - Marks ads as `is_active=false` after 3 consecutive misses
+     - Works even when Facebook doesn't provide delivery status
+   - **Hybrid Mode**: Safety override when Facebook says "active" but ad missing 3x
+   - **New Fields**: `fb_delivery_status`, `fb_delivery_stop_time`, `detection_method`
+   - **API Enhancement**: Added `?is_active=true/false` filter to `/ads` endpoint
+   - **Storage**: Both active AND inactive ads stored in database for historical analysis
    - Batch processing for 200k+ ads (20k per batch)
-   - Optional delta scan for mid-day refresh
-   - See RESCAN_GUIDE.md for setup and usage
+   - See TWO_LAYER_DETECTION_GUIDE.md for full documentation
 
 ## Recent Changes (Oct 12, 2025)
 1. **Product Price Extraction**: Automatically extracts product prices from landing pages
