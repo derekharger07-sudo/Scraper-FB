@@ -344,6 +344,15 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
 
             if (adCard && !seenAds.has(adCard)) {
                 seenAds.add(adCard);
+                
+                // Skip ads where media failed to load
+                const adText = adCard.textContent || '';
+                if (adText.includes("Sorry, we're having trouble playing this video") || 
+                    adText.includes("having trouble playing this video")) {
+                    console.log('⏭️ Skipping ad with failed media');
+                    return; // Skip this ad
+                }
+                
                 const data = {};
 
                 const advertiserLink = adCard.querySelector('a[href*="facebook.com/"]');

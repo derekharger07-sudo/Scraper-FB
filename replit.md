@@ -15,13 +15,13 @@ A Product Research Tool for discovering ads and analyzing product/SKU intelligen
   - `/opportunities` - Returns product opportunity cards
 
 ## Recent Changes (Oct 13, 2025)
-1. **Facebook Page ID Extraction**: Automatically extracts page ID from advertiser URLs
-   - Extracts from multiple URL formats: `/profile.php?id=ID`, `/pages/NAME/ID`, `/USERNAME`
-   - Stored in `page_id` field in database and API
-   - Enables direct links to Facebook advertiser pages
-   - Backfill script available to populate page_id for existing ads
-   - See app/workers/backfill_page_ids.py for backfilling existing data
-1. **Two-Layer Ad Inactive Detection System**: Intelligently detects when ads stop running using hybrid approach
+1. **Removed Page ID Extraction**: Removed automatic page ID extraction feature (user request)
+2. **Broken Media Detection**: Automatically skips ads where media failed to load
+   - Detects error message: "Sorry, we're having trouble playing this video"
+   - Skips broken ads completely (won't scrape or save them)
+   - Logs: `⏭️ Skipping ad with failed media`
+   - Keeps database clean with only working ads
+3. **Two-Layer Ad Inactive Detection System**: Intelligently detects when ads stop running using hybrid approach
    - **Layer 1 (Primary)**: Uses Facebook's own `ad_delivery_status` from Ads Library HTML
      - Extracts "Stopped on [date]" or "Active" status directly from Facebook
      - Instant detection when Facebook provides status
