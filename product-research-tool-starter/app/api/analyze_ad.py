@@ -54,6 +54,10 @@ def ocr_frames(frames):
     return " ".join(text_blocks)
 
 def analyze_video(video_url, ad_text=""):
+    # Validate video URL
+    if not video_url or video_url.strip() == "":
+        raise ValueError("Video URL is required for analysis")
+    
     frames = extract_video_frames(video_url, frame_interval=2)
     ocr_text = ocr_frames(frames)
     combined_text = (ad_text or "") + " " + ocr_text

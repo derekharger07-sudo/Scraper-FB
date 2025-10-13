@@ -48,19 +48,38 @@ async def analyze_ad(request: AnalyzeRequest):
     Returns creative insights: emotions, scenes, product focus, and structure.
     """
     try:
+        # Validate video URL is provided
+        if not request.video_url or request.video_url.strip() == "":
+            return JSONResponse(
+                status_code=400,
+                content={
+                    "success": False,
+                    "error": "Missing video URL",
+                    "message": "This ad doesn't have a video to analyze. Video URL is required."
+                }
+            )
+        
         analysis = analyze_video(request.video_url, request.ad_text)
         return {
             "success": True,
             "analysis": analysis
         }
     except ValueError as e:
-        # Handle missing API key
+        # Handle missing API key or invalid input
+        error_msg = str(e)
+        if "OPENAI_API_KEY" in error_msg:
+            message = "OpenAI API key not configured"
+        elif "Video URL" in error_msg:
+            message = "This ad doesn't have a video to analyze"
+        else:
+            message = error_msg
+        
         return JSONResponse(
             status_code=400,
             content={
                 "success": False,
                 "error": str(e),
-                "message": "OpenAI API key not configured"
+                "message": message
             }
         )
     except Exception as e:
@@ -70,7 +89,7 @@ async def analyze_ad(request: AnalyzeRequest):
             content={
                 "success": False,
                 "error": str(e),
-                "message": "Analysis failed"
+                "message": "Analysis failed - unable to process video"
             }
         )
 
