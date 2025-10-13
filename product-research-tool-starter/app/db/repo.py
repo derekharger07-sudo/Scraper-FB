@@ -199,6 +199,94 @@ def save_ads(ad_list: list[dict]) -> int:
 
     return saved
 
+# ✅ Helper functions for distributed scraper
+def db_get_ad_by_hash(ad_hash: str) -> AdCreative | None:
+    """Get ad by its content hash to check for duplicates."""
+    with get_session() as s:
+        result = s.exec(
+            select(AdCreative).where(AdCreative.creative_hash == ad_hash)
+        ).first()
+        return result
+
+def db_insert_ad(ad_dict: dict) -> AdCreative:
+    """Insert a single ad into the database."""
+    from datetime import datetime
+    
+    # Calculate creative hash
+    creative_hash = make_creative_hash(ad_dict)
+    
+    # Parse fb_delivery_stop_time if provided
+    fb_stop_time = None
+    if ad_dict.get("fb_delivery_stop_time"):
+        try:
+            fb_stop_time = datetime.strptime(ad_dict["fb_delivery_stop_time"], '%B %d, %Y').date()
+        except:
+            pass
+    
+    with get_session() as s:
+        row = AdCreative(
+            platform="meta",
+            external_id=None,
+            account_name=ad_dict.get("advertiser_name"),
+            caption=ad_dict.get("caption"),
+            landing_url=ad_dict.get("landing_url"),
+            video_url=ad_dict.get("video_url") or ad_dict.get("image_url") or ad_dict.get("poster_url"),
+            metrics={"cta_text": ad_dict.get("cta_text")},
+            raw=ad_dict,
+            search_query=ad_dict.get("search_query"),
+            country=ad_dict.get("country"),
+            page_id=ad_dict.get("page_id"),
+            started_running_on=ad_dict.get("started_running_on"),
+            days_running=ad_dict.get("days_running", 0),
+            fb_delivery_status=ad_dict.get("fb_delivery_status"),
+            fb_delivery_stop_time=fb_stop_time,
+            detection_method=ad_dict.get("detection_method", "3_miss_detection"),
+            creative_hash=creative_hash,
+            product_name=ad_dict.get("product_name"),
+            product_price=ad_dict.get("product_price"),
+            monthly_visits=ad_dict.get("monthly_visits"),
+            is_spark_ad=ad_dict.get("is_spark_ad", False),
+            platform_type=ad_dict.get("platform_type"),
+            demand_score=ad_dict.get("demand_score"),
+            competition_score=ad_dict.get("competition_score"),
+            angle_score=ad_dict.get("angle_score"),
+            geo_score=ad_dict.get("geo_score"),
+            total_score=ad_dict.get("total_score"),
+            stars=ad_dict.get("stars"),
+        )
+        s.add(row)
+        s.commit()
+        s.refresh(row)
+        return row
+
+# Simple domain cache (in-memory) to avoid duplicate SpyFu lookups across threads
+_domain_cache = {}
+
+def db_domain_exists(domain: str) -> dict | None:
+    """Check if domain has been processed for traffic data. Returns dict with seo_clicks if exists."""
+    # Check in-memory cache first
+    if domain in _domain_cache:
+        return _domain_cache[domain]
+    
+    # Check database - look for any ad with this domain that has monthly_visits data
+    with get_session() as s:
+        result = s.exec(
+            select(AdCreative)
+            .where(AdCreative.landing_url.like(f"%{domain}%"))
+            .where(AdCreative.monthly_visits.is_not(None))
+        ).first()
+        
+        if result:
+            data = {"domain": domain, "seo_clicks": result.monthly_visits}
+            _domain_cache[domain] = data
+            return data
+        return None
+
+def db_insert_domain(domain: str, seo_clicks: int = 0):
+    """Mark domain as processed with its SEO clicks data (stores in cache)."""
+    _domain_cache[domain] = {"domain": domain, "seo_clicks": seo_clicks}
+    # Note: Actual storage happens when ad is inserted with monthly_visits set
+
 if __name__ == "__main__":
     import sys
     if "--init" in sys.argv:

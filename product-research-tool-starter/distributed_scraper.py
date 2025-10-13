@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""
+🚀 DISTRIBUTED FACEBOOK AD SCRAPER
+Parallel scraper using 5 workers × 10 threads each (50 total threads)
+- Full metric extraction with run_test_scraper
+- Deduplication: skips duplicate ads and SpyFu lookups
+- Thread-safe database access
+- Saves logs for each worker
+"""
+
+import os
+import sys
+import logging
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import List, Dict, Any
+from datetime import datetime
+import time
+
+# Add project root to path
+sys.path.insert(0, str(Path(__file__).parent))
+
+from app.workers.run_test_scraper import main as run_test_scraper
+from app.db.repo import db_get_ad_by_hash, db_insert_ad, db_domain_exists, db_insert_domain, make_creative_hash
+from app.workers.spyfu_api import get_seo_clicks
+
+# Configuration
+NUM_WORKERS = 5
+THREADS_PER_WORKER = 10
+KEYWORDS_FILE = "keywords.txt"
+LOGS_DIR = "logs"
+MAX_RETRIES = 3
+RETRY_DELAY = 0.5  # seconds
+
+def retry_on_db_locked(func, *args, max_retries=MAX_RETRIES, delay=RETRY_DELAY, **kwargs):
+    """Retry a database operation if it fails due to database lock."""
+    import sqlite3
+    from sqlalchemy.exc import OperationalError
+    
+    for attempt in range(max_retries):
+        try:
+            return func(*args, **kwargs)
+        except (OperationalError, sqlite3.OperationalError) as e:
+            if "database is locked" in str(e) and attempt < max_retries - 1:
+                time.sleep(delay * (2 ** attempt))  # Exponential backoff
+                continue
+            raise
+    return None
+
+def setup_logging(worker_id: int) -> logging.Logger:
+    """Setup logging for a worker."""
+    os.makedirs(LOGS_DIR, exist_ok=True)
+    
+    logger = logging.getLogger(f"worker_{worker_id}")
+    logger.setLevel(logging.INFO)
+    
+    # File handler
+    log_file = os.path.join(LOGS_DIR, f"worker_{worker_id}.log")
+    fh = logging.FileHandler(log_file, mode='w')
+    fh.setLevel(logging.INFO)
+    
+    # Console handler
+    ch = logging.StreamHandler()
+    ch.setLevel(logging.INFO)
+    
+    # Formatter
+    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+    fh.setFormatter(formatter)
+    ch.setFormatter(formatter)
+    
+    logger.addHandler(fh)
+    logger.addHandler(ch)
+    
+    return logger
+
+def process_keyword(keyword: str, worker_id: int, logger: logging.Logger) -> Dict[str, Any]:
+    """Process a single keyword and save ads to database."""
+    try:
+        logger.info(f"Processing keyword: '{keyword}'")
+        
+        # Scrape ads for this keyword (no limit = get all available)
+        ads = run_test_scraper(keyword=keyword, limit=None)
+        
+        saved_count = 0
+        skipped_duplicates = 0
+        
+        for ad in ads:
+            # Generate ad hash for deduplication using same method as repo.py
+            ad_hash = make_creative_hash(ad)
+            
+            if not ad_hash:
+                logger.warning(f"Skipping ad - no hash could be generated for '{keyword}'")
+                continue
+            
+            # Skip duplicate ads (with retry for SQLite lock tolerance)
+            existing_ad = retry_on_db_locked(db_get_ad_by_hash, ad_hash)
+            if existing_ad:
+                skipped_duplicates += 1
+                continue
+            
+            domain = ad.get("domain")
+            if not domain:
+                logger.warning(f"Skipping ad - no domain for '{keyword}'")
+                continue
+            
+            # Handle SpyFu lookup with deduplication
+            domain_data = retry_on_db_locked(db_domain_exists, domain)
+            
+            if not domain_data:
+                try:
+                    spyfu_data = get_seo_clicks(domain)
+                    seo_clicks = spyfu_data.get("seo_clicks", 0) if spyfu_data.get("status") == "ok" else 0
+                    retry_on_db_locked(db_insert_domain, domain, seo_clicks=seo_clicks)
+                    logger.info(f"SpyFu: {domain} → {seo_clicks:,} SEO clicks")
+                except Exception as e:
+                    logger.error(f"SpyFu error for {domain}: {e}")
+                    retry_on_db_locked(db_insert_domain, domain, seo_clicks=0)
+                    seo_clicks = 0
+            else:
+                seo_clicks = domain_data["seo_clicks"] if domain_data else 0
+            
+            # Attach SEO clicks and save ad with all metrics
+            ad["seo_clicks"] = seo_clicks
+            ad["monthly_visits"] = seo_clicks  # Already converted by run_test_scraper
+            
+            try:
+                retry_on_db_locked(db_insert_ad, ad)
+                saved_count += 1
+            except Exception as e:
+                logger.error(f"Failed to save ad for '{keyword}' after {MAX_RETRIES} retries: {e}")
+        
+        logger.info(f"✅ '{keyword}' complete: {saved_count} saved, {skipped_duplicates} duplicates skipped")
+        
+        return {
+            "keyword": keyword,
+            "saved": saved_count,
+            "duplicates": skipped_duplicates,
+            "success": True
+        }
+        
+    except Exception as e:
+        logger.error(f"❌ Error processing '{keyword}': {e}")
+        return {
+            "keyword": keyword,
+            "saved": 0,
+            "duplicates": 0,
+            "success": False,
+            "error": str(e)
+        }
+
+def run_worker(worker_id: int, keywords: List[str]) -> Dict[str, Any]:
+    """Run a worker that processes keywords using thread pool."""
+    logger = setup_logging(worker_id)
+    logger.info(f"👷 Worker {worker_id} starting with {len(keywords)} keywords...")
+    
+    results = []
+    total_saved = 0
+    total_duplicates = 0
+    
+    # Process keywords in parallel using thread pool
+    with ThreadPoolExecutor(max_workers=THREADS_PER_WORKER) as executor:
+        futures = {
+            executor.submit(process_keyword, kw, worker_id, logger): kw 
+            for kw in keywords
+        }
+        
+        for future in as_completed(futures):
+            result = future.result()
+            results.append(result)
+            if result["success"]:
+                total_saved += result["saved"]
+                total_duplicates += result["duplicates"]
+    
+    logger.info(f"✅ Worker {worker_id} finished: {total_saved} ads saved, {total_duplicates} duplicates skipped")
+    
+    return {
+        "worker_id": worker_id,
+        "total_saved": total_saved,
+        "total_duplicates": total_duplicates,
+        "results": results
+    }
+
+def split_keywords(keywords: List[str], num_batches: int) -> List[List[str]]:
+    """Split keywords into roughly equal batches."""
+    batch_size = len(keywords) // num_batches
+    remainder = len(keywords) % num_batches
+    
+    batches = []
+    start = 0
+    
+    for i in range(num_batches):
+        # Add 1 extra keyword to first 'remainder' batches
+        extra = 1 if i < remainder else 0
+        end = start + batch_size + extra
+        batches.append(keywords[start:end])
+        start = end
+    
+    return batches
+
+def main():
+    """Main orchestrator for distributed scraping."""
+    print("=" * 60)
+    print("🚀 DISTRIBUTED FACEBOOK AD SCRAPER LAUNCHER")
+    print(f"Configuration: {NUM_WORKERS} workers × {THREADS_PER_WORKER} threads each")
+    print("=" * 60)
+    
+    # Check for keywords file
+    if not os.path.exists(KEYWORDS_FILE):
+        print(f"❌ {KEYWORDS_FILE} not found!")
+        print("Please create keywords.txt with one keyword per line.")
+        print("Example:")
+        print("  skincare")
+        print("  fitness tracker")
+        print("  pet supplies")
+        sys.exit(1)
+    
+    # Load keywords
+    with open(KEYWORDS_FILE, 'r', encoding='utf-8') as f:
+        keywords = [line.strip() for line in f if line.strip()]
+    
+    if not keywords:
+        print(f"❌ {KEYWORDS_FILE} is empty!")
+        sys.exit(1)
+    
+    print(f"\n📋 Loaded {len(keywords)} keywords from {KEYWORDS_FILE}")
+    
+    # Split keywords into batches for workers
+    batches = split_keywords(keywords, NUM_WORKERS)
+    
+    for i, batch in enumerate(batches, 1):
+        print(f"   Worker {i}: {len(batch)} keywords")
+    
+    # Create logs directory
+    os.makedirs(LOGS_DIR, exist_ok=True)
+    
+    print(f"\n🚀 Launching {NUM_WORKERS} workers...\n")
+    start_time = datetime.now()
+    
+    # Run workers in parallel
+    with ThreadPoolExecutor(max_workers=NUM_WORKERS) as executor:
+        futures = {
+            executor.submit(run_worker, i+1, batch): i+1 
+            for i, batch in enumerate(batches)
+        }
+        
+        worker_results = []
+        for future in as_completed(futures):
+            result = future.result()
+            worker_results.append(result)
+    
+    # Summary
+    end_time = datetime.now()
+    duration = (end_time - start_time).total_seconds()
+    
+    print("\n" + "=" * 60)
+    print("📊 SCRAPING COMPLETE - SUMMARY")
+    print("=" * 60)
+    
+    total_saved = sum(r["total_saved"] for r in worker_results)
+    total_duplicates = sum(r["total_duplicates"] for r in worker_results)
+    
+    for result in sorted(worker_results, key=lambda x: x["worker_id"]):
+        wid = result["worker_id"]
+        saved = result["total_saved"]
+        dupes = result["total_duplicates"]
+        print(f"  Worker {wid}: {saved:,} ads saved, {dupes:,} duplicates skipped")
+    
+    print(f"\n🎯 Total: {total_saved:,} ads saved, {total_duplicates:,} duplicates skipped")
+    print(f"⏱️  Duration: {duration:.1f} seconds")
+    print(f"📁 Logs saved to: ./{LOGS_DIR}/worker_*.log")
+    print("=" * 60)
+
+if __name__ == "__main__":
+    main()

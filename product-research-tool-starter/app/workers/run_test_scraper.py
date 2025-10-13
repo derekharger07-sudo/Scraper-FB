@@ -469,8 +469,23 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
     return ads
 
 # ---------- main test runner ----------
-async def run_test_scrape():
-    """Run the test scrape for ads across queries and countries."""
+async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = None, country: str = "US"):
+    """
+    Run the test scrape for ads.
+    
+    Args:
+        keyword: Single keyword to search (if None, uses SEARCH_QUERIES from config)
+        limit: Max ads to scrape (if None, uses MAX_TEST_ADS)
+        country: Country code (default: US)
+    
+    Returns:
+        List of scraped ads
+    """
+    # Determine queries and max ads
+    queries = [keyword] if keyword else SEARCH_QUERIES
+    countries = [country] if keyword else COUNTRIES
+    max_ads = limit if limit is not None else MAX_TEST_ADS
+    
     async with async_playwright() as p:
         browser = await p.chromium.launch(
             headless=True,
@@ -493,15 +508,16 @@ async def run_test_scrape():
 
         total_ads = 0
         domain_cache = {}  # Cache for SpyFu API calls
-        print(f"🚀 Running TEST scrape (max {MAX_TEST_ADS} ads)")
+        all_results = []  # Collect all ads to return
+        print(f"🚀 Running TEST scrape (max {max_ads} ads)")
 
-        for query in SEARCH_QUERIES:
-            for country in COUNTRIES:
-                if total_ads >= MAX_TEST_ADS:
+        for query in queries:
+            for ctry in countries:
+                if total_ads >= max_ads:
                     break
 
-                url = f"https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country={country}&q={query}"
-                print(f"\n🌍 Scraping {query!r} in {country} → {url}")
+                url = f"https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country={ctry}&q={query}"
+                print(f"\n🌍 Scraping {query!r} in {ctry} → {url}")
                 await page.goto(url, wait_until="domcontentloaded")
                 await page.wait_for_timeout(2500)
 
@@ -519,7 +535,7 @@ async def run_test_scrape():
                 max_scrolls = 50
                 new_count = 0
 
-                while total_ads < MAX_TEST_ADS and scroll_attempts < max_scrolls:
+                while total_ads < max_ads and scroll_attempts < max_scrolls:
                     batch = await extract_ads_from_page(page)
 
                     if scroll_attempts > 0 and len(batch) == 0:
@@ -527,11 +543,11 @@ async def run_test_scrape():
                         break
 
                     for ad in batch:
-                        if total_ads >= MAX_TEST_ADS:
+                        if total_ads >= max_ads:
                             break
 
                         ad["search_query"] = query
-                        ad["country"] = country
+                        ad["country"] = ctry
 
                         if ad.get("started_running_on"):
                             start_date, days_running = parse_ad_start_date(ad["started_running_on"])
@@ -618,12 +634,13 @@ async def run_test_scrape():
                         ad_scored = score_ad(ad)
                         save_ads([ad_scored])
                         results.append(ad_scored)
+                        all_results.append(ad_scored)  # Collect for return
                         total_ads += 1
                         new_count += 1
 
                         await asyncio.sleep(random.uniform(0.1, 0.3))
 
-                    if total_ads < MAX_TEST_ADS:
+                    if total_ads < max_ads:
                         await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
                         await page.wait_for_timeout(2000)
                         scroll_attempts += 1
@@ -638,6 +655,24 @@ async def run_test_scrape():
         with Session(engine) as session:
             count = session.exec(select(func.count()).select_from(AdCreative)).one()
             print(f"📊 Ads now stored in DB: {count}")
+        
+        return all_results
+
+# Synchronous wrapper for distributed scraper
+def main(keyword: Optional[str] = None, limit: Optional[int] = None, country: str = "US") -> List[Dict[str, Any]]:
+    """
+    Synchronous wrapper for run_test_scrape.
+    Used by distributed scraper workers.
+    
+    Args:
+        keyword: Single keyword to search
+        limit: Max ads to scrape
+        country: Country code (default: US)
+    
+    Returns:
+        List of scraped ads
+    """
+    return asyncio.run(run_test_scrape(keyword=keyword, limit=limit, country=country))
 
 if __name__ == "__main__":
     asyncio.run(run_test_scrape())
