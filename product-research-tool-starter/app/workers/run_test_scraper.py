@@ -158,15 +158,15 @@ async def click_all_see_more(page: Page) -> int:
         pass
     return clicked
 
-# ---------- product name extraction ----------
-async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[str], Optional[str]]:
-    """Extract product name and HTML from a given URL.
+# ---------- product name and price extraction ----------
+async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[str], Optional[str], Optional[str]]:
+    """Extract product name, HTML, and price from a given URL.
     
     Returns:
-        Tuple of (product_name, html_content)
+        Tuple of (product_name, html_content, product_price)
     """
     if not url or "facebook.com" in url:
-        return None, None
+        return None, None, None
 
     new_page = None
     try:
@@ -176,7 +176,8 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
         # Get HTML content for platform detection
         html_content = await new_page.content()
 
-        selectors = [
+        # Extract product name
+        name_selectors = [
             "h1.product-title",
             "h1",
             "meta[property='og:title']",
@@ -185,7 +186,7 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
         ]
 
         product_name = None
-        for sel in selectors:
+        for sel in name_selectors:
             try:
                 if "meta" in sel:
                     el = await new_page.query_selector(sel)
@@ -219,13 +220,77 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                 if title_text and len(title_text) < 120:
                     product_name = title_text
 
+        # Extract product price
+        price_selectors = [
+            ".product-price",
+            ".price",
+            "[class*='price']",
+            "[data-price]",
+            "meta[property='og:price:amount']",
+            "meta[property='product:price:amount']",
+            "span[class*='Price']",
+            "div[class*='price']",
+        ]
+        
+        product_price = None
+        
+        # Try meta tags first (most reliable)
+        for meta_sel in ["meta[property='og:price:amount']", "meta[property='product:price:amount']"]:
+            try:
+                el = await new_page.query_selector(meta_sel)
+                if el:
+                    amount = await el.get_attribute("content")
+                    currency_el = await new_page.query_selector("meta[property='og:price:currency'], meta[property='product:price:currency']")
+                    currency = await currency_el.get_attribute("content") if currency_el else "USD"
+                    
+                    if amount:
+                        currency_symbol = {"USD": "$", "EUR": "€", "GBP": "£"}.get(currency, "$")
+                        product_price = f"{currency_symbol}{amount}"
+                        break
+            except:
+                continue
+        
+        # Try Shopify-specific JavaScript
+        if not product_price:
+            try:
+                product_price = await new_page.evaluate(
+                    """() => {
+                        const price = window.ShopifyAnalytics?.meta?.product?.price;
+                        return price ? `$${(price / 100).toFixed(2)}` : null;
+                    }"""
+                )
+            except:
+                pass
+        
+        # Try DOM selectors
+        if not product_price:
+            import re
+            for sel in price_selectors:
+                try:
+                    el = await new_page.query_selector(sel)
+                    if el:
+                        if "data-price" in sel:
+                            price_data = await el.get_attribute("data-price")
+                            if price_data and re.match(r'^[\d.]+$', price_data):
+                                product_price = f"${price_data}"
+                                break
+                        else:
+                            text = (await el.text_content() or "").strip()
+                            # Look for price pattern: $XX.XX or XX.XX
+                            price_match = re.search(r'[$€£¥]?\s*(\d+[.,]\d{2})', text)
+                            if price_match:
+                                product_price = price_match.group(0).strip()
+                                break
+                except:
+                    continue
+
         await new_page.close()
-        return product_name, html_content
+        return product_name, html_content, product_price
 
     except Exception:
         if new_page:
             await new_page.close()
-        return None, None
+        return None, None, None
 
 # ---------- extraction ----------
 async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
