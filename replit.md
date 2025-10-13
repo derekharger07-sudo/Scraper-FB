@@ -15,30 +15,37 @@ A Product Research Tool for discovering ads and analyzing product/SKU intelligen
   - `/opportunities` - Returns product opportunity cards
 
 ## Recent Changes (Oct 12, 2025)
-1. **E-commerce Platform Detection**: Automatically identifies website platform/technology
+1. **Product Price Extraction**: Automatically extracts product prices from landing pages
+   - Supports multiple formats: $59, $59.99, $1,099.00, €45, £23.50, 59,99€
+   - Detects currency from meta tags or Shopify (USD, EUR, GBP, CAD, AUD, JPY)
+   - Handles leading/trailing symbols and EU formats (1.099,00€)
+   - Correctly converts cents to dollars for data-price attributes
+   - Stored in `product_price` field
+   - Logs: `💰 Price: $34.99` during scraping
+2. **E-commerce Platform Detection**: Automatically identifies website platform/technology
    - Detects Shopify, Wix, WooCommerce, Squarespace, BigCommerce, WordPress, Magento, PrestaShop, Webflow
    - Analyzes HTML patterns, headers, and meta tags
    - Stored in `platform_type` field (e.g., "shopify", "wix", "custom")
    - **Efficient**: Reuses HTML from product name extraction (no extra HTTP requests)
    - Instagram Spark Ads automatically marked as `platform_type: "instagram"`
    - Logs: `🛒 Platform: Shopify` during scraping
-2. **Spark Ad Detection**: Automatically identifies Instagram-based ads (UGC/Spark ads)
+3. **Spark Ad Detection**: Automatically identifies Instagram-based ads (UGC/Spark ads)
    - Detects Instagram URLs in landing_url field
    - Marks as `is_spark_ad: true` in database and API
    - **Skips traffic lookup** for Instagram URLs (saves API calls)
    - Logs: `✨ Spark Ad detected (Instagram) - skipping traffic lookup`
-2. **NEW WEIGHTED SCORING FORMULA**: Replaced old rule-based scoring with data-driven formula
+4. **NEW WEIGHTED SCORING FORMULA**: Replaced old rule-based scoring with data-driven formula
    - **Duplicates (45%)**: Creative variant count (shows testing/scaling activity)
    - **Age (35%)**: Days ad has been running (proven longevity)
    - **Traffic (20%)**: Monthly visits (validation metric)
    - Saturating transforms for each metric (diminishing returns)
    - Scores range 0-100, with star ratings (1-5 stars)
    - Automatic rescoring after variant count updates
-3. **Product Name Extraction**: Enabled automatic product name extraction
+5. **Product Name Extraction**: Enabled automatic product name extraction
    - Extracts from og:title, page title, and product schema
    - Stored in `product_name` column
    - Logs extraction success/failure during scraping
-3. **Integrated SpyFu API**: Replaced SimilarWeb with SpyFu for traffic data collection
+6. **Integrated SpyFu API**: Replaced SimilarWeb with SpyFu for traffic data collection
    - run_test_scraper.py now uses `app.workers.spyfu_api.get_seo_clicks()`
    - Collects `est_total_visits` (organic + paid clicks estimate)
    - Caches results per domain to avoid duplicate API calls
@@ -116,7 +123,7 @@ app/
    - **Auto-rescoring**: Scores automatically recalculate after variant count updates
 
 4. **Database Models**:
-   - `AdCreative`: Stores scraped ad data with platform, caption, video URL, metrics, product_name, platform_type, is_spark_ad
+   - `AdCreative`: Stores scraped ad data with platform, caption, video URL, metrics, product_name, product_price, platform_type, is_spark_ad
    - `OpportunityCard`: Stores product opportunities with score, price band, recommended geos
 
 ## Environment Variables
