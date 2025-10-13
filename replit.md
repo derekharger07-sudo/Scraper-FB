@@ -16,12 +16,16 @@ A Product Research Tool for discovering ads and analyzing product/SKU intelligen
 
 ## Recent Changes (Oct 13, 2025)
 1. **Removed Page ID Extraction**: Removed automatic page ID extraction feature (user request)
-2. **Product Name Required Filter**: Automatically skips ads without extractable product information
+2. **Advertiser Favicon Extraction**: Automatically extracts advertiser profile picture
+   - Scrapes the advertiser's profile image/favicon from Facebook ad cards
+   - Stored in `advertiser_favicon` field
+   - Available via API in `/ads` endpoint
+3. **Product Name Required Filter**: Automatically skips ads without extractable product information
    - Skips ads with no landing URL
    - Skips ads where product extraction fails or returns no product name
    - Logs: `⏭️ Skipping ad - no product name found for [url]`
    - Ensures database only contains ads with complete product data
-3. **Broken Media Detection**: Automatically skips ads where media failed to load
+4. **Broken Media Detection**: Automatically skips ads where media failed to load
    - Detects error message: "Sorry, we're having trouble playing this video"
    - Skips broken ads completely (won't scrape or save them)
    - Logs: `⏭️ Skipping ad with failed media`

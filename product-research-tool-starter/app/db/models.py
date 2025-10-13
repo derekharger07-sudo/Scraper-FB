@@ -24,6 +24,7 @@ class AdCreative(SQLModel, table=True):
 
     # 🧠 Core ad data
     account_name: Optional[str] = None
+    advertiser_favicon: Optional[str] = None  # Advertiser profile picture URL
     caption: Optional[str] = None
     landing_url: Optional[str] = None
     video_url: Optional[str] = None

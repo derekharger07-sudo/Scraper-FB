@@ -1,0 +1,80 @@
+Implement a distributed Facebook Ad Library scraper setup for my keyword list.
+
+✅ Goal:
+Scrape 100k+ ads using 5 parallel “workers” (processes) each running 10 threads.
+Prevent any overlap across workers or duplicate ads, and avoid repeated SpyFu/SEO lookups.
+
+---
+
+### System Overview
+1. **Coordinator (main.py)**
+   - Splits all keywords evenly into 5 groups (20% each).
+   - Launches 5 worker processes, passing each group.
+   - Uses multiprocessing.Process or asyncio.subprocess.
+
+2. **Worker (scraper_worker.py)**
+   - Each worker:
+     - Runs 10 threads (`ThreadPoolExecutor(max_workers=10)`).
+     - Scrapes ads from the Facebook Ad Library API for its assigned keywords.
+     - Checks duplicates using:
+       - `ads_seen`: set() of ad hashes (`md5(ad_id + advertiser_name + creative_text)`).
+       - Shared Redis or SQLite table for global deduplication.
+     - Before calling SpyFu, checks if domain is cached in `visited_domains`.
+       - If cached, skip API call.
+       - Else call SpyFu, store domain + SEO result in shared DB or Redis cache.
+
+3. **Database (shared)**
+   - PostgreSQL or SQLite DB shared between workers.
+   - Tables:
+     ```sql
+     CREATE TABLE IF NOT EXISTS ads (
+         id SERIAL PRIMARY KEY,
+         ad_id TEXT,
+         advertiser_name TEXT,
+         ad_creative_text TEXT,
+         image_url TEXT,
+         video_url TEXT,
+         start_date TEXT,
+         country TEXT,
+         ad_snapshot_url TEXT,
+         domain TEXT,
+         seo_clicks INTEGER,
+         hash TEXT UNIQUE
+     );
+
+     CREATE TABLE IF NOT EXISTS visited_domains (
+         domain TEXT PRIMARY KEY,
+         seo_clicks INTEGER,
+         updated_at TIMESTAMP DEFAULT NOW()
+     );
+     ```
+   - The `hash` field ensures no duplicate creatives are inserted.
+   - The `visited_domains` table ensures each site’s SEO traffic is fetched once only.
+
+4. **Thread Logic (inside each worker)**
+   ```python
+   from concurrent.futures import ThreadPoolExecutor
+   import hashlib, requests, sqlite3, time
+
+   def process_keyword(keyword):
+       ads = scrape_fb_ads(keyword)  # your existing function
+       for ad in ads:
+           ad_hash = hashlib.md5((ad['id'] + ad['advertiser'] + ad['text']).encode()).hexdigest()
+
+           # Skip duplicate creatives
+           if db.exists("ads", hash=ad_hash):
+               continue
+
+           domain = extract_domain(ad['landing_url'])
+
+           # Skip duplicate domains for SEO lookup
+           if not db.exists("visited_domains", domain=domain):
+               seo = spyfu_lookup(domain)
+               db.insert("visited_domains", domain=domain, seo_clicks=seo)
+
+           seo_clicks = db.get("visited_domains", domain)["seo_clicks"]
+           ad["seo_clicks"] = seo_clicks
+           db.insert("ads", **ad)
+
+   with ThreadPoolExecutor(max_workers=10) as pool:
+       pool.map(process_keyword, keyword_batch)

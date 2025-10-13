@@ -41,6 +41,7 @@ class OpportunityCardOut(BaseModel):
 class AdCreativeOut(BaseModel):
     id: int
     account_name: Optional[str]
+    advertiser_favicon: Optional[str]  # Advertiser profile picture URL
     caption: Optional[str]
     landing_url: Optional[str]
     video_url: Optional[str]

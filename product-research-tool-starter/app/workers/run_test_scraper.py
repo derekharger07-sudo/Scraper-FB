@@ -359,6 +359,20 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                 if (advertiserLink) {
                     data.advertiser_name = advertiserLink.textContent?.trim();
                     data.advertiser_url = adCard.querySelector('a[href*="facebook.com/"]').getAttribute('href');
+                    
+                    // Extract advertiser profile picture (favicon)
+                    // Look for profile image near the advertiser link
+                    let profileImg = advertiserLink.querySelector('img');
+                    if (!profileImg) {
+                        // Try looking in parent containers
+                        const container = advertiserLink.closest('div');
+                        if (container) {
+                            profileImg = container.querySelector('img[src*="scontent"]');
+                        }
+                    }
+                    if (profileImg) {
+                        data.advertiser_favicon = profileImg.getAttribute('src');
+                    }
                 }
 
                 const allImages = Array.from(adCard.querySelectorAll('img[src*="scontent"]'));
