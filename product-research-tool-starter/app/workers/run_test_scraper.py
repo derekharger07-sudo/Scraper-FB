@@ -537,12 +537,23 @@ async def run_test_scrape():
                                 product_name, landing_html, product_price = await extract_product_name_from_url(page, ad["landing_url"])
                                 ad["product_name"] = product_name
                                 ad["product_price"] = product_price
-                                if product_name:
-                                    print(f"🏷️ Product: {product_name}")
+                                
+                                # Skip ad if no product name could be extracted
+                                if not product_name:
+                                    print(f"⏭️ Skipping ad - no product name found for {ad.get('landing_url')}")
+                                    continue
+                                    
+                                print(f"🏷️ Product: {product_name}")
                                 if product_price:
                                     print(f"💰 Price: {product_price}")
                             except Exception as e:
                                 print(f"⚠️ Product extraction failed for {ad.get('landing_url')}: {e}")
+                                print(f"⏭️ Skipping ad - product extraction error")
+                                continue
+                        else:
+                            # Skip ads without landing URLs
+                            print(f"⏭️ Skipping ad - no landing URL")
+                            continue
 
                         # Detect Spark Ads (Instagram URLs) and skip traffic lookup + platform detection
                         landing_url = ad.get("landing_url", "").lower()
