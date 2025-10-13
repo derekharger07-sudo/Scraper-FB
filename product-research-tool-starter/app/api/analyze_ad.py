@@ -72,10 +72,10 @@ TEXT & CAPTIONS:
 {combined_text[:4000]}
     """
 
-    # You can send both frames + prompt to GPT-5 (multimodal)
+    # GPT-5 multimodal analysis
     client = get_openai_client()
     response = client.chat.completions.create(
-        model="gpt-4-vision-preview",  # Note: gpt-5-vision doesn't exist yet, using gpt-4-vision-preview
+        model="gpt-5",
         messages=[
             {"role": "system", "content": "You are an expert ad marketing analyst."},
             {

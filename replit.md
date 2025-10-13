@@ -15,22 +15,30 @@ A Product Research Tool for discovering ads and analyzing product/SKU intelligen
   - `/opportunities` - Returns product opportunity cards
 
 ## Recent Changes (Oct 13, 2025)
-1. **Removed Page ID Extraction**: Removed automatic page ID extraction feature (user request)
-2. **Advertiser Favicon Extraction**: Automatically extracts advertiser profile picture
+1. **GPT-5 AI Video Analyzer**: Integrated OpenAI GPT-5 for intelligent ad creative analysis
+   - Extracts video frames (1 frame every 2 seconds) from ad videos
+   - Performs OCR text extraction using pytesseract
+   - Analyzes emotions, scene types, product focus, and creative structure
+   - Multimodal analysis: combines text + video frames for comprehensive insights
+   - Available via `analyze_video()` function in `app/api/analyze_ad.py`
+   - Dependencies: opencv-python, pytesseract, pillow, openai
+   - Requires: OPENAI_API_KEY environment variable
+2. **Removed Page ID Extraction**: Removed automatic page ID extraction feature (user request)
+3. **Advertiser Favicon Extraction**: Automatically extracts advertiser profile picture
    - Scrapes the advertiser's profile image/favicon from Facebook ad cards
    - Stored in `advertiser_favicon` field
    - Available via API in `/ads` endpoint
-3. **Product Name Required Filter**: Automatically skips ads without extractable product information
+4. **Product Name Required Filter**: Automatically skips ads without extractable product information
    - Skips ads with no landing URL
    - Skips ads where product extraction fails or returns no product name
    - Logs: `⏭️ Skipping ad - no product name found for [url]`
    - Ensures database only contains ads with complete product data
-4. **Broken Media Detection**: Automatically skips ads where media failed to load
+5. **Broken Media Detection**: Automatically skips ads where media failed to load
    - Detects error message: "Sorry, we're having trouble playing this video"
    - Skips broken ads completely (won't scrape or save them)
    - Logs: `⏭️ Skipping ad with failed media`
    - Keeps database clean with only working ads
-3. **Two-Layer Ad Inactive Detection System**: Intelligently detects when ads stop running using hybrid approach
+6. **Two-Layer Ad Inactive Detection System**: Intelligently detects when ads stop running using hybrid approach
    - **Layer 1 (Primary)**: Uses Facebook's own `ad_delivery_status` from Ads Library HTML
      - Extracts "Stopped on [date]" or "Active" status directly from Facebook
      - Instant detection when Facebook provides status
@@ -168,6 +176,7 @@ app/
 - `DATABASE_URL`: PostgreSQL connection string (set by Replit)
 - `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS`: Set to "true" for Nix compatibility
 - `SPYFU_API_KEY`: SpyFu API credentials (format: "API_ID:SECRET_KEY" or single key)
+- `OPENAI_API_KEY`: OpenAI API key for GPT-5 video analysis (required for AI analyzer)
 - `RAPIDAPI_KEY`: RapidAPI key for SimilarWeb (legacy, not currently used)
 
 ## Known Issues & Notes
