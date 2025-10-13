@@ -36,6 +36,45 @@ async def run_scraper(background_tasks: BackgroundTasks):
     return {"status": "Scraper started 🚀"}
 
 
+class AnalyzeRequest(BaseModel):
+    video_url: str
+    ad_text: Optional[str] = ""
+
+
+@app.post("/analyze")
+async def analyze_ad(request: AnalyzeRequest):
+    """
+    Analyze a video ad using GPT-5 AI.
+    Returns creative insights: emotions, scenes, product focus, and structure.
+    """
+    try:
+        analysis = analyze_video(request.video_url, request.ad_text)
+        return {
+            "success": True,
+            "analysis": analysis
+        }
+    except ValueError as e:
+        # Handle missing API key
+        return JSONResponse(
+            status_code=400,
+            content={
+                "success": False,
+                "error": str(e),
+                "message": "OpenAI API key not configured"
+            }
+        )
+    except Exception as e:
+        # Handle other errors (network, video download, etc.)
+        return JSONResponse(
+            status_code=500,
+            content={
+                "success": False,
+                "error": str(e),
+                "message": "Analysis failed"
+            }
+        )
+
+
 class OpportunityCardOut(BaseModel):
     product_hash: str
     score: float
