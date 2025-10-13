@@ -25,8 +25,8 @@ from app.db.repo import db_get_ad_by_hash, db_insert_ad, db_domain_exists, db_in
 from app.workers.spyfu_api import get_seo_clicks
 
 # Configuration
-NUM_WORKERS = 5
-THREADS_PER_WORKER = 10
+NUM_WORKERS = 5  # Each worker gets 10 keywords
+THREADS_PER_WORKER = 10  # 10 parallel threads per worker
 KEYWORDS_FILE = "keywords.txt"
 LOGS_DIR = "logs"
 MAX_RETRIES = 3
