@@ -1,0 +1,85 @@
+# 🚀 DISTRIBUTED FACEBOOK AD SCRAPER LAUNCHER (ALL METRICS MODE)
+# 5 parallel workers × 10 threads each.
+# Uses run_test_scraper with full metric extraction.
+# Avoids duplicate ads + duplicate SpyFu lookups.
+# Saves logs for each worker.
+
+echo "=== Splitting keywords.txt into 5 batches and launching full scrapers ==="
+
+# 1️⃣ Check for keywords.txt
+if [ ! -f keywords.txt ]; then
+  echo "❌ keywords.txt not found! Please add your 250 keywords first."
+  exit 1
+fi
+
+# 2️⃣ Split 250 keywords into 5 files (50 each)
+split -l 50 keywords.txt batch_
+
+# 3️⃣ Generate worker scripts
+for i in {1..5}
+do
+cat << EOF > launch_worker_$i.py
+import os, time, hashlib
+from concurrent.futures import ThreadPoolExecutor
+from app.workers.run_test_scraper import main as run_test_scraper
+from app.db.repo import db_get_ad_by_hash, db_insert_ad, db_domain_exists, db_insert_domain
+from app.workers.spyfu_api import get_seo_clicks
+
+batch_files = sorted([f for f in os.listdir('.') if f.startswith('batch_')])
+batch_file = batch_files[$i-1]
+
+with open(batch_file, 'r', encoding='utf-8') as f:
+    keywords = [k.strip() for k in f.readlines() if k.strip()]
+
+print(f"👷 Worker {i} starting with {len(keywords)} keywords...")
+
+def process_keyword(keyword):
+    try:
+        ads = run_test_scraper(keyword=keyword, limit=None)  # ✅ Full scrape, no limit
+        for ad in ads:
+            ad_id = ad.get("ad_id", "")
+            advertiser = ad.get("advertiser_name", "")
+            text = ad.get("ad_creative_text", "")
+            ad_hash = hashlib.md5((ad_id + advertiser + text).encode()).hexdigest()
+
+            # ✅ Skip duplicate ads
+            if db_get_ad_by_hash(ad_hash):
+                continue
+
+            domain = ad.get("domain")
+            if not domain:
+                continue
+
+            # ✅ Skip duplicate SEO lookups
+            if not db_domain_exists(domain):
+                seo_clicks = get_seo_clicks(domain)
+                db_insert_domain(domain, seo_clicks=seo_clicks)
+            else:
+                seo_clicks = db_domain_exists(domain)["seo_clicks"]
+
+            # ✅ Attach SEO clicks and save *all* metrics dynamically
+            ad["seo_clicks"] = seo_clicks
+            db_insert_ad(ad)
+    except Exception as e:
+        print(f"[Worker {i}] Error processing '{keyword}': {e}")
+
+# 🧠 Run 10 threads per worker
+with ThreadPoolExecutor(max_workers=10) as pool:
+    pool.map(process_keyword, keywords)
+
+print(f"✅ Worker {i} finished successfully.")
+EOF
+done
+
+# 4️⃣ Create logs folder
+mkdir -p logs
+
+# 5️⃣ Launch all workers in parallel
+for i in {1..5}
+do
+  echo "🚀 Launching Worker $i (10 threads)..."
+  python3 launch_worker_$i.py > logs/worker_$i.log 2>&1 &
+  sleep 2  # tiny delay to reduce DB contention
+done
+
+echo "🎯 All workers launched. Logs saved to ./logs/worker_*.log"
