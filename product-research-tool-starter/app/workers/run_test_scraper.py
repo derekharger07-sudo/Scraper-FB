@@ -481,19 +481,23 @@ async def run_test_scrape():
 
                         ad["creative_hash"] = creative_fingerprint(ad)
 
-                        # Extract product name and platform from landing page
+                        # Extract product name, price, and platform from landing page
                         ad["product_name"] = None
+                        ad["product_price"] = None
                         ad["platform_type"] = None
                         landing_html = None
                         
                         if ad.get("landing_url"):
                             try:
-                                product_name, landing_html = await extract_product_name_from_url(page, ad["landing_url"])
+                                product_name, landing_html, product_price = await extract_product_name_from_url(page, ad["landing_url"])
                                 ad["product_name"] = product_name
+                                ad["product_price"] = product_price
                                 if product_name:
                                     print(f"🏷️ Product: {product_name}")
+                                if product_price:
+                                    print(f"💰 Price: {product_price}")
                             except Exception as e:
-                                print(f"⚠️ Product name extraction failed for {ad.get('landing_url')}: {e}")
+                                print(f"⚠️ Product extraction failed for {ad.get('landing_url')}: {e}")
 
                         # Detect Spark Ads (Instagram URLs) and skip traffic lookup + platform detection
                         landing_url = ad.get("landing_url", "").lower()

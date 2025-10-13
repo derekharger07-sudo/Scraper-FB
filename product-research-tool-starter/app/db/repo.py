@@ -109,6 +109,7 @@ def save_ads(ad_list: list[dict]) -> int:
 
                 # 🏷️ Product data
                 product_name=ad.get("product_name"),
+                product_price=ad.get("product_price"),
 
                 # 📊 Traffic data
                 monthly_visits=ad.get("monthly_visits"),
