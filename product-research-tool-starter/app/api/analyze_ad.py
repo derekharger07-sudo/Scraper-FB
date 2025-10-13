@@ -58,8 +58,27 @@ def analyze_video(video_url, ad_text=""):
     if not video_url or video_url.strip() == "":
         raise ValueError("Video URL is required for analysis")
     
-    frames = extract_video_frames(video_url, frame_interval=2)
-    ocr_text = ocr_frames(frames)
+    print(f"🎬 Starting video analysis for: {video_url[:80]}...")
+    
+    # Extract frames
+    try:
+        frames = extract_video_frames(video_url, frame_interval=2)
+        print(f"✅ Extracted {len(frames)} frames")
+        
+        if len(frames) == 0:
+            raise ValueError("No frames could be extracted from video - video may be corrupted or inaccessible")
+    except Exception as e:
+        print(f"❌ Frame extraction failed: {str(e)}")
+        raise ValueError(f"Failed to extract video frames: {str(e)}")
+    
+    # Extract text via OCR
+    try:
+        ocr_text = ocr_frames(frames)
+        print(f"📝 OCR extracted {len(ocr_text)} characters of text")
+    except Exception as e:
+        print(f"⚠️ OCR failed: {str(e)}, continuing without OCR text")
+        ocr_text = ""
+    
     combined_text = (ad_text or "") + " " + ocr_text
 
     prompt = f"""
@@ -77,23 +96,34 @@ TEXT & CAPTIONS:
     """
 
     # GPT-5 multimodal analysis
-    client = get_openai_client()
-    response = client.chat.completions.create(
-        model="gpt-5",
-        messages=[
-            {"role": "system", "content": "You are an expert ad marketing analyst."},
-            {
-                "role": "user",
-                "content": [
-                    {"type": "text", "text": prompt},
-                    *[{"type": "image_url", "image_url": {"url": frame_to_base64(frame)}} for frame in frames[:10]]
-                ]
-            }
-        ],
-        max_completion_tokens=1000
-    )
-
-    return response.choices[0].message.content
+    try:
+        print(f"🤖 Calling GPT-5 with {len(frames[:10])} frames...")
+        client = get_openai_client()
+        response = client.chat.completions.create(
+            model="gpt-5",
+            messages=[
+                {"role": "system", "content": "You are an expert ad marketing analyst."},
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        *[{"type": "image_url", "image_url": {"url": frame_to_base64(frame)}} for frame in frames[:10]]
+                    ]
+                }
+            ],
+            max_completion_tokens=1000
+        )
+        
+        analysis = response.choices[0].message.content
+        print(f"✅ GPT-5 returned {len(analysis) if analysis else 0} characters of analysis")
+        
+        if not analysis or analysis.strip() == "":
+            raise ValueError("GPT-5 returned empty analysis")
+        
+        return analysis
+    except Exception as e:
+        print(f"❌ GPT-5 analysis failed: {str(e)}")
+        raise ValueError(f"AI analysis failed: {str(e)}")
 
 def frame_to_base64(frame):
     """Convert PIL image to base64 data URI for OpenAI Vision models."""
