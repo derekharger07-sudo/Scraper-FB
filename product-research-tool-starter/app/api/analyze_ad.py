@@ -111,7 +111,7 @@ TEXT & CAPTIONS:
                     ]
                 }
             ],
-            max_completion_tokens=1000
+            max_completion_tokens=4000  # Increased to allow for reasoning + output tokens
         )
         
         print(f"🔍 GPT Response: {response}")
