@@ -15,6 +15,7 @@ class AdCreative(SQLModel, table=True):
     last_seen_ts: datetime = Field(default_factory=datetime.utcnow)
     is_active: bool = True
     days_running: Optional[int] = 0
+    missing_count: int = Field(default=0)  # Track consecutive misses (inactive after 3)
 
     # 🧠 Core ad data
     account_name: Optional[str] = None

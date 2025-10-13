@@ -84,6 +84,7 @@ def save_ads(ad_list: list[dict]) -> int:
                 # Update last_seen_ts for existing ad to track when it was last active
                 existing.last_seen_ts = datetime.utcnow()
                 existing.is_active = True
+                existing.missing_count = 0  # Reset missing count when ad is seen again
                 s.add(existing)
                 print(f"🔄 Duplicate ad found → updating last_seen for '{existing.account_name}'")
                 continue
