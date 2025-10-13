@@ -12,9 +12,10 @@ This script:
 import asyncio
 from datetime import datetime, date
 from typing import List, Set
-from sqlmodel import Session, select, col
+from sqlmodel import Session, select, col, func
 from sqlalchemy import text
 from app.db.repo import get_session, engine
+from app.db.models import AdCreative
 from app.workers.run_test_scraper import run_test_scrape
 
 
@@ -58,8 +59,11 @@ async def perform_daily_rescan():
     
     # Step 2: Process database updates in batches
     with get_session() as session:
-        total_ads = session.exec(select(col(AdCreative.id))).all()
-        total_count = len(total_ads)
+        # Use count query instead of loading all IDs into memory
+        total_count = session.exec(select(func.count()).select_from(AdCreative)).one()
+        # Extract scalar value from tuple result
+        if isinstance(total_count, tuple):
+            total_count = total_count[0]
         print(f"📊 Total ads in database: {total_count}")
         
         # Process in batches
@@ -185,7 +189,6 @@ def add_missing_count_column():
 
 if __name__ == "__main__":
     import sys
-    from app.db.models import AdCreative
     
     # Add missing_count column if it doesn't exist
     add_missing_count_column()

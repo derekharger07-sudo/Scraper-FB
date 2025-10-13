@@ -14,6 +14,16 @@ A Product Research Tool for discovering ads and analyzing product/SKU intelligen
   - `/health` - Health check endpoint
   - `/opportunities` - Returns product opportunity cards
 
+## Recent Changes (Oct 13, 2025)
+1. **Automated Daily Rescan System**: Detects when ads stop running and marks them inactive
+   - Added `missing_count` field to track consecutive misses
+   - Increments `missing_count` for ads not found in daily scrape
+   - Marks ads as `is_active=false` after 3 consecutive misses
+   - Resets `missing_count=0` when ad is seen again
+   - Batch processing for 200k+ ads (20k per batch)
+   - Optional delta scan for mid-day refresh
+   - See RESCAN_GUIDE.md for setup and usage
+
 ## Recent Changes (Oct 12, 2025)
 1. **Product Price Extraction**: Automatically extracts product prices from landing pages
    - Supports multiple formats: $59, $59.99, $1,099.00, €45, £23.50, 59,99€
@@ -123,8 +133,14 @@ app/
    - **Auto-rescoring**: Scores automatically recalculate after variant count updates
 
 4. **Database Models**:
-   - `AdCreative`: Stores scraped ad data with platform, caption, video URL, metrics, product_name, product_price, platform_type, is_spark_ad
+   - `AdCreative`: Stores scraped ad data with platform, caption, video URL, metrics, product_name, product_price, platform_type, is_spark_ad, missing_count
    - `OpportunityCard`: Stores product opportunities with score, price band, recommended geos
+
+5. **Rescan Worker** (app/workers/rescan_ads.py):
+   - Daily rescan to detect inactive ads
+   - Batch processing (20k ads per batch)
+   - Optional delta scan for mid-day refresh
+   - Marks ads inactive after 3 consecutive misses
 
 ## Environment Variables
 - `DATABASE_URL`: PostgreSQL connection string (set by Replit)
