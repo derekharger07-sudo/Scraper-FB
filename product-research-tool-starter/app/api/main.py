@@ -56,6 +56,9 @@ class AdCreativeOut(BaseModel):
     platform_type: Optional[str]  # E-commerce platform: shopify, wix, etc.
     product_name: Optional[str]  # Product name extracted from landing page
     product_price: Optional[str]  # Product price (e.g., "$29.99")
+    is_active: Optional[bool]  # Whether ad is currently active
+    fb_delivery_status: Optional[str]  # Facebook's delivery status: ACTIVE/INACTIVE
+    detection_method: Optional[str]  # How status was detected: facebook_status/3_miss_detection/hybrid
     raw: Optional[dict]
 
 def to_out(card: OpportunityCard) -> OpportunityCardOut:
@@ -91,6 +94,7 @@ def get_ads(
     search_query: Optional[str] = Query(None),
     country: Optional[str] = Query(None),
     min_score: Optional[int] = Query(None),
+    is_active: Optional[bool] = Query(None, description="Filter by active status (true/false). If not provided, returns both active and inactive ads."),
     limit: int = 20,
     offset: int = 0
 ):
@@ -110,6 +114,8 @@ def get_ads(
             stmt = stmt.where(AdCreative.country == country)
         if min_score is not None:
             stmt = stmt.where((AdCreative.total_score != None) & (AdCreative.total_score >= min_score))
+        if is_active is not None:
+            stmt = stmt.where(AdCreative.is_active == is_active)
         stmt = stmt.order_by(desc(AdCreative.total_score)).offset(offset).limit(limit)
         rows = s.exec(stmt).all()
         return jsonable_encoder(rows)

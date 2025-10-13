@@ -89,6 +89,14 @@ def save_ads(ad_list: list[dict]) -> int:
                 print(f"🔄 Duplicate ad found → updating last_seen for '{existing.account_name}'")
                 continue
             
+            # Parse fb_delivery_stop_time if provided
+            fb_stop_time = None
+            if ad.get("fb_delivery_stop_time"):
+                try:
+                    fb_stop_time = datetime.strptime(ad["fb_delivery_stop_time"], '%B %d, %Y').date()
+                except:
+                    pass
+            
             row = AdCreative(
                 platform=platform,
                 external_id=None,
@@ -104,6 +112,11 @@ def save_ads(ad_list: list[dict]) -> int:
                 # 🕓 Lifetime tracking fields
                 started_running_on=ad.get("started_running_on"),
                 days_running=ad.get("days_running", 0),
+                
+                # 🔄 Two-layer detection fields
+                fb_delivery_status=ad.get("fb_delivery_status"),
+                fb_delivery_stop_time=fb_stop_time,
+                detection_method=ad.get("detection_method", "3_miss_detection"),
 
                 # 🎨 Creative tracking
                 creative_hash=creative_hash,
