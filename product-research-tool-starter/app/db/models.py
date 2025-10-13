@@ -24,6 +24,7 @@ class AdCreative(SQLModel, table=True):
     geo: Optional[str] = None  # comma-delimited geos for simplicity
     metrics: Optional[dict] = Field(default=None, sa_column=Column(JSON))
     product_name: Optional[str] = None  # Extracted product name from landing page
+    product_price: Optional[str] = None  # Extracted price (e.g., "$29.99", "€45.00")
     product_hash: Optional[str] = None
     angle_tags: Optional[str] = None  # comma-delimited tags
     embed: Optional[bytes] = None  # placeholder if you add vector store later

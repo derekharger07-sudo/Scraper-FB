@@ -55,6 +55,7 @@ class AdCreativeOut(BaseModel):
     is_spark_ad: Optional[bool]  # True if Instagram Spark Ad
     platform_type: Optional[str]  # E-commerce platform: shopify, wix, etc.
     product_name: Optional[str]  # Product name extracted from landing page
+    product_price: Optional[str]  # Product price (e.g., "$29.99")
     raw: Optional[dict]
 
 def to_out(card: OpportunityCard) -> OpportunityCardOut:
