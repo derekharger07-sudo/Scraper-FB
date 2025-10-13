@@ -35,6 +35,7 @@ class AdCreative(SQLModel, table=True):
     angle_tags: Optional[str] = None  # comma-delimited tags
     embed: Optional[bytes] = None  # placeholder if you add vector store later
     raw: Optional[dict] = Field(default=None, sa_column=Column(JSON))
+    page_id: Optional[str] = None  # Facebook page ID extracted from advertiser URL
 
     # 🔍 Multi-keyword scraping
     search_query: Optional[str] = None
