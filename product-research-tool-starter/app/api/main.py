@@ -1,6 +1,6 @@
 import sys, os
-from fastapi import FastAPI, Query, BackgroundTasks
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, Query, BackgroundTasks, Request
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 from typing import List, Optional
 from sqlmodel import select, desc
@@ -9,6 +9,9 @@ from app.db.repo import get_session, init_db
 from app.db.models import OpportunityCard, AdCreative
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.encoders import jsonable_encoder
+
+# 🧠 Import the analyzer
+from app.api.analyze_ad import analyze_video
 
 # Add project root to path for imports
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
@@ -31,6 +34,8 @@ async def run_scraper(background_tasks: BackgroundTasks):
         run_test_scraper()
     background_tasks.add_task(run_scrape)
     return {"status": "Scraper started 🚀"}
+
+
 class OpportunityCardOut(BaseModel):
     product_hash: str
     score: float
@@ -38,10 +43,11 @@ class OpportunityCardOut(BaseModel):
     recommended_geos: List[str] | None = None
     reasons: List[str] | None = None
 
+
 class AdCreativeOut(BaseModel):
     id: int
     account_name: Optional[str]
-    advertiser_favicon: Optional[str]  # Advertiser profile picture URL
+    advertiser_favicon: Optional[str]
     caption: Optional[str]
     landing_url: Optional[str]
     video_url: Optional[str]
@@ -49,19 +55,20 @@ class AdCreativeOut(BaseModel):
     started_running_on: Optional[str]
     days_running: Optional[int]
     total_score: Optional[int]
-    stars: Optional[int]  # Star rating (1-5)
+    stars: Optional[int]
     creative_variant_count: Optional[int]
     creative_hash: Optional[str]
-    monthly_visits: Optional[int]  # This will be populated by hybrid
-    is_spark_ad: Optional[bool]  # True if Instagram Spark Ad
-    platform_type: Optional[str]  # E-commerce platform: shopify, wix, etc.
-    product_name: Optional[str]  # Product name extracted from landing page
-    product_price: Optional[str]  # Product price (e.g., "$29.99")
-    is_active: Optional[bool]  # Whether ad is currently active
-    fb_delivery_status: Optional[str]  # Facebook's delivery status: ACTIVE/INACTIVE
-    detection_method: Optional[str]  # How status was detected: facebook_status/3_miss_detection/hybrid
-    page_id: Optional[str]  # Facebook page ID extracted from advertiser URL
+    monthly_visits: Optional[int]
+    is_spark_ad: Optional[bool]
+    platform_type: Optional[str]
+    product_name: Optional[str]
+    product_price: Optional[str]
+    is_active: Optional[bool]
+    fb_delivery_status: Optional[str]
+    detection_method: Optional[str]
+    page_id: Optional[str]
     raw: Optional[dict]
+
 
 def to_out(card: OpportunityCard) -> OpportunityCardOut:
     return OpportunityCardOut(
@@ -72,18 +79,22 @@ def to_out(card: OpportunityCard) -> OpportunityCardOut:
         reasons=card.reasons.split("\n") if card.reasons else None,
     )
 
+
 @app.on_event("startup")
 def _startup():
     init_db()
+
 
 @app.get("/")
 def serve_frontend():
     frontend_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "frontend.html")
     return FileResponse(frontend_path)
 
+
 @app.get("/health")
 def health():
     return {"ok": True}
+
 
 @app.get("/opportunities", response_model=List[OpportunityCardOut])
 def get_opportunities():
@@ -91,14 +102,18 @@ def get_opportunities():
         rows = s.exec(select(OpportunityCard).order_by(desc(OpportunityCard.score))).all()
         return [to_out(r) for r in rows]
 
+
 @app.get("/ads", response_model=List[AdCreativeOut])
 def get_ads(
     search_query: Optional[str] = Query(None),
     country: Optional[str] = Query(None),
     min_score: Optional[int] = Query(None),
-    is_active: Optional[bool] = Query(None, description="Filter by active status (true/false). If not provided, returns both active and inactive ads."),
+    is_active: Optional[bool] = Query(
+        None,
+        description="Filter by active status (true/false). If not provided, returns both active and inactive ads.",
+    ),
     limit: int = 20,
-    offset: int = 0
+    offset: int = 0,
 ):
     with get_session() as s:
         stmt = select(AdCreative)
@@ -109,7 +124,7 @@ def get_ads(
                     AdCreative.search_query.ilike(like_pattern),
                     AdCreative.account_name.ilike(like_pattern),
                     AdCreative.caption.ilike(like_pattern),
-                    cast(AdCreative.raw, String).ilike(like_pattern)
+                    cast(AdCreative.raw, String).ilike(like_pattern),
                 )
             )
         if country:
@@ -121,3 +136,26 @@ def get_ads(
         stmt = stmt.order_by(desc(AdCreative.total_score)).offset(offset).limit(limit)
         rows = s.exec(stmt).all()
         return jsonable_encoder(rows)
+
+
+# 🧠 ---------------------------------------------------------
+# 🧠  AI Analyzer Route
+# ------------------------------------------------------------
+@app.post("/api/analyze_ad")
+async def analyze_ad(request: Request):
+    """
+    Runs the AI analyzer on a given ad.
+    Expects: {"video_url": "...", "ad_text": "..."}
+    """
+    data = await request.json()
+    video_url = data.get("video_url")
+    ad_text = data.get("ad_text", "")
+
+    if not video_url:
+        return JSONResponse({"error": "Missing video_url"}, status_code=400)
+
+    try:
+        result = analyze_video(video_url, ad_text)
+        return JSONResponse({"analysis": result})
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=500)

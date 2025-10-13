@@ -3,7 +3,7 @@ modules = ["python-3.11", "postgresql-16"]
 
 [nix]
 channel = "stable-25_05"
-packages = ["chromium"]
+packages = ["chromium", "freetype", "lcms2", "libGL", "libGLU", "libimagequant", "libjpeg", "libtiff", "libwebp", "libxcrypt", "openjpeg", "tcl", "tesseract", "tk", "zlib"]
 
 [unitTest]
 language = "python3"
@@ -64,5 +64,5 @@ localPort = 8000
 externalPort = 8000
 
 [[ports]]
-localPort = 36961
+localPort = 46389
 externalPort = 3000
