@@ -13,5 +13,5 @@ opencv-python==4.8.1.78
 pytesseract==0.3.10
 openai==1.12.0
 requests==2.31.0
-psycopg[binary]==3.2.1
+psycopg[binary]==3.2.10
 python-dotenv==1.0.0
