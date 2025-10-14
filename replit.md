@@ -28,7 +28,7 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Product Price Extraction**: Automatically extracts product prices in various formats and currencies.
 -   **E-commerce Platform Detection**: Identifies platforms like Shopify, Wix, WooCommerce, etc., by analyzing HTML patterns. Instagram Spark Ads are also identified.
 -   **Weighted Scoring Formula**: Replaces rule-based scoring with a data-driven approach, combining Duplicate Count (45%), Ad Age (35%), and Monthly Visits (20%) with saturating transforms, producing a 0-100 score and star rating.
--   **Product Name Extraction**: Extracts product names from og:title, page title, and product schema. Includes URL-based fallback extraction for product pages (e.g., `/products/cool-gadget` → "Cool Gadget").
+-   **Product Name Extraction**: Comprehensive multi-method extraction using 11+ selectors (h1, meta tags, data attributes, itemprop), JSON-LD schema parsing, Shopify-specific JavaScript, and page title. Includes URL-based fallback extraction as last resort (e.g., `/products/cool-gadget` → "Cool Gadget").
 -   **Playwright Configuration**: Uses a system-wide Chromium installation for scraping, ensuring compatibility and stability.
 
 ### Feature Specifications

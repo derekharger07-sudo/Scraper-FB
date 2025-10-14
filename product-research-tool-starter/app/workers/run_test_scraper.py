@@ -176,9 +176,15 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
         # Get HTML content for platform detection
         html_content = await new_page.content()
 
-        # Extract product name
+        # Extract product name - comprehensive selector list
         name_selectors = [
             "h1.product-title",
+            "h1.product__title",
+            ".product-title",
+            ".product__title", 
+            ".product-name",
+            "[data-product-title]",
+            "[itemprop='name']",
             "h1",
             "meta[property='og:title']",
             "meta[name='title']",
@@ -205,6 +211,36 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
             except:
                 continue
 
+        # Try JSON-LD schema (very reliable for product pages)
+        if not product_name:
+            try:
+                json_ld = await new_page.evaluate("""
+                    () => {
+                        const scripts = document.querySelectorAll('script[type="application/ld+json"]');
+                        for (const script of scripts) {
+                            try {
+                                const data = JSON.parse(script.textContent);
+                                if (data['@type'] === 'Product' && data.name) {
+                                    return data.name;
+                                }
+                                if (Array.isArray(data)) {
+                                    for (const item of data) {
+                                        if (item['@type'] === 'Product' && item.name) {
+                                            return item.name;
+                                        }
+                                    }
+                                }
+                            } catch (e) {}
+                        }
+                        return null;
+                    }
+                """)
+                if json_ld and len(json_ld) < 120:
+                    product_name = json_ld.strip()
+            except:
+                pass
+
+        # Try Shopify-specific JavaScript
         if not product_name:
             try:
                 product_name = await new_page.evaluate(
@@ -213,6 +249,7 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
             except:
                 pass
 
+        # Last resort: page title
         if not product_name:
             title_el = await new_page.query_selector("title")
             if title_el:
