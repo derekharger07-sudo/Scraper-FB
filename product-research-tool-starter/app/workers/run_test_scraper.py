@@ -607,7 +607,7 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             "happyday", "myno", "novelread", "webnovel", "goodnovel",
                             "readink", "ficfun", "anystories", "moboreader", "bravonovel",
                             "inkitt", "wattpad", "sofanovel", "novelstar", "star novel",
-                            "novelmania", "royalnovel", "webfiction", "novelday",
+                            "novelmania", "royalnovel", "webfiction", "novelday", "forfun-100",
                             # Generic story apps
                             "dreamy stories", "my passion", "fiction lover", "storydreams",
                             "storylover", "storyjoy", "readstories", "storyheart",
