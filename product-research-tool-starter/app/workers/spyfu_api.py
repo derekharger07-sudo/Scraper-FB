@@ -47,7 +47,8 @@ def get_seo_clicks(domain: str, country_code: str = "US") -> Dict[str, Any]:
 
     try:
         resp = requests.get(BASE_URL, params=params, headers=headers, timeout=15)
-        print(f"[Debug] Tried {BASE_URL}: Status {resp.status_code}")
+        # 🔒 Security: Don't log full URL with API key
+        print(f"[Debug] SpyFu API for {domain}: Status {resp.status_code}")
         resp.raise_for_status()
 
         data = resp.json()
@@ -78,7 +79,8 @@ def get_seo_clicks(domain: str, country_code: str = "US") -> Dict[str, Any]:
 
     except requests.exceptions.HTTPError as e:
         resp = e.response
-        print(f"[SpyFu HTTP {resp.status_code}] {domain}: {e}")
+        # 🔒 Security: Don't log the full URL (contains API key)
+        print(f"[SpyFu HTTP {resp.status_code}] {domain}: Server error")
         print(f"Body: {resp.text[:300]}...")
         return {
             "domain": domain,
