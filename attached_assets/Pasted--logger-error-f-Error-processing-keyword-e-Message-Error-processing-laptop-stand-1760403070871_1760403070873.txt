@@ -1,0 +1,40 @@
+    logger.error(f"❌ Error processing '{keyword}': {e}")
+Message: "❌ Error processing 'laptop stand': BrowserType.launch: Failed to launch chromium because executable doesn't exist at \\nix\\store\\qa9cnw4v5xkxyip6mb9kxqfq1z4x2dx1-chromium-138.0.7204.100\\bin\\chromium"
+Arguments: ()
+2025-10-13 17:50:51,582 - worker_1 - ERROR - ❌ Error processing 'laptop stand': BrowserType.launch: Failed to launch chromium because executable doesn't exist at \nix\store\qa9cnw4v5xkxyip6mb9kxqfq1z4x2dx1-chromium-138.0.7204.100\bin\chromium
+--- Logging error ---
+Traceback (most recent call last):
+  File "C:\Users\oppyb\AppData\Local\Programs\Python\Python311\Lib\logging\__init__.py", line 1113, in emit
+    stream.write(msg + self.terminator)
+  File "C:\Users\oppyb\AppData\Local\Programs\Python\Python311\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2705' in position 44: character maps to <undefined>
+Call stack:
+  File "C:\Users\oppyb\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1002, in _bootstrap
+    self._bootstrap_inner()
+  File "C:\Users\oppyb\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1045, in _bootstrap_inner
+    self.run()
+  File "C:\Users\oppyb\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 982, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\Users\oppyb\AppData\Local\Programs\Python\Python311\Lib\concurrent\futures\thread.py", line 83, in _worker
+    work_item.run()
+  File "C:\Users\oppyb\AppData\Local\Programs\Python\Python311\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "C:\Users\oppyb\Downloads\Python (2)\Python\product-research-tool-starter\distributed_scraper.py", line 174, in run_worker
+    logger.info(f"✅ Worker {worker_id} finished: {total_saved} ads saved, {total_duplicates} duplicates skipped")
+Message: '✅ Worker 1 finished: 0 ads saved, 0 duplicates skipped'
+Arguments: ()
+2025-10-13 17:50:51,587 - worker_1 - INFO - ✅ Worker 1 finished: 0 ads saved, 0 duplicates skipped
+
+============================================================
+📊 SCRAPING COMPLETE - SUMMARY
+============================================================
+  Worker 1: 0 ads saved, 0 duplicates skipped
+
+🎯 Total: 0 ads saved, 0 duplicates skipped
+⏱️  Duration: 9.3 seconds
+📁 Logs saved to: ./logs/worker_*.log
+============================================================
+
+C:\Users\oppyb\Downloads\Python (2)\Python\product-research-tool-starter>
