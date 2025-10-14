@@ -645,7 +645,10 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             "pack", "omega", "shifter", "billionaire romance", "mafia",
                             "vampire", "alpha male", "stepdad", "stepson", "billionaire",
                             "ceo romance", "bodyguard", "rejected", "romance novel",
-                            "story", "chapter", "book one", "episode", "novel app"
+                            "story", "chapter", "book one", "episode", "novel app",
+                            "wolf", "fantasy", "novel", "dreame", "goodnovel", "webnovel",
+                            "royals", "heir", "crown", "throne", "prophecy", "curse",
+                            "immortal", "fated", "soulbound", "dark romance", "paranormal"
                         ]
                         spam_domains = [
                             "dreame.com", "goodnovel.com", "webnovel.com", "ficfun.com",
@@ -665,11 +668,19 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             print(f"🚫 Spam detected (product: {ad.get('product_name')}) - skipping")
                             continue
                         
-                        # Check caption content
+                        # Check caption content - now checks for ANY spam keyword or advertiser name
                         caption_lower = ad.get("caption", "").lower()
-                        spam_caption_count = sum(1 for keyword in spam_keywords if keyword in caption_lower)
-                        if spam_caption_count >= 2:  # If 2+ spam keywords in caption
-                            print(f"🚫 Spam detected (caption contains romance/fantasy keywords) - skipping")
+                        
+                        # Check for spam keywords in caption
+                        caption_spam_keywords = [kw for kw in spam_keywords if kw in caption_lower]
+                        if caption_spam_keywords:
+                            print(f"🚫 Spam detected in caption (found: {', '.join(caption_spam_keywords[:3])}) - skipping")
+                            continue
+                        
+                        # Also check if caption contains any spam advertiser names
+                        caption_spam_advertisers = [adv for adv in spam_advertisers if adv in caption_lower]
+                        if caption_spam_advertisers:
+                            print(f"🚫 Spam detected in caption (advertiser name: {caption_spam_advertisers[0]}) - skipping")
                             continue
                         
                         # Check landing URL domain
