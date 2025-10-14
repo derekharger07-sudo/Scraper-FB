@@ -4,8 +4,15 @@ import requests
 import base64
 from typing import Dict, Any, List
 
+# Load .env file if running locally (for connecting local scraper to Replit database)
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass  # dotenv not required in Replit
+
 # =========================================================
-# 🔑 SpyFu API credentials (from Replit Secrets)
+# 🔑 SpyFu API credentials (from Replit Secrets or .env file)
 # =========================================================
 SPYFU_API_KEY = os.getenv("SPYFU_API_KEY", "")
 
