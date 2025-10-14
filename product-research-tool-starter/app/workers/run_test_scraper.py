@@ -602,9 +602,41 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
 
                         # ========== SPAM FILTER: Skip romance/fantasy novel ads ==========
                         spam_advertisers = [
+                            # Major novel platforms
                             "dreame", "worth reading", "novels lover", "romance stories", 
                             "happyday", "myno", "novelread", "webnovel", "goodnovel",
-                            "readink", "ficfun", "anystories", "moboreader", "bravonovel"
+                            "readink", "ficfun", "anystories", "moboreader", "bravonovel",
+                            "inkitt", "wattpad", "sofanovel", "novelstar", "star novel",
+                            "novelmania", "royalnovel", "webfiction", "novelday",
+                            # Generic story apps
+                            "dreamy stories", "my passion", "fiction lover", "storydreams",
+                            "storylover", "storyjoy", "readstories", "storyheart",
+                            "novelsweet", "dreamnovel", "fantasy lover", "romanceworld",
+                            "storytale", "lovenovel",
+                            # Alpha/werewolf themed
+                            "alpha romance", "luna tales", "wolfmate stories", "alpha's mate",
+                            "werewolf queen", "mate of the alpha", "the alpha's secret",
+                            "dark alpha series", "eternal alpha", "fated mates", "twin alphas",
+                            "alpha protector", "alpha's obsession", "alpha's claim",
+                            "soulbound alpha", "queen's alpha", "the alpha prophecy",
+                            "alpha's gambit", "alpha dynasty", "alpha's favor", "alpha's heir",
+                            "alpha's bond", "alpha's curse", "alpha's revenge", "alpha's betrayal",
+                            # Royal/billionaire themed
+                            "forbidden romance", "billionaire romance", "mafia romance",
+                            "dark romance realm", "royal romance tales", "broken royals",
+                            "secret heir romance", "forbidden king", "hidden identity stories",
+                            "royal blood romance", "enchanted kingdom", "cursed bloodlines",
+                            "mystic romance", "twisted love", "witches & royals", "dark royals",
+                            "lost heirs", "heir to the throne", "shattered promises",
+                            "forbidden heirs", "hidden legacy", "shadow romance", "phantom love",
+                            "royal seduction", "immortal royals", "vampire royals",
+                            "royals & wolves", "fated royals", "phantom heir",
+                            "forbidden royalty", "royal curse", "eclipse romance",
+                            "dynasty romance", "empress of love", "dark prince romance",
+                            "crown & alpha", "royal guardian",
+                            # Vampire/paranormal themed
+                            "vampire romance", "shifter romance", "paranormal royals",
+                            "immortal love", "stepmother diaries", "revenge fantasy"
                         ]
                         spam_keywords = [
                             "alpha", "luna", "werewolf", "daddy", "breed", "betrayal", 
