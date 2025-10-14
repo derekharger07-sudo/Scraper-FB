@@ -6,6 +6,7 @@ Uses multiple signals: URL patterns, visible text, scripts, page structure, and 
 """
 
 import re
+import json
 from typing import Tuple, Optional
 from bs4 import BeautifulSoup
 
@@ -60,10 +61,34 @@ COLLECTION_LAYOUT_CLASSES = [
 
 PRODUCT_LINK_PATTERNS = ['product', 'item', '/p/', '/products/']
 
+PURCHASE_INTENT_KEYWORDS = [
+    'add to cart', 'buy now', 'order now', 'choose size', 'select color',
+    'add to bag', 'checkout', 'quantity', 'variant', 'price', 'subscribe',
+    'one-time purchase', 'add to basket', 'purchase', 'shop now', 'get it now',
+    'add-to-cart', 'buy-now', 'add-to-bag', 'product-form', 'in stock'
+]
+
+PURCHASE_BUTTON_PATTERNS = [
+    'add-to-cart', 'buy-now', 'product-form', 'shopify-buy-button',
+    'product-add', 'add-to-bag', 'add-product', 'cart-button', 'buy-button'
+]
+
+PRODUCT_URL_PATTERNS = ['/product/', '/p/', '/item/', '/buy/', '/shop/']
+
+PRODUCT_LAYOUT_CLASSES = [
+    'product-page', 'product-single', 'product-template', 'product-details',
+    'product-detail', 'single-product', 'product-view', 'product-info'
+]
+
 
 def detect_page_type(url: str, html: str) -> Tuple[str, str, dict]:
     """
     Classify landing page as product, quiz, or collection page.
+    
+    Priority order:
+    1. Check for strong product signals first (purchase intent, metadata, single-product)
+    2. Then check for collection pages (multiple products)
+    3. Finally check for quiz/funnel pages
     
     Args:
         url: Landing page URL
@@ -77,15 +102,172 @@ def detect_page_type(url: str, html: str) -> Tuple[str, str, dict]:
     """
     soup = BeautifulSoup(html, 'html.parser')
     
+    # PRIORITY 1: Check for strong product page signals
+    is_product, product_signals = detect_strong_product_page(url, soup)
+    if is_product:
+        return "product_page", "", product_signals
+    
+    # PRIORITY 2: Check for collection pages (only if not a strong product page)
     is_collection, collection_title, collection_signals = detect_collection_page(url, soup)
     if is_collection:
         return "collection_page", collection_title, collection_signals
     
+    # PRIORITY 3: Check for quiz/funnel pages
     is_quiz, quiz_signals = detect_quiz_funnel(url, soup)
     if is_quiz:
         return "quiz_page", "", quiz_signals
     
+    # DEFAULT: Product page (most common)
     return "product_page", "", {}
+
+
+def detect_strong_product_page(url: str, soup: BeautifulSoup) -> Tuple[bool, dict]:
+    """
+    Detect strong product page signals to prevent misclassification.
+    
+    Checks for:
+    - Purchase intent elements (add to cart, buy now, etc.)
+    - Product metadata (og:type=product, price meta tags)
+    - Single-product heuristics (one price, one title, one cart button)
+    - Product-specific URL and layout patterns
+    
+    Returns True if at least 2 strong signals are detected.
+    """
+    signals = {
+        'purchase_intent': 0,
+        'product_metadata': 0,
+        'single_product': 0,
+        'product_url_layout': 0
+    }
+    
+    strong_signals = 0
+    
+    # Signal 1: Purchase intent keywords and buttons
+    purchase_count = check_purchase_intent(soup)
+    signals['purchase_intent'] = purchase_count
+    if purchase_count >= 2:
+        strong_signals += 1
+    
+    # Signal 2: Product metadata (og:type, price meta tags)
+    has_metadata = check_product_metadata(soup)
+    signals['product_metadata'] = 1 if has_metadata else 0
+    if has_metadata:
+        strong_signals += 1
+    
+    # Signal 3: Single-product heuristics
+    is_single_product = check_single_product_heuristics(soup)
+    signals['single_product'] = 1 if is_single_product else 0
+    if is_single_product:
+        strong_signals += 1
+    
+    # Signal 4: Product URL or layout classes
+    has_product_indicators = check_product_url_layout(url, soup)
+    signals['product_url_layout'] = 1 if has_product_indicators else 0
+    if has_product_indicators:
+        strong_signals += 1
+    
+    # Require at least 2 strong signals to classify as product page
+    is_product = strong_signals >= 2
+    return is_product, signals
+
+
+def check_purchase_intent(soup: BeautifulSoup) -> int:
+    """Count purchase intent keywords and button patterns."""
+    count = 0
+    
+    # Check visible text
+    for script in soup(['script', 'style']):
+        script.decompose()
+    text = soup.get_text().lower()
+    
+    for keyword in PURCHASE_INTENT_KEYWORDS:
+        if keyword in text:
+            count += 1
+    
+    # Check button elements
+    for button in soup.find_all(['button', 'input', 'a']):
+        button_text = button.get_text().strip().lower()
+        button_class = ' '.join(button.get('class', [])).lower()
+        button_id = button.get('id', '').lower()
+        button_type = button.get('type', '').lower()
+        
+        for pattern in PURCHASE_BUTTON_PATTERNS:
+            if pattern in button_text or pattern in button_class or pattern in button_id:
+                count += 1
+                break
+    
+    return count
+
+
+def check_product_metadata(soup: BeautifulSoup) -> bool:
+    """Check for product-specific metadata."""
+    # Check og:type = product
+    og_type = soup.find('meta', property='og:type')
+    if og_type and og_type.get('content') == 'product':
+        return True
+    
+    # Check for price meta tags
+    price_metas = [
+        soup.find('meta', attrs={'itemprop': 'price'}),
+        soup.find('meta', property='product:price:amount'),
+        soup.find('meta', attrs={'name': 'twitter:label1', 'content': 'Price'}),
+        soup.find('meta', attrs={'name': 'twitter:data1'})
+    ]
+    
+    if any(meta for meta in price_metas):
+        return True
+    
+    # Check for product schema
+    scripts = soup.find_all('script', type='application/ld+json')
+    for script in scripts:
+        try:
+            data = json.loads(script.string or '{}')
+            if isinstance(data, dict):
+                if data.get('@type') == 'Product' or data.get('type') == 'Product':
+                    return True
+        except:
+            continue
+    
+    return False
+
+
+def check_single_product_heuristics(soup: BeautifulSoup) -> bool:
+    """Check if page shows a single product vs multiple products."""
+    # Count H1 tags (single product usually has one H1)
+    h1_tags = soup.find_all('h1')
+    if len(h1_tags) != 1:
+        return False  # Multiple or no H1s suggest not a single product
+    
+    # Check for single prominent "Add to Cart" button
+    cart_buttons = []
+    for button in soup.find_all(['button', 'input']):
+        button_text = button.get_text().strip().lower()
+        button_class = ' '.join(button.get('class', [])).lower()
+        if any(kw in button_text or kw in button_class for kw in ['add to cart', 'add-to-cart', 'buy now', 'buy-now']):
+            cart_buttons.append(button)
+    
+    # Single product typically has 1-2 cart buttons (main + sticky)
+    if len(cart_buttons) >= 1 and len(cart_buttons) <= 3:
+        return True
+    
+    return False
+
+
+def check_product_url_layout(url: str, soup: BeautifulSoup) -> bool:
+    """Check URL patterns and layout classes for product indicators."""
+    # Check URL patterns
+    url_lower = url.lower()
+    for pattern in PRODUCT_URL_PATTERNS:
+        if pattern in url_lower:
+            return True
+    
+    # Check layout classes
+    page_html = str(soup).lower()
+    for layout_class in PRODUCT_LAYOUT_CLASSES:
+        if layout_class in page_html:
+            return True
+    
+    return False
 
 
 def detect_quiz_funnel(url: str, soup: BeautifulSoup) -> Tuple[bool, dict]:
