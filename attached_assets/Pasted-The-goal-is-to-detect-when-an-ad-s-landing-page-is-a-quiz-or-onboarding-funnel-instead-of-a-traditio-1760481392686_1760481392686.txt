@@ -1,0 +1,44 @@
+The goal is to detect when an ad’s landing page is a quiz or onboarding funnel instead of a traditional product page.
+
+Implement the following logic:
+
+URL and Path Scanning:
+
+When scraping a landing page, scan the URL and any <script src=""> or <link href=""> values for quiz-related keywords.
+
+Key terms to match include:
+quiz, qz, onboarding, start, get-started, survey, test, assessment, calculate, calculation, plan, results, questions, steps, progress, personalized, journey, find-your, match, recommendation.
+
+If two or more of these appear, mark it as a quiz-type page.
+
+Visible Text and Button Scanning:
+
+Extract visible text and button labels from the HTML.
+
+Look for quiz and flow-related words or phrases such as:
+start quiz, take quiz, get results, see results, find out, start now, next, continue, submit answers, get your plan, calculate now, begin, get started, step, question, your answers, your result, personalized plan, calculate my, find my, see my, discover your.
+
+If at least two of these appear, it likely represents a quiz flow.
+
+Script / Component Detection:
+
+Check all script or component file names (like those listed under window.___chunkMapping or <script src>).
+
+If any filenames contain:
+quiz, onboarding, results, start, question, calculate, assessment, journey,
+then the page should be tagged as a quiz or funnel.
+
+Structural Heuristics:
+
+If the page contains a React or Gatsby app root (e.g. id="___gatsby", id="root", or id="app"), minimal product markup, and lacks “Add to cart” or “Buy now” buttons, increase confidence that it’s a quiz funnel.
+
+Also check for step-like UI (multiple “Next”/“Continue” buttons) or progress indicators.
+
+Final Classification:
+
+If any two of the above groups (URL keywords, visible text, component names, or structure) indicate quiz behavior, mark the ad’s landing page as:
+page_type = "quiz_page".
+
+Continue saving the ad normally with this classification so the scraper does not skip it.
+
+The result should allow the scraper to consistently identify both third-party quiz builders (like Typeform, Outgrow, Interact) and custom React/Gatsby quiz funnels like “walking.yoga.”

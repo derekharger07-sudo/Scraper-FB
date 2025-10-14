@@ -159,14 +159,14 @@ async def click_all_see_more(page: Page) -> int:
     return clicked
 
 # ---------- product name and price extraction ----------
-async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[str], Optional[str], Optional[str]]:
-    """Extract product name, HTML, and price from a given URL.
+async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[str], Optional[str], Optional[str], Optional[str]]:
+    """Extract product name, HTML, price, and page type from a given URL.
     
     Returns:
-        Tuple of (product_name, html_content, product_price)
+        Tuple of (product_name, html_content, product_price, page_type)
     """
     if not url or "facebook.com" in url:
-        return None, None, None
+        return None, None, None, None
 
     new_page = None
     try:
@@ -325,13 +325,22 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                 except:
                     continue
 
+        # Detect quiz/funnel page type
+        from app.workers.quiz_detector import detect_quiz_page
+        page_type = "product_page"  # default
+        if html_content:
+            try:
+                is_quiz, page_type, _ = detect_quiz_page(url, html_content)
+            except:
+                pass  # Keep default if detection fails
+        
         await new_page.close()
-        return product_name, html_content, product_price
+        return product_name, html_content, product_price, page_type
 
     except Exception:
         if new_page:
             await new_page.close()
-        return None, None, None
+        return None, None, None, None
 
 # ---------- extraction ----------
 async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
@@ -571,17 +580,23 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
 
                         ad["creative_hash"] = creative_fingerprint(ad)
 
-                        # Extract product name, price, and platform from landing page
+                        # Extract product name, price, platform, and page type from landing page
                         ad["product_name"] = None
                         ad["product_price"] = None
                         ad["platform_type"] = None
+                        ad["page_type"] = "product_page"  # default
                         landing_html = None
                         
                         if ad.get("landing_url"):
                             try:
-                                product_name, landing_html, product_price = await extract_product_name_from_url(page, ad["landing_url"])
+                                product_name, landing_html, product_price, page_type = await extract_product_name_from_url(page, ad["landing_url"])
                                 ad["product_name"] = product_name
                                 ad["product_price"] = product_price
+                                ad["page_type"] = page_type or "product_page"
+                                
+                                # Log quiz page detection
+                                if page_type == "quiz_page":
+                                    print(f"📋 Quiz/Funnel Page Detected: {ad.get('landing_url')}")
                                 
                                 # Skip ad if no product name could be extracted
                                 if not product_name:

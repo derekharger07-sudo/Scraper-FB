@@ -121,6 +121,7 @@ class AdCreativeOut(BaseModel):
     platform_type: Optional[str]
     product_name: Optional[str]
     product_price: Optional[str]
+    page_type: Optional[str]
     is_active: Optional[bool]
     fb_delivery_status: Optional[str]
     detection_method: Optional[str]

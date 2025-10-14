@@ -54,6 +54,7 @@ class AdCreative(SQLModel, table=True):
     monthly_visits: Optional[int] = Field(default=0, sa_column=Column(BigInteger))  # supports large traffic numbers
     is_spark_ad: bool = Field(default=False)  # True if brand site is Instagram (UGC/Spark ad)
     platform_type: Optional[str] = Field(default=None)  # E-commerce platform: shopify, wix, woocommerce, custom, etc.
+    page_type: Optional[str] = Field(default="product_page")  # "quiz_page" or "product_page" - detects quiz/funnel vs traditional product pages
 
     # 🆕 Creative-level fingerprint tracking
     creative_hash: Optional[str] = Field(default=None, index=True)
