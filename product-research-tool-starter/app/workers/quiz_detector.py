@@ -647,18 +647,20 @@ def extract_headline(soup: BeautifulSoup) -> str:
     """Extract the main headline/H1 for advertorial pages."""
     # Try H1 first
     h1 = soup.find('h1')
-    if h1:
+    if h1 and hasattr(h1, 'get_text'):
         return h1.get_text().strip()
     
     # Try title tag
     title = soup.find('title')
-    if title:
+    if title and hasattr(title, 'get_text'):
         return title.get_text().strip()
     
     # Try og:title meta
     og_title = soup.find('meta', property='og:title')
-    if og_title and og_title.get('content'):
-        return og_title['content'].strip()
+    if og_title and hasattr(og_title, 'attrs'):
+        content = og_title.attrs.get('content', '')
+        if content:
+            return content.strip()
     
     return ""
 

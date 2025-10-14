@@ -334,15 +334,20 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
             try:
                 page_type, extra_info, _ = detect_page_type(url, html_content)
                 
+                # For advertorial pages, ALWAYS use headline as product name
+                if page_type == "advertorial_page":
+                    if extra_info:
+                        product_name = extra_info
+                        print(f"📰 Advertorial Page Detected: '{extra_info}' - {url}")
+                    else:
+                        # No headline extracted, but it's an advertorial - use fallback
+                        product_name = "Advertorial Content"
+                        print(f"📰 Advertorial Page Detected (no headline extracted) - {url}")
+                
                 # For collection pages, use collection title as product name if no product name found
-                if page_type == "collection_page" and extra_info and not product_name:
+                elif page_type == "collection_page" and extra_info and not product_name:
                     product_name = extra_info
                     print(f"📦 Collection Page Detected: '{extra_info}' - {url}")
-                
-                # For advertorial pages, ALWAYS use headline as product name
-                elif page_type == "advertorial_page" and extra_info:
-                    product_name = extra_info
-                    print(f"📰 Advertorial Page Detected: '{extra_info}' - {url}")
             except:
                 pass  # Keep default if detection fails
         

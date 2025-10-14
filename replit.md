@@ -14,10 +14,11 @@ The application is built with FastAPI for the web API, SQLModel as the ORM, and 
 The system focuses on providing clear, actionable product opportunity cards. Ads are scored and categorized with star ratings (1-5 stars) based on a weighted formula. Filters are implemented to ensure only high-quality, relevant product ads are displayed.
 
 ### Technical Implementations
--   **Smart Page Classification System**: Priority-based multi-signal detection system that classifies landing pages into three types:
+-   **Smart Page Classification System**: Priority-based multi-signal detection system that classifies landing pages into four types:
     -   **Product Pages (Priority 1)**: Detected first using 4 strong signals - purchase intent (add to cart, buy now), product metadata (og:type=product, JSON-LD schema), single-product heuristics (one H1, 1-3 cart buttons), and product URL/layout patterns. Requires 2+ signals to prevent false positives.
-    -   **Collection Pages (Priority 2)**: Detects catalog/category pages with **mandatory 5+ product links** plus supporting signals (collection keywords, grid layouts, URL patterns). Extracts meaningful titles from H1/H2/banner text instead of "N/A".
-    -   **Quiz/Funnel Pages (Priority 3)**: Uses 4-signal analysis (URL keywords, visible text, script components, structural heuristics) to detect quiz and onboarding funnels. Requires 2+ signals.
+    -   **Advertorial Pages (Priority 2)**: Detects story-driven, long-form promotional pages using 6 signals - word count (>600), storytelling keywords (3+), absence of e-commerce elements, article-style headings, disclosure indicators, and text-heavy layout. Requires 2+ signals. Extracts headline/H1 as product_name. Always saved to database.
+    -   **Collection Pages (Priority 3)**: Detects catalog/category pages with **mandatory 5+ product links** plus supporting signals (collection keywords, grid layouts, URL patterns). Extracts meaningful titles from H1/H2/banner text instead of "N/A".
+    -   **Quiz/Funnel Pages (Priority 4)**: Uses 4-signal analysis (URL keywords, visible text, script components, structural heuristics) to detect quiz and onboarding funnels. Requires 2+ signals.
     -   All detection functions are non-destructive (preserve HTML/scripts for downstream checks).
 -   **Smart Spam & Quality Filters**: Automatically skips login/error pages, romance/fantasy novel ads (based on advertiser and keywords), mobile app store ads, and ads without extractable product information or broken media.
 -   **Distributed Facebook Ad Scraper**: High-performance parallel scraping architecture with 5 workers, 10 threads each, incorporating deduplication and thread-safe retry logic.
