@@ -73,7 +73,7 @@ PURCHASE_BUTTON_PATTERNS = [
     'product-add', 'add-to-bag', 'add-product', 'cart-button', 'buy-button'
 ]
 
-PRODUCT_URL_PATTERNS = ['/product/', '/p/', '/item/', '/buy/', '/shop/']
+PRODUCT_URL_PATTERNS = ['/product/', '/p/', '/item/', '/buy/']
 
 PRODUCT_LAYOUT_CLASSES = [
     'product-page', 'product-single', 'product-template', 'product-details',
@@ -172,24 +172,24 @@ def detect_strong_product_page(url: str, soup: BeautifulSoup) -> Tuple[bool, dic
 
 
 def check_purchase_intent(soup: BeautifulSoup) -> int:
-    """Count purchase intent keywords and button patterns."""
+    """Count purchase intent keywords and button patterns. Non-destructive."""
     count = 0
     
-    # Check visible text
-    for script in soup(['script', 'style']):
+    # Get text without mutating the soup (make a copy)
+    soup_copy = BeautifulSoup(str(soup), 'html.parser')
+    for script in soup_copy(['script', 'style']):
         script.decompose()
-    text = soup.get_text().lower()
+    text = soup_copy.get_text().lower()
     
     for keyword in PURCHASE_INTENT_KEYWORDS:
         if keyword in text:
             count += 1
     
-    # Check button elements
+    # Check button elements on original soup
     for button in soup.find_all(['button', 'input', 'a']):
         button_text = button.get_text().strip().lower()
         button_class = ' '.join(button.get('class', [])).lower()
         button_id = button.get('id', '').lower()
-        button_type = button.get('type', '').lower()
         
         for pattern in PURCHASE_BUTTON_PATTERNS:
             if pattern in button_text or pattern in button_class or pattern in button_id:
@@ -343,18 +343,21 @@ def check_url_keywords(url: str, soup: BeautifulSoup) -> int:
 
 
 def check_visible_text(soup: BeautifulSoup) -> int:
-    """Check visible text and buttons for quiz-related phrases."""
+    """Check visible text and buttons for quiz-related phrases. Non-destructive."""
     count = 0
     
-    for script in soup(['script', 'style']):
+    # Work on a copy to avoid mutating the original soup
+    soup_copy = BeautifulSoup(str(soup), 'html.parser')
+    for script in soup_copy(['script', 'style']):
         script.decompose()
     
-    text = soup.get_text().lower()
+    text = soup_copy.get_text().lower()
     
     for pattern in VISIBLE_TEXT_PATTERNS:
         if pattern.lower() in text:
             count += 1
     
+    # Check buttons on original soup
     for button in soup.find_all(['button', 'a']):
         button_text = button.get_text().strip().lower()
         for pattern in VISIBLE_TEXT_PATTERNS:
@@ -491,13 +494,15 @@ def count_product_links(soup: BeautifulSoup) -> int:
 
 
 def count_collection_keywords(soup: BeautifulSoup) -> int:
-    """Count collection-related keywords in visible text."""
+    """Count collection-related keywords in visible text. Non-destructive."""
     count = 0
     
-    for script in soup(['script', 'style']):
+    # Work on a copy to avoid mutating the original soup
+    soup_copy = BeautifulSoup(str(soup), 'html.parser')
+    for script in soup_copy(['script', 'style']):
         script.decompose()
     
-    text = soup.get_text().lower()
+    text = soup_copy.get_text().lower()
     
     for keyword in COLLECTION_TEXT_KEYWORDS:
         if keyword.lower() in text:
