@@ -123,6 +123,15 @@ echo ""
 # Update distributed_scraper.py
 sed -i.bak "s/NUM_WORKERS = .*/NUM_WORKERS = $workers/" distributed_scraper.py
 sed -i.bak "s/THREADS_PER_WORKER = .*/THREADS_PER_WORKER = $threads/" distributed_scraper.py
+
+# Initialize database (CRITICAL STEP!)
+echo "🔧 Initializing database..."
+python3 init_database.py
+if [ $? -ne 0 ]; then
+    echo "❌ Database initialization failed"
+    exit 1
+fi
+echo ""
 sed -i.bak "s/KEYWORDS_FILE = .*/KEYWORDS_FILE = \"$keyword_file\"/" distributed_scraper.py
 rm distributed_scraper.py.bak 2>/dev/null || true
 

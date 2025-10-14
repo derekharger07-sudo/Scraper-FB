@@ -1,0 +1,130 @@
+[parameters: ('meta', 'https://groundingforce.com/products/groundingforce-sleeping-earthing-mat-2', 'https://video-sea1-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQOLuM831tXRIcR8KbmSEWaFcEQRcBoeVhTuN8Lgl-7q03JKVvAJe7gctDsqmXJ0bsKyZ0LVllJTxfevtwHj6Le74I3XILipHY-qJvJaDQ.mp4%')]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+⏭️ Skipping ad - no product name found for https://portlandgear.com/products/cascade-backpack-black
+🏷️ Product: GLOW - THE ANTI-AGING GUMMIES
+💰 Price: $49.99
+🛒 Platform: Shopify
+🏷️ Product: MIAMI BINS (@miamibinshialeah) • Instagram photos and videos
+✨ Spark Ad detected (Instagram) - skipping traffic lookup
+[Debug] SpyFu API for us.medik8.com: Status 500
+[SpyFu HTTP 500] us.medik8.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for us.medik8.com
+[Debug] SpyFu API for trybellamae.com: Status 500
+[SpyFu HTTP 500] trybellamae.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for trybellamae.com
+🏷️ Product: TherDia Insider
+🛒 Platform: Shopify
+🏷️ Product: The Skincare Industry's Most Gatekept Beauty Secret
+💰 Price: $1.99
+🛒 Platform: Shopify
+🏷️ Product: 48000 4 Panel Solar Charger Power Bank, Wireless Portable Charger
+💰 Price: $139.99
+🛒 Platform: Shopify
+🏷️ Product: Cascade Backpack
+                  Standard
+💰 Price: $109.00
+🛒 Platform: Shopify
+[Debug] SpyFu API for temu.com: Status 500
+[SpyFu HTTP 500] temu.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for temu.com
+2025-10-14 00:03:51,888 - worker_1 - ERROR - ??? Error processing 'vitamin c serum': (builtins.TypeError) SQLite Date type only accepts Python date objects as input.
+[SQL: INSERT INTO adcreative (platform, external_id, started_running_on, first_seen_ts, last_seen_ts, is_active, days_running, missing_count, fb_delivery_status, fb_delivery_stop_time, detection_method, account_name, advertiser_favicon, caption, landing_url, video_url, geo, metrics, product_name, product_price, product_hash, angle_tags, embed, raw, page_id, search_query, country, demand_score, competition_score, angle_score, geo_score, total_score, stars, monthly_visits, is_spark_ad, platform_type, creative_hash, creative_variant_count) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]
+[parameters: [{'creative_hash': 'f64504521a669678d2ec71bea97516fe', 'landing_url': 'https://us.medik8.com/products/c-tetra-advanced', 'raw': {'advertiser_name': 'Me ... (2076 characters truncated) ... hly_visits': None, 'fb_delivery_stop_time': None, 'advertiser_favicon': None, 'external_id': None, 'page_id': None, 'angle_tags': None, 'embed': None}]]
+2025-10-14 00:03:51,951 - worker_2 - ERROR - ??? Error processing 'air fryer': (sqlite3.OperationalError) no such table: adcreative
+[SQL: SELECT adcreative.id, adcreative.platform, adcreative.external_id, adcreative.started_running_on, adcreative.first_seen_ts, adcreative.last_seen_ts, adcreative.is_active, adcreative.days_running, adcreative.missing_count, adcreative.fb_delivery_status, adcreative.fb_delivery_stop_time, adcreative.detection_method, adcreative.account_name, adcreative.advertiser_favicon, adcreative.caption, adcreative.landing_url, adcreative.video_url, adcreative.geo, adcreative.metrics, adcreative.product_name, adcreative.product_price, adcreative.product_hash, adcreative.angle_tags, adcreative.embed, adcreative.raw, adcreative.page_id, adcreative.search_query, adcreative.country, adcreative.demand_score, adcreative.competition_score, adcreative.angle_score, adcreative.geo_score, adcreative.total_score, adcreative.stars, adcreative.monthly_visits, adcreative.is_spark_ad, adcreative.platform_type, adcreative.creative_hash, adcreative.creative_variant_count
+FROM adcreative
+WHERE adcreative.platform = ? AND adcreative.landing_url = ? AND adcreative.video_url LIKE ?]
+[parameters: ('meta', 'http://instagram.com/miamibinshialeah', 'https://video-sea1-1.xx.fbcdn.net/o1/v/t2/f2/m69/AQPPol1szzMEbAwBShbwVKkX0KgkO6H8Y1ZVrBWVKGxbNxVk_S17_ylFIaCU0SfBTfzDSnj7gwouUq00dYobeADe.mp4%')]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[Debug] SpyFu API for therdia.com: Status 500
+[Debug] SpyFu API for glowwithmoss.com: Status 500
+[SpyFu HTTP 500] therdia.com: Server error
+[SpyFu HTTP 500] glowwithmoss.com: Server error
+Body: ...
+Body: ...
+⚠️ SpyFu: No SEO data for glowwithmoss.com
+⚠️ SpyFu: No SEO data for therdia.com
+[Debug] SpyFu API for luveley.com: Status 500
+[SpyFu HTTP 500] luveley.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for luveley.com
+2025-10-14 00:03:52,130 - worker_3 - ERROR - ??? Error processing 'bluetooth speaker': (sqlite3.OperationalError) no such table: adcreative
+[SQL: SELECT adcreative.id, adcreative.platform, adcreative.external_id, adcreative.started_running_on, adcreative.first_seen_ts, adcreative.last_seen_ts, adcreative.is_active, adcreative.days_running, adcreative.missing_count, adcreative.fb_delivery_status, adcreative.fb_delivery_stop_time, adcreative.detection_method, adcreative.account_name, adcreative.advertiser_favicon, adcreative.caption, adcreative.landing_url, adcreative.video_url, adcreative.geo, adcreative.metrics, adcreative.product_name, adcreative.product_price, adcreative.product_hash, adcreative.angle_tags, adcreative.embed, adcreative.raw, adcreative.page_id, adcreative.search_query, adcreative.country, adcreative.demand_score, adcreative.competition_score, adcreative.angle_score, adcreative.geo_score, adcreative.total_score, adcreative.stars, adcreative.monthly_visits, adcreative.is_spark_ad, adcreative.platform_type, adcreative.creative_hash, adcreative.creative_variant_count
+FROM adcreative
+WHERE adcreative.platform = ? AND adcreative.landing_url = ? AND adcreative.video_url LIKE ?]
+[parameters: ('meta', 'https://www.temu.com/ul/kuiper/uk1.html?subj=bundle-un&_bg_fs=1&_p_mat2_type=m6001&_p_jump_id=901&_x_vst_scene=adg&locale_override=211~en~USD&_p_rfs= ... (164 characters truncated) ... D&_x_ads_id=%7B%7Badset.id%7D%7D&_x_ads_creative_id=%7B%7Bad.id%7D%7D&_x_ns_source=%7B%7Bsite_source_name%7D%7D&_x_ns_placement=%7B%7Bplacement%7D%7D', 'https://video-sea5-1.xx.fbcdn.net/o1/v/t2/f2/m69/AQPISBevx7F3CC1ZxVnePf1iQncIp-Gq_Mbhog6TcQ5icJ0I7LGmJLO7Z6NqrKPmnmIfhICZNbaez2439maTO-6d.mp4%')]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+[Debug] SpyFu API for usewestmonth.com: Status 500
+[SpyFu HTTP 500] usewestmonth.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for usewestmonth.com
+2025-10-14 00:03:52,278 - worker_1 - ERROR - ??? Error processing 'acne patches': (sqlite3.OperationalError) no such table: adcreative
+[SQL: SELECT adcreative.id, adcreative.platform, adcreative.external_id, adcreative.started_running_on, adcreative.first_seen_ts, adcreative.last_seen_ts, adcreative.is_active, adcreative.days_running, adcreative.missing_count, adcreative.fb_delivery_status, adcreative.fb_delivery_stop_time, adcreative.detection_method, adcreative.account_name, adcreative.advertiser_favicon, adcreative.caption, adcreative.landing_url, adcreative.video_url, adcreative.geo, adcreative.metrics, adcreative.product_name, adcreative.product_price, adcreative.product_hash, adcreative.angle_tags, adcreative.embed, adcreative.raw, adcreative.page_id, adcreative.search_query, adcreative.country, adcreative.demand_score, adcreative.competition_score, adcreative.angle_score, adcreative.geo_score, adcreative.total_score, adcreative.stars, adcreative.monthly_visits, adcreative.is_spark_ad, adcreative.platform_type, adcreative.creative_hash, adcreative.creative_variant_count
+FROM adcreative
+WHERE adcreative.platform = ? AND adcreative.landing_url = ? AND adcreative.video_url LIKE ?]
+[parameters: ('meta', 'https://luveley.com/pages/blemish-b-gone', 'https://video-sea5-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQMvUbAiPP3xiIAfTTYoRBCTaFacfggqwQklqYlhf-SCog7Yhs_5X0ThWU5zRd-Ia8jnRsOEnWLXqzK_fkxT4eWN4Qpu6CsgeqdEiKrv4Q.mp4%')]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2025-10-14 00:03:52,319 - worker_2 - ERROR - ??? Error processing 'collagen gummies': (sqlite3.OperationalError) no such table: adcreative
+[SQL: SELECT adcreative.id, adcreative.platform, adcreative.external_id, adcreative.started_running_on, adcreative.first_seen_ts, adcreative.last_seen_ts, adcreative.is_active, adcreative.days_running, adcreative.missing_count, adcreative.fb_delivery_status, adcreative.fb_delivery_stop_time, adcreative.detection_method, adcreative.account_name, adcreative.advertiser_favicon, adcreative.caption, adcreative.landing_url, adcreative.video_url, adcreative.geo, adcreative.metrics, adcreative.product_name, adcreative.product_price, adcreative.product_hash, adcreative.angle_tags, adcreative.embed, adcreative.raw, adcreative.page_id, adcreative.search_query, adcreative.country, adcreative.demand_score, adcreative.competition_score, adcreative.angle_score, adcreative.geo_score, adcreative.total_score, adcreative.stars, adcreative.monthly_visits, adcreative.is_spark_ad, adcreative.platform_type, adcreative.creative_hash, adcreative.creative_variant_count
+FROM adcreative
+WHERE adcreative.platform = ? AND adcreative.landing_url = ? AND adcreative.video_url LIKE ?]
+[parameters: ('meta', 'https://glowwithmoss.com/products/glow-the-anti-aging-gummies', 'https://video-sea1-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQPzIoYdw2TCULHLLWxMaJ1N_sH87-e4vb0ytqNzGKCYxyELYwC24dfYV6atLA3J-4K4p0-9OzfLp_J090U1P2Wb0c3MmJL8SxJoEn7soA.mp4%')]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2025-10-14 00:03:52,365 - worker_1 - ERROR - ??? Error processing 'lash serum': (sqlite3.OperationalError) no such table: adcreative
+[SQL: SELECT adcreative.id, adcreative.platform, adcreative.external_id, adcreative.started_running_on, adcreative.first_seen_ts, adcreative.last_seen_ts, adcreative.is_active, adcreative.days_running, adcreative.missing_count, adcreative.fb_delivery_status, adcreative.fb_delivery_stop_time, adcreative.detection_method, adcreative.account_name, adcreative.advertiser_favicon, adcreative.caption, adcreative.landing_url, adcreative.video_url, adcreative.geo, adcreative.metrics, adcreative.product_name, adcreative.product_price, adcreative.product_hash, adcreative.angle_tags, adcreative.embed, adcreative.raw, adcreative.page_id, adcreative.search_query, adcreative.country, adcreative.demand_score, adcreative.competition_score, adcreative.angle_score, adcreative.geo_score, adcreative.total_score, adcreative.stars, adcreative.monthly_visits, adcreative.is_spark_ad, adcreative.platform_type, adcreative.creative_hash, adcreative.creative_variant_count
+FROM adcreative
+WHERE adcreative.platform = ? AND adcreative.landing_url = ? AND adcreative.video_url LIKE ?]
+[parameters: ('meta', 'https://trybellamae.com/products/eyelash-growth-serum', 'https://video-sea5-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQNlU7CITXJHFKtzOA-bcPQPC_TAgCUu4MCBZa8CxY13luVSbc0IlnjOQDHkI8YO7nxjhwoO5WsFMOwnBYji3TjY9-Xay8gI6s1esd4Z7A.mp4%')]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2025-10-14 00:03:52,367 - worker_1 - INFO - ??? Worker 1 finished: 0 ads saved, 0 duplicates skipped
+2025-10-14 00:03:52,397 - worker_3 - ERROR - ??? Error processing 'portable charger': (sqlite3.OperationalError) no such table: adcreative
+[SQL: SELECT adcreative.id, adcreative.platform, adcreative.external_id, adcreative.started_running_on, adcreative.first_seen_ts, adcreative.last_seen_ts, adcreative.is_active, adcreative.days_running, adcreative.missing_count, adcreative.fb_delivery_status, adcreative.fb_delivery_stop_time, adcreative.detection_method, adcreative.account_name, adcreative.advertiser_favicon, adcreative.caption, adcreative.landing_url, adcreative.video_url, adcreative.geo, adcreative.metrics, adcreative.product_name, adcreative.product_price, adcreative.product_hash, adcreative.angle_tags, adcreative.embed, adcreative.raw, adcreative.page_id, adcreative.search_query, adcreative.country, adcreative.demand_score, adcreative.competition_score, adcreative.angle_score, adcreative.geo_score, adcreative.total_score, adcreative.stars, adcreative.monthly_visits, adcreative.is_spark_ad, adcreative.platform_type, adcreative.creative_hash, adcreative.creative_variant_count
+FROM adcreative
+WHERE adcreative.platform = ? AND adcreative.landing_url = ? AND adcreative.video_url LIKE ?]
+[parameters: ('meta', 'https://usewestmonth.com/products/48000-4-panel-solar-charger-power-bank-wireless-portable-charger', 'https://video-sea1-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQOVETgvGYPSYKOc8lfzYfr-0_KPsZ1yPVEw4-iwm5Mxcr5tQuxdW5KLy-4-Gsg9XmQ3DjD2hcaTcbAuBWaNVvLEgJFWZPeQkDCuLPf30A.mp4%')]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2025-10-14 00:03:52,446 - worker_3 - ERROR - ??? Error processing 'laptop stand': (sqlite3.OperationalError) no such table: adcreative
+[SQL: SELECT adcreative.id, adcreative.platform, adcreative.external_id, adcreative.started_running_on, adcreative.first_seen_ts, adcreative.last_seen_ts, adcreative.is_active, adcreative.days_running, adcreative.missing_count, adcreative.fb_delivery_status, adcreative.fb_delivery_stop_time, adcreative.detection_method, adcreative.account_name, adcreative.advertiser_favicon, adcreative.caption, adcreative.landing_url, adcreative.video_url, adcreative.geo, adcreative.metrics, adcreative.product_name, adcreative.product_price, adcreative.product_hash, adcreative.angle_tags, adcreative.embed, adcreative.raw, adcreative.page_id, adcreative.search_query, adcreative.country, adcreative.demand_score, adcreative.competition_score, adcreative.angle_score, adcreative.geo_score, adcreative.total_score, adcreative.stars, adcreative.monthly_visits, adcreative.is_spark_ad, adcreative.platform_type, adcreative.creative_hash, adcreative.creative_variant_count
+FROM adcreative
+WHERE adcreative.platform = ? AND adcreative.landing_url = ? AND adcreative.video_url LIKE ?]
+[parameters: ('meta', 'https://therdia.com/pages/therdia-adv-1', 'https://scontent-sea5-1.xx.fbcdn.net/v/t39.35426-6/565647754_701389869124705_7976951816690447560_n.jpg%')]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2025-10-14 00:03:52,448 - worker_3 - INFO - ??? Worker 3 finished: 0 ads saved, 0 duplicates skipped
+[Debug] SpyFu API for portlandgear.com: Status 500
+[SpyFu HTTP 500] portlandgear.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for portlandgear.com
+2025-10-14 00:03:53,326 - worker_2 - ERROR - ??? Error processing 'water bottle': (sqlite3.OperationalError) no such table: adcreative
+[SQL: SELECT adcreative.id, adcreative.platform, adcreative.external_id, adcreative.started_running_on, adcreative.first_seen_ts, adcreative.last_seen_ts, adcreative.is_active, adcreative.days_running, adcreative.missing_count, adcreative.fb_delivery_status, adcreative.fb_delivery_stop_time, adcreative.detection_method, adcreative.account_name, adcreative.advertiser_favicon, adcreative.caption, adcreative.landing_url, adcreative.video_url, adcreative.geo, adcreative.metrics, adcreative.product_name, adcreative.product_price, adcreative.product_hash, adcreative.angle_tags, adcreative.embed, adcreative.raw, adcreative.page_id, adcreative.search_query, adcreative.country, adcreative.demand_score, adcreative.competition_score, adcreative.angle_score, adcreative.geo_score, adcreative.total_score, adcreative.stars, adcreative.monthly_visits, adcreative.is_spark_ad, adcreative.platform_type, adcreative.creative_hash, adcreative.creative_variant_count
+FROM adcreative
+WHERE adcreative.platform = ? AND adcreative.landing_url = ? AND adcreative.video_url LIKE ?]
+[parameters: ('meta', 'https://portlandgear.com/products/cascade-backpack-black', 'https://video-sea5-1.xx.fbcdn.net/o1/v/t2/f2/m69/AQOZDeiyKK1mWTmqVIBYEUCz6oOIufhOQN5YY8fL57p6CBudl-LcrSrSC3IcXMjMrVe3oxLwXacjZ_bU0wqPn9Qn.mp4%')]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2025-10-14 00:03:53,327 - worker_2 - INFO - ??? Worker 2 finished: 0 ads saved, 0 duplicates skipped
+
+============================================================
+???? SCRAPING COMPLETE - SUMMARY
+============================================================
+  Worker 1: 0 ads saved, 0 duplicates skipped
+  Worker 2: 0 ads saved, 0 duplicates skipped
+  Worker 3: 0 ads saved, 0 duplicates skipped
+
+???? Total: 0 ads saved, 0 duplicates skipped
+??????  Duration: 283.0 seconds
+???? Logs saved to: ./logs/worker_*.log
+============================================================
+
+==========================================
+Γ£à SCRAPING COMPLETE
+==========================================
+
+≡ƒôè View your data:
+  python -c "from app.db.repo import get_session; from app.db.models import AdCreative; print(f'Total ads: {next(get_session()).query(AdCreative).count()}')"
+
+≡ƒÜÇ Start API server:
+  uvicorn app.api.main:app --host 0.0.0.0 --port 5000
+
+Press any key to continue . . .

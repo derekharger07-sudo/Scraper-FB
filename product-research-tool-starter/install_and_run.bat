@@ -121,6 +121,16 @@ powershell -Command "(gc distributed_scraper_temp.py) -replace 'THREADS_PER_WORK
 powershell -Command "(gc distributed_scraper_temp2.py) -replace 'KEYWORDS_FILE = .*', 'KEYWORDS_FILE = \"!keyword_file!\"' | Out-File -encoding ASCII distributed_scraper.py"
 del distributed_scraper_temp.py distributed_scraper_temp2.py
 
+REM Initialize database (CRITICAL STEP!)
+echo 🔧 Initializing database...
+python init_database.py
+if %errorlevel% neq 0 (
+    echo ❌ Database initialization failed
+    pause
+    exit /b 1
+)
+echo.
+
 REM Start scraping
 echo ==========================================
 echo 🎯 STARTING SCRAPER

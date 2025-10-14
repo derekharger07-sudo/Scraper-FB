@@ -67,14 +67,14 @@ def creative_fingerprint(ad: Dict[str, Any]) -> Optional[str]:
     return hashlib.md5(key.encode("utf-8")).hexdigest()
 
 # ---------- date parsing ----------
-def parse_ad_start_date(date_str: str) -> tuple[Optional[str], int]:
-    """Parse 'Started running on [date]' and return (ISO date string, days_running)."""
+def parse_ad_start_date(date_str: str) -> tuple[Optional[date], int]:
+    """Parse 'Started running on [date]' and return (date object, days_running)."""
     if not date_str:
         return None, 0
     try:
         start_date = date_parser.parse(date_str).date()
         days_running = (date.today() - start_date).days
-        return start_date.isoformat(), days_running
+        return start_date, days_running  # Return date object, not ISO string
     except:
         return None, 0
 
