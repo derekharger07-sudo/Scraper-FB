@@ -20,7 +20,7 @@ from app.workers.platform_detector import detect_platform_from_html_only
 import requests
 
 # ---------- settings ----------
-MAX_TEST_ADS = 50
+MAX_TEST_ADS = 10000  # High limit - scrape until no more ads found
 
 # ---------- redirect resolver ----------
 def resolve_final_domain(url: str, timeout: int = 5) -> str:
@@ -547,7 +547,7 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
 
                 results: List[Dict[str, Any]] = []
                 scroll_attempts = 0
-                max_scrolls = 50
+                max_scrolls = 500  # Increased to allow more scrolling
                 new_count = 0
 
                 while total_ads < max_ads and scroll_attempts < max_scrolls:
