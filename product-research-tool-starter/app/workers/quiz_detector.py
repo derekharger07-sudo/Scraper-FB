@@ -80,6 +80,32 @@ PRODUCT_LAYOUT_CLASSES = [
     'product-detail', 'single-product', 'product-view', 'product-info'
 ]
 
+# Advertorial detection patterns
+ADVERTORIAL_KEYWORDS = [
+    'story', 'discover', 'reveals', 'revealed', 'before and after', 'shocking', 'truth',
+    'doctor', 'mom', 'study', 'breakthrough', 'journey', 'review', 'testimonial',
+    'report', 'journalist', 'news', 'experts say', 'research shows', 'sponsored',
+    'special report', 'learn more', 'investigation', 'expose', 'secret', 'miracle',
+    'transformation', 'wife', 'husband', 'tried', 'tested', 'warning', 'alert',
+    'exclusive', 'finally', 'announces', 'scientist', 'professor', 'proven method'
+]
+
+ADVERTORIAL_HEADINGS = [
+    'how i discovered', 'the secret behind', 'what they don\'t tell you',
+    'doctor explains why', 'this mom', 'this trick', 'weird trick', 'simple trick',
+    'why doctors', 'scientists discover', 'new study reveals', 'breakthrough discovery',
+    'shocking truth about', 'what happened when', 'i tried', 'my journey', 'before and after',
+    'the real reason', 'warning:', 'alert:', 'special report:', 'exclusive:'
+]
+
+ADVERTORIAL_DISCLOSURE_KEYWORDS = [
+    'sponsored', 'advertisement', 'paid promotion', 'advertorial',
+    'partner content', 'sponsored content', 'paid partnership', 'ad',
+    'promotional content', 'marketing content', 'affiliate'
+]
+
+ADVERTORIAL_ARTICLE_TAGS = ['article', 'blog', 'post', 'story', 'editorial']
+
 
 def detect_page_type(url: str, html: str) -> Tuple[str, str, dict]:
     """
