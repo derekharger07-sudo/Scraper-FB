@@ -325,12 +325,19 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                 except:
                     continue
 
-        # Detect quiz/funnel page type
-        from app.workers.quiz_detector import detect_quiz_page
+        # Detect page type (product, quiz, or collection)
+        from app.workers.quiz_detector import detect_page_type
         page_type = "product_page"  # default
+        collection_title = ""
+        
         if html_content:
             try:
-                is_quiz, page_type, _ = detect_quiz_page(url, html_content)
+                page_type, collection_title, _ = detect_page_type(url, html_content)
+                
+                # For collection pages, use collection title as product name if no product name found
+                if page_type == "collection_page" and collection_title and not product_name:
+                    product_name = collection_title
+                    print(f"📦 Collection Page Detected: '{collection_title}' - {url}")
             except:
                 pass  # Keep default if detection fails
         
@@ -594,11 +601,13 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                 ad["product_price"] = product_price
                                 ad["page_type"] = page_type or "product_page"
                                 
-                                # Log quiz page detection
+                                # Log page type detection
                                 if page_type == "quiz_page":
                                     print(f"📋 Quiz/Funnel Page Detected: {ad.get('landing_url')}")
+                                elif page_type == "collection_page":
+                                    print(f"📦 Collection Page Detected: '{product_name}' - {ad.get('landing_url')}")
                                 
-                                # Skip ad if no product name could be extracted
+                                # Skip ad if no product name could be extracted (except collection pages which always have titles)
                                 if not product_name:
                                     print(f"⏭️ Skipping ad - no product name found for {ad.get('landing_url')}")
                                     continue

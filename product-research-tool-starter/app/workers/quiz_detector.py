@@ -42,7 +42,7 @@ PRODUCT_INDICATORS = ['add to cart', 'buy now', 'add to bag', 'purchase', 'check
 
 COLLECTION_URL_KEYWORDS = [
     '/collections/', '/collection/', '/shop/', '/store/', '/category/', '/categories/',
-    '/catalog/', '/browse/', '/products/', '/all-products/', 'product.group'
+    '/catalog/', '/browse/', '/all-products/', '/shop-all/', 'product.group'
 ]
 
 COLLECTION_TEXT_KEYWORDS = [
@@ -53,12 +53,12 @@ COLLECTION_TEXT_KEYWORDS = [
 ]
 
 COLLECTION_LAYOUT_CLASSES = [
-    'grid', 'collection', 'gallery', 'product-grid', 'product-list', 
-    'collection-grid', 'product-gallery', 'catalog', 'products-grid',
-    'item-grid', 'grid-container', 'product-container', 'collection-list'
+    'product-grid', 'product-list', 'collection-grid', 'product-gallery', 
+    'products-grid', 'item-grid', 'collection-list', 'product-listing',
+    'catalog-grid', 'collection-page', 'product-catalog', 'shop-grid'
 ]
 
-PRODUCT_LINK_PATTERNS = ['product', 'item', 'shop', 'collection', '/p/', '/products/']
+PRODUCT_LINK_PATTERNS = ['product', 'item', '/p/', '/products/']
 
 
 def detect_page_type(url: str, html: str) -> Tuple[str, str, dict]:
@@ -239,6 +239,9 @@ def detect_collection_page(url: str, soup: BeautifulSoup) -> Tuple[bool, str, di
     """
     Detect if page is a collection/category page showing multiple products.
     
+    MANDATORY: Must have 5+ product links (primary signal)
+    PLUS at least ONE of: collection keywords, layout classes, or URL indicators
+    
     Returns:
         Tuple of (is_collection, collection_title, detection_signals)
     """
@@ -249,29 +252,33 @@ def detect_collection_page(url: str, soup: BeautifulSoup) -> Tuple[bool, str, di
         'url_indicators': 0
     }
     
-    signals_detected = 0
-    
     product_links = count_product_links(soup)
     detection_signals['product_links'] = product_links
-    if product_links >= 5:
-        signals_detected += 1
+    
+    # MANDATORY: Must have at least 5 product links
+    if product_links < 5:
+        return False, "", detection_signals
+    
+    # Count additional signals
+    supporting_signals = 0
     
     collection_keywords = count_collection_keywords(soup)
     detection_signals['collection_keywords'] = collection_keywords
     if collection_keywords >= 2:
-        signals_detected += 1
+        supporting_signals += 1
     
     has_layout = check_collection_layout(soup)
     detection_signals['layout_classes'] = 1 if has_layout else 0
     if has_layout:
-        signals_detected += 1
+        supporting_signals += 1
     
     has_url_indicator = check_collection_url(url, soup)
     detection_signals['url_indicators'] = 1 if has_url_indicator else 0
     if has_url_indicator:
-        signals_detected += 1
+        supporting_signals += 1
     
-    is_collection = signals_detected >= 2
+    # Require product links + at least one supporting signal
+    is_collection = supporting_signals >= 1
     collection_title = ""
     
     if is_collection:
