@@ -600,6 +600,49 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             print(f"⏭️ Skipping ad - no landing URL")
                             continue
 
+                        # ========== SPAM FILTER: Skip romance/fantasy novel ads ==========
+                        spam_advertisers = [
+                            "dreame", "worth reading", "novels lover", "romance stories", 
+                            "happyday", "myno", "novelread", "webnovel", "goodnovel",
+                            "readink", "ficfun", "anystories", "moboreader", "bravonovel"
+                        ]
+                        spam_keywords = [
+                            "alpha", "luna", "werewolf", "daddy", "breed", "betrayal", 
+                            "revenge", "stepmother", "heartbreak", "prescription",
+                            "fighter", "survivor", "stolen", "forbidden", "mate",
+                            "pack", "omega", "shifter", "billionaire romance", "mafia"
+                        ]
+                        spam_domains = [
+                            "dreame.com", "goodnovel.com", "webnovel.com", "ficfun.com",
+                            "moboreader.com", "bravonovel.com", "anystories.com"
+                        ]
+                        
+                        # Check advertiser name
+                        advertiser_lower = ad.get("advertiser_name", "").lower()
+                        if any(spam in advertiser_lower for spam in spam_advertisers):
+                            print(f"🚫 Spam detected (advertiser: {ad.get('advertiser_name')}) - skipping")
+                            continue
+                        
+                        # Check product name
+                        product_lower = ad.get("product_name", "").lower()
+                        if any(keyword in product_lower for keyword in spam_keywords):
+                            print(f"🚫 Spam detected (product: {ad.get('product_name')}) - skipping")
+                            continue
+                        
+                        # Check caption content
+                        caption_lower = ad.get("caption", "").lower()
+                        spam_caption_count = sum(1 for keyword in spam_keywords if keyword in caption_lower)
+                        if spam_caption_count >= 2:  # If 2+ spam keywords in caption
+                            print(f"🚫 Spam detected (caption contains romance/fantasy keywords) - skipping")
+                            continue
+                        
+                        # Check landing URL domain
+                        landing_domain = ad.get("landing_url", "").lower()
+                        if any(domain in landing_domain for domain in spam_domains):
+                            print(f"🚫 Spam detected (domain: novel/story platform) - skipping")
+                            continue
+                        # ========== END SPAM FILTER ==========
+
                         # Detect Spark Ads (Instagram URLs) and skip traffic lookup + platform detection
                         landing_url = ad.get("landing_url", "").lower()
                         ad["is_spark_ad"] = "instagram.com" in landing_url

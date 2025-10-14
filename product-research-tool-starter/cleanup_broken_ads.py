@@ -1,6 +1,7 @@
 """
-Clean up broken ads from database (login pages, error pages, no creatives)
-Run this on your local PC to remove the "Login • Instagram" ads
+Clean up broken and spam ads from database
+- Login pages, error pages, no creatives
+- Romance/fantasy novel spam ads (Dreame, Worth Reading, etc.)
 """
 
 import os
@@ -19,10 +20,10 @@ if not DATABASE_URL:
 # Connect to database
 engine = create_engine(DATABASE_URL)
 
-print("🔍 Finding broken ads...")
+print("🔍 Finding broken and spam ads...")
 
 with engine.connect() as conn:
-    # Count broken ads
+    # Count broken ads (login pages, errors, no creative)
     result = conn.execute(text("""
         SELECT COUNT(*) 
         FROM ad_creatives 
@@ -33,31 +34,85 @@ with engine.connect() as conn:
            OR product_name LIKE '%404%'
            OR (video_url IS NULL AND image_url IS NULL)
     """))
-    
     broken_count = result.scalar()
-    print(f"📊 Found {broken_count} broken ads")
+    print(f"📊 Broken ads (login/error/no creative): {broken_count}")
     
-    if broken_count == 0:
-        print("✅ No broken ads to clean up!")
+    # Count spam ads (romance/fantasy novels)
+    result = conn.execute(text("""
+        SELECT COUNT(*) 
+        FROM ad_creatives 
+        WHERE advertiser_name ILIKE '%dreame%'
+           OR advertiser_name ILIKE '%worth reading%'
+           OR advertiser_name ILIKE '%novels lover%'
+           OR advertiser_name ILIKE '%romance stories%'
+           OR advertiser_name ILIKE '%happyday%'
+           OR advertiser_name ILIKE '%myno%'
+           OR advertiser_name ILIKE '%webnovel%'
+           OR advertiser_name ILIKE '%goodnovel%'
+           OR product_name ILIKE '%alpha%luna%'
+           OR product_name ILIKE '%werewolf%'
+           OR product_name ILIKE '%breed me%'
+           OR product_name ILIKE '%daddy alpha%'
+           OR product_name ILIKE '%betrayal%revenge%'
+           OR product_name ILIKE '%stepmother%'
+           OR product_name ILIKE '%fighter%survivor%'
+           OR landing_url LIKE '%dreame.com%'
+           OR landing_url LIKE '%goodnovel.com%'
+           OR landing_url LIKE '%webnovel.com%'
+    """))
+    spam_count = result.scalar()
+    print(f"📊 Spam ads (romance/fantasy novels): {spam_count}")
+    
+    total_count = broken_count + spam_count
+    
+    if total_count == 0:
+        print("✅ No broken or spam ads to clean up!")
         exit(0)
     
     # Ask for confirmation
-    confirm = input(f"\n⚠️  Delete {broken_count} broken ads? (yes/no): ")
+    confirm = input(f"\n⚠️  Delete {total_count} total ads ({broken_count} broken + {spam_count} spam)? (yes/no): ")
     
     if confirm.lower() != 'yes':
         print("❌ Cleanup cancelled")
         exit(0)
     
     # Delete broken ads
-    conn.execute(text("""
-        DELETE FROM ad_creatives 
-        WHERE product_name LIKE '%Login%' 
-           OR product_name LIKE '%login%'
-           OR product_name LIKE '%Sign in%'
-           OR product_name LIKE '%Error%'
-           OR product_name LIKE '%404%'
-           OR (video_url IS NULL AND image_url IS NULL)
-    """))
+    if broken_count > 0:
+        conn.execute(text("""
+            DELETE FROM ad_creatives 
+            WHERE product_name LIKE '%Login%' 
+               OR product_name LIKE '%login%'
+               OR product_name LIKE '%Sign in%'
+               OR product_name LIKE '%Error%'
+               OR product_name LIKE '%404%'
+               OR (video_url IS NULL AND image_url IS NULL)
+        """))
+        print(f"✅ Deleted {broken_count} broken ads")
+    
+    # Delete spam ads
+    if spam_count > 0:
+        conn.execute(text("""
+            DELETE FROM ad_creatives 
+            WHERE advertiser_name ILIKE '%dreame%'
+               OR advertiser_name ILIKE '%worth reading%'
+               OR advertiser_name ILIKE '%novels lover%'
+               OR advertiser_name ILIKE '%romance stories%'
+               OR advertiser_name ILIKE '%happyday%'
+               OR advertiser_name ILIKE '%myno%'
+               OR advertiser_name ILIKE '%webnovel%'
+               OR advertiser_name ILIKE '%goodnovel%'
+               OR product_name ILIKE '%alpha%luna%'
+               OR product_name ILIKE '%werewolf%'
+               OR product_name ILIKE '%breed me%'
+               OR product_name ILIKE '%daddy alpha%'
+               OR product_name ILIKE '%betrayal%revenge%'
+               OR product_name ILIKE '%stepmother%'
+               OR product_name ILIKE '%fighter%survivor%'
+               OR landing_url LIKE '%dreame.com%'
+               OR landing_url LIKE '%goodnovel.com%'
+               OR landing_url LIKE '%webnovel.com%'
+        """))
+        print(f"✅ Deleted {spam_count} spam ads")
     
     conn.commit()
     
@@ -65,6 +120,5 @@ with engine.connect() as conn:
     result = conn.execute(text("SELECT COUNT(*) FROM ad_creatives"))
     remaining = result.scalar()
     
-    print(f"✅ Deleted {broken_count} broken ads")
-    print(f"📊 Remaining ads: {remaining}")
-    print("\n🎉 Database cleaned up successfully!")
+    print(f"\n📊 Remaining ads: {remaining}")
+    print("🎉 Database cleaned up successfully!")
