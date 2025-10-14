@@ -75,6 +75,9 @@ with engine.connect() as conn:
            OR landing_url LIKE '%webnovel.com%'
            OR landing_url LIKE '%ficfun.com%'
            OR landing_url LIKE '%bravonovel.com%'
+           OR landing_url LIKE '%play.google.com%'
+           OR landing_url LIKE '%apps.apple.com%'
+           OR landing_url LIKE '%app.google.com%'
     """))
     spam_count = result.scalar()
     print(f"📊 Spam ads (romance/fantasy novels): {spam_count}")
@@ -143,6 +146,9 @@ with engine.connect() as conn:
                OR landing_url LIKE '%webnovel.com%'
                OR landing_url LIKE '%ficfun.com%'
                OR landing_url LIKE '%bravonovel.com%'
+               OR landing_url LIKE '%play.google.com%'
+               OR landing_url LIKE '%apps.apple.com%'
+               OR landing_url LIKE '%app.google.com%'
         """))
         print(f"✅ Deleted {spam_count} spam ads")
     

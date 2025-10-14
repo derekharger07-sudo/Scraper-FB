@@ -14,6 +14,21 @@ A Product Research Tool for discovering ads and analyzing product/SKU intelligen
   - `/health` - Health check endpoint
   - `/opportunities` - Returns product opportunity cards
 
+## Recent Changes (Oct 14, 2025)
+1. **Smart Spam & Quality Filters**: Comprehensive filtering system to ensure only real product ads are scraped
+   - **Login Page Detection**: Automatically detects and skips login/error pages
+     - Filters: "Login • Instagram", "Sign in", "404", "Error", "Access denied", etc.
+     - Prevents broken ads with no real product data
+   - **Romance/Fantasy Novel Filter**: Blocks spam novel/story ads
+     - Advertisers: Dreame, Worth Reading, Novels Lover, Romance Stories, Happyday, Myno, WebNovel, GoodNovel, etc.
+     - Keywords: alpha, luna, werewolf, vampire, billionaire, ceo romance, bodyguard, stepmother, etc. (30+ keywords)
+     - Caption analysis: Skips ads with 2+ spam keywords in caption
+   - **Mobile App Store Filter**: Blocks app download ads
+     - Domains: play.google.com, apps.apple.com, app.google.com
+   - **Novel Platform Domains**: dreame.com, goodnovel.com, webnovel.com, ficfun.com, bravonovel.com
+   - **Cleanup Script**: `cleanup_broken_ads.py` removes existing spam/broken ads from database
+   - Logs: `🚫 Spam detected` or `🚫 Detected login/error page` when filtering
+
 ## Recent Changes (Oct 13, 2025)
 1. **Distributed Facebook Ad Scraper**: High-performance parallel scraping system
    - **Architecture**: 5 workers × 10 threads each (50 total threads)

@@ -617,7 +617,8 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         ]
                         spam_domains = [
                             "dreame.com", "goodnovel.com", "webnovel.com", "ficfun.com",
-                            "moboreader.com", "bravonovel.com", "anystories.com"
+                            "moboreader.com", "bravonovel.com", "anystories.com",
+                            "play.google.com", "apps.apple.com", "app.google.com"
                         ]
                         
                         # Check advertiser name
