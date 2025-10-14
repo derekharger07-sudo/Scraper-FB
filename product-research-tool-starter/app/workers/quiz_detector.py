@@ -109,21 +109,22 @@ ADVERTORIAL_ARTICLE_TAGS = ['article', 'blog', 'post', 'story', 'editorial']
 
 def detect_page_type(url: str, html: str) -> Tuple[str, str, dict]:
     """
-    Classify landing page as product, quiz, or collection page.
+    Classify landing page as product, advertorial, quiz, or collection page.
     
     Priority order:
     1. Check for strong product signals first (purchase intent, metadata, single-product)
-    2. Then check for collection pages (multiple products)
-    3. Finally check for quiz/funnel pages
+    2. Check for advertorial pages (story/editorial content)
+    3. Then check for collection pages (multiple products)
+    4. Finally check for quiz/funnel pages
     
     Args:
         url: Landing page URL
         html: HTML content of the page
     
     Returns:
-        Tuple of (page_type, collection_title, detection_details)
-        - page_type: "product_page", "quiz_page", or "collection_page"
-        - collection_title: Extracted title for collection pages, empty string otherwise
+        Tuple of (page_type, extra_info, detection_details)
+        - page_type: "product_page", "advertorial_page", "quiz_page", or "collection_page"
+        - extra_info: Collection title for collections, headline for advertorials, empty otherwise
         - detection_details: Dict with detection signals for debugging
     """
     soup = BeautifulSoup(html, 'html.parser')
@@ -133,12 +134,17 @@ def detect_page_type(url: str, html: str) -> Tuple[str, str, dict]:
     if is_product:
         return "product_page", "", product_signals
     
-    # PRIORITY 2: Check for collection pages (only if not a strong product page)
+    # PRIORITY 2: Check for advertorial pages (story/editorial content)
+    is_advertorial, headline, advertorial_signals = detect_advertorial_page(url, soup)
+    if is_advertorial:
+        return "advertorial_page", headline, advertorial_signals
+    
+    # PRIORITY 3: Check for collection pages (only if not product or advertorial)
     is_collection, collection_title, collection_signals = detect_collection_page(url, soup)
     if is_collection:
         return "collection_page", collection_title, collection_signals
     
-    # PRIORITY 3: Check for quiz/funnel pages
+    # PRIORITY 4: Check for quiz/funnel pages
     is_quiz, quiz_signals = detect_quiz_funnel(url, soup)
     if is_quiz:
         return "quiz_page", "", quiz_signals
@@ -444,6 +450,217 @@ def check_structure(soup: BeautifulSoup) -> bool:
     )
     
     return is_quiz_structure
+
+
+def detect_advertorial_page(url: str, soup: BeautifulSoup) -> Tuple[bool, str, dict]:
+    """
+    Detect advertorial/story-style landing pages.
+    
+    An advertorial is a long-form, article-style page that disguises itself as a story,
+    news piece, or testimonial while promoting a product indirectly.
+    
+    Detection signals:
+    1. Word count > 600 (long-form content)
+    2. 3+ storytelling/editorial keywords
+    3. Absence of e-commerce elements (no cart/buy buttons)
+    4. Article-style headings
+    5. Meta/disclosure indicators (sponsored, advertorial, etc.)
+    6. Low image/text ratio (text-heavy content)
+    
+    Classified as advertorial if 2+ signals are true.
+    
+    Returns:
+        Tuple of (is_advertorial, headline, detection_signals)
+    """
+    detection_signals = {
+        'word_count': 0,
+        'storytelling_keywords': 0,
+        'no_ecommerce': False,
+        'article_headings': False,
+        'disclosure_indicators': False,
+        'text_heavy': False
+    }
+    
+    # Signal 1: Word count and text density
+    word_count = count_words(soup)
+    detection_signals['word_count'] = word_count
+    has_long_content = word_count > 600
+    
+    # Signal 2: Storytelling/editorial keywords
+    keyword_count = count_storytelling_keywords(soup)
+    detection_signals['storytelling_keywords'] = keyword_count
+    has_storytelling = keyword_count >= 3
+    
+    # Signal 3: Absence of e-commerce elements
+    has_no_ecommerce = check_no_ecommerce_elements(soup)
+    detection_signals['no_ecommerce'] = has_no_ecommerce
+    
+    # Signal 4: Article-style headings
+    has_article_headings = check_article_headings(soup)
+    detection_signals['article_headings'] = has_article_headings
+    
+    # Signal 5: Meta/disclosure indicators
+    has_disclosure = check_disclosure_indicators(soup)
+    detection_signals['disclosure_indicators'] = has_disclosure
+    
+    # Signal 6: Image/text ratio (text-heavy)
+    is_text_heavy = check_text_heavy(soup)
+    detection_signals['text_heavy'] = is_text_heavy
+    
+    # Count positive signals
+    signals_met = sum([
+        has_long_content,
+        has_storytelling,
+        has_no_ecommerce,
+        has_article_headings,
+        has_disclosure,
+        is_text_heavy
+    ])
+    
+    # Need 2+ signals to classify as advertorial
+    is_advertorial = signals_met >= 2
+    
+    # Extract headline for advertorials
+    headline = ""
+    if is_advertorial:
+        headline = extract_headline(soup)
+    
+    return is_advertorial, headline, detection_signals
+
+
+def count_words(soup: BeautifulSoup) -> int:
+    """Count words in visible text content (excluding nav, footer, scripts)."""
+    # Work on a copy to avoid mutation
+    soup_copy = BeautifulSoup(str(soup), 'html.parser')
+    
+    # Remove non-content elements
+    for element in soup_copy(['script', 'style', 'nav', 'footer', 'header']):
+        element.decompose()
+    
+    text = soup_copy.get_text()
+    words = text.split()
+    return len(words)
+
+
+def count_storytelling_keywords(soup: BeautifulSoup) -> int:
+    """Count storytelling/editorial keywords in the page text."""
+    # Work on a copy
+    soup_copy = BeautifulSoup(str(soup), 'html.parser')
+    for script in soup_copy(['script', 'style']):
+        script.decompose()
+    
+    text = soup_copy.get_text().lower()
+    
+    count = 0
+    for keyword in ADVERTORIAL_KEYWORDS:
+        if keyword in text:
+            count += 1
+    
+    return count
+
+
+def check_no_ecommerce_elements(soup: BeautifulSoup) -> bool:
+    """Check if page lacks typical e-commerce elements (cart, buy buttons, prices)."""
+    text = soup.get_text().lower()
+    
+    # Check for purchase buttons/text
+    for keyword in PURCHASE_INTENT_KEYWORDS[:8]:  # First 8 are most important
+        if keyword in text:
+            return False  # Has e-commerce elements
+    
+    # Check for price indicators
+    price_patterns = [r'\$\d+', r'usd\s*\d+', r'price:', r'from\s*\$']
+    for pattern in price_patterns:
+        if re.search(pattern, text):
+            return False
+    
+    return True  # No e-commerce elements found
+
+
+def check_article_headings(soup: BeautifulSoup) -> bool:
+    """Check for article-style headings (how I discovered, the secret behind, etc.)."""
+    headings = []
+    for tag in ['h1', 'h2', 'h3']:
+        for heading in soup.find_all(tag):
+            headings.append(heading.get_text().lower())
+    
+    combined_headings = ' '.join(headings)
+    
+    for pattern in ADVERTORIAL_HEADINGS:
+        if pattern in combined_headings:
+            return True
+    
+    return False
+
+
+def check_disclosure_indicators(soup: BeautifulSoup) -> bool:
+    """Check for sponsored/advertorial disclosure indicators in meta or footer."""
+    # Check meta tags
+    meta_tags = soup.find_all('meta')
+    for meta in meta_tags:
+        content = str(meta).lower()
+        for keyword in ADVERTORIAL_DISCLOSURE_KEYWORDS:
+            if keyword in content:
+                return True
+    
+    # Check footer and small text
+    footer = soup.find('footer')
+    if footer:
+        footer_text = footer.get_text().lower()
+        for keyword in ADVERTORIAL_DISCLOSURE_KEYWORDS:
+            if keyword in footer_text:
+                return True
+    
+    # Check small tags (often used for disclosures)
+    for small in soup.find_all('small'):
+        small_text = small.get_text().lower()
+        for keyword in ADVERTORIAL_DISCLOSURE_KEYWORDS:
+            if keyword in small_text:
+                return True
+    
+    return False
+
+
+def check_text_heavy(soup: BeautifulSoup) -> bool:
+    """Check if page has low image/text ratio (text-heavy, 2-6 images)."""
+    # Count images
+    images = soup.find_all('img')
+    # Filter out tiny images (icons, etc.) - check for explicit dimensions
+    substantial_images = 0
+    for img in images:
+        width = img.get('width', '')
+        height = img.get('height', '')
+        # Count if no size specified or if large enough
+        if not width or not height or (width.isdigit() and int(width) > 100):
+            substantial_images += 1
+    
+    # Advertorials typically have 2-6 images mixed with text
+    # If word count is high and images are in this range, it's text-heavy
+    word_count = count_words(soup)
+    if word_count > 600 and 2 <= substantial_images <= 10:
+        return True
+    
+    return False
+
+
+def extract_headline(soup: BeautifulSoup) -> str:
+    """Extract the main headline/H1 for advertorial pages."""
+    # Try H1 first
+    h1 = soup.find('h1')
+    if h1:
+        return h1.get_text().strip()
+    
+    # Try title tag
+    title = soup.find('title')
+    if title:
+        return title.get_text().strip()
+    
+    # Try og:title meta
+    og_title = soup.find('meta', property='og:title')
+    if og_title and og_title.get('content'):
+        return og_title['content'].strip()
+    
+    return ""
 
 
 def detect_collection_page(url: str, soup: BeautifulSoup) -> Tuple[bool, str, dict]:
