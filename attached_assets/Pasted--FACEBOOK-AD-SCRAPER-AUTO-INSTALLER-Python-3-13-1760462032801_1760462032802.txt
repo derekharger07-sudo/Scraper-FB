@@ -1,0 +1,422 @@
+≡ƒÜÇ FACEBOOK AD SCRAPER - AUTO INSTALLER
+==========================================
+
+Python 3.13.8
+
+≡ƒôª Installing Python packages...
+Γ£à Python packages installed
+
+≡ƒîÉ Installing Chromium browser...
+Γ£à Chromium installed
+
+≡ƒöæ API KEY SETUP
+----------------------------------------
+ΓÜá∩╕Å  .env file already exists
+Do you want to update it? (y/n): n
+Skipping API key setup...
+≡ƒôï KEYWORD SELECTION
+----------------------------------------
+Choose your keyword file:
+1) keywords.txt (50 test keywords - ~30 min)
+2) keywords_246_full.txt (246 keywords - ~2-4 hours)
+
+Enter choice (1 or 2): 1
+Γ£à Selected: 50 keywords (quick test)
+
+ΓÜÖ∩╕Å  PERFORMANCE CONFIGURATION
+----------------------------------------
+Recommended settings based on your system:
+1) Laptop/8GB RAM: 2 workers ├ù 5 threads = 10 browsers
+2) Desktop/16GB RAM: 3 workers ├ù 10 threads = 30 browsers
+3) Server/32GB+: 5 workers ├ù 20 threads = 100 browsers
+4) Custom configuration
+
+Enter choice (1-4): 3
+Γ£à Server config: 5 workers ├ù 20 threads
+
+≡ƒöº Initializing database...
+🔧 Initializing database...
+✅ Database tables created successfully!
+
+Tables created:
+  - adcreative (main ads table)
+  - domaintraffic (traffic cache)
+
+🚀 Database is ready! You can now run the scraper.
+
+==========================================
+≡ƒÄ» STARTING SCRAPER
+==========================================
+Configuration:
+  Workers: 5
+  Threads per worker: 20
+  Total browsers: 100
+  Keywords: keywords.txt
+
+Press Ctrl+C to stop at any time
+Logs: scraper_main.log and logs\worker_*.log
+
+🔎 Loaded queries: ['leggings', 'fleece lined leggings', 'yoga pants', 'sports bra', 'shapewear', 'compression socks', 'heated vest', 'hoodie', 'cargo pants', 'joggers', 'retinol serum', 'vitamin c serum', 'sunscreen spf 50', 'acne patches', 'teeth whitening kit', 'hair growth oil', 'lash serum', 'silk pillowcase', 'derma roller', 'led face mask', 'pre workout', 'protein powder', 'collagen gummies', 'sleep gummies', 'posture corrector', 'massage gun', 'foam roller', 'yoga mat', 'resistance bands', 'fitness tracker', 'air fryer', 'vegetable chopper', 'water bottle', '40oz tumbler', 'robot vacuum', 'humidifier', 'led strip lights', 'shower head high pressure', 'dog harness no pull', 'dog car seat', 'self cleaning litter box', 'cat water fountain', 'baby carrier', 'white noise machine', 'silicone bibs', 'wireless earbuds', 'bluetooth speaker', 'phone tripod', 'portable charger', 'laptop stand']
+🔎 Loaded countries: ['US', 'CA']
+🔎 Max ads per query: 100
+============================================================
+???? DISTRIBUTED FACEBOOK AD SCRAPER LAUNCHER
+Configuration: 5 workers ?? 20 threads each
+============================================================
+
+???? Loaded 50 keywords from keywords.txt
+   Worker 1: 10 keywords
+   Worker 2: 10 keywords
+   Worker 3: 10 keywords
+   Worker 4: 10 keywords
+   Worker 5: 10 keywords
+
+???? Launching 5 workers...
+
+2025-10-14 10:08:17,176 - worker_1 - INFO - ???? Worker 1 starting with 10 keywords...
+2025-10-14 10:08:17,177 - worker_2 - INFO - ???? Worker 2 starting with 10 keywords...
+2025-10-14 10:08:17,177 - worker_3 - INFO - ???? Worker 3 starting with 10 keywords...
+2025-10-14 10:08:17,178 - worker_2 - INFO - Processing keyword: 'retinol serum'
+2025-10-14 10:08:17,178 - worker_4 - INFO - ???? Worker 4 starting with 10 keywords...
+2025-10-14 10:08:17,179 - worker_5 - INFO - ???? Worker 5 starting with 10 keywords...
+2025-10-14 10:08:17,179 - worker_3 - INFO - Processing keyword: 'pre workout'
+2025-10-14 10:08:17,179 - worker_1 - INFO - Processing keyword: 'leggings'
+2025-10-14 10:08:17,180 - worker_2 - INFO - Processing keyword: 'vitamin c serum'
+2025-10-14 10:08:17,180 - worker_4 - INFO - Processing keyword: 'air fryer'
+2025-10-14 10:08:17,182 - worker_1 - INFO - Processing keyword: 'fleece lined leggings'
+2025-10-14 10:08:17,184 - worker_5 - INFO - Processing keyword: 'self cleaning litter box'
+2025-10-14 10:08:17,185 - worker_3 - INFO - Processing keyword: 'protein powder'
+2025-10-14 10:08:17,186 - worker_2 - INFO - Processing keyword: 'sunscreen spf 50'
+2025-10-14 10:08:17,191 - worker_4 - INFO - Processing keyword: 'vegetable chopper'
+2025-10-14 10:08:17,200 - worker_1 - INFO - Processing keyword: 'yoga pants'
+2025-10-14 10:08:17,220 - worker_5 - INFO - Processing keyword: 'cat water fountain'
+2025-10-14 10:08:17,249 - worker_3 - INFO - Processing keyword: 'collagen gummies'
+2025-10-14 10:08:17,268 - worker_2 - INFO - Processing keyword: 'acne patches'
+2025-10-14 10:08:17,270 - worker_4 - INFO - Processing keyword: 'water bottle'
+2025-10-14 10:08:17,271 - worker_1 - INFO - Processing keyword: 'sports bra'
+2025-10-14 10:08:17,275 - worker_5 - INFO - Processing keyword: 'baby carrier'
+2025-10-14 10:08:17,302 - worker_3 - INFO - Processing keyword: 'sleep gummies'
+2025-10-14 10:08:17,369 - worker_2 - INFO - Processing keyword: 'teeth whitening kit'
+2025-10-14 10:08:17,392 - worker_4 - INFO - Processing keyword: '40oz tumbler'
+2025-10-14 10:08:17,392 - worker_1 - INFO - Processing keyword: 'shapewear'
+2025-10-14 10:08:17,394 - worker_3 - INFO - Processing keyword: 'posture corrector'
+2025-10-14 10:08:17,393 - worker_5 - INFO - Processing keyword: 'white noise machine'
+2025-10-14 10:08:17,460 - worker_2 - INFO - Processing keyword: 'hair growth oil'
+2025-10-14 10:08:17,514 - worker_4 - INFO - Processing keyword: 'robot vacuum'
+2025-10-14 10:08:17,556 - worker_1 - INFO - Processing keyword: 'compression socks'
+2025-10-14 10:08:17,561 - worker_5 - INFO - Processing keyword: 'silicone bibs'
+2025-10-14 10:08:17,561 - worker_3 - INFO - Processing keyword: 'massage gun'
+2025-10-14 10:08:17,572 - worker_2 - INFO - Processing keyword: 'lash serum'
+2025-10-14 10:08:17,604 - worker_4 - INFO - Processing keyword: 'humidifier'
+2025-10-14 10:08:17,700 - worker_1 - INFO - Processing keyword: 'heated vest'
+2025-10-14 10:08:17,787 - worker_5 - INFO - Processing keyword: 'wireless earbuds'
+2025-10-14 10:08:17,794 - worker_3 - INFO - Processing keyword: 'foam roller'
+2025-10-14 10:08:17,795 - worker_2 - INFO - Processing keyword: 'silk pillowcase'
+2025-10-14 10:08:17,795 - worker_4 - INFO - Processing keyword: 'led strip lights'
+2025-10-14 10:08:17,884 - worker_1 - INFO - Processing keyword: 'hoodie'
+2025-10-14 10:08:17,973 - worker_5 - INFO - Processing keyword: 'bluetooth speaker'
+2025-10-14 10:08:18,122 - worker_3 - INFO - Processing keyword: 'yoga mat'
+2025-10-14 10:08:18,131 - worker_2 - INFO - Processing keyword: 'derma roller'
+2025-10-14 10:08:18,138 - worker_1 - INFO - Processing keyword: 'cargo pants'
+2025-10-14 10:08:18,138 - worker_4 - INFO - Processing keyword: 'shower head high pressure'
+2025-10-14 10:08:18,331 - worker_5 - INFO - Processing keyword: 'phone tripod'
+2025-10-14 10:08:18,552 - worker_3 - INFO - Processing keyword: 'resistance bands'
+2025-10-14 10:08:18,744 - worker_2 - INFO - Processing keyword: 'led face mask'
+2025-10-14 10:08:18,756 - worker_4 - INFO - Processing keyword: 'dog harness no pull'
+2025-10-14 10:08:18,759 - worker_1 - INFO - Processing keyword: 'joggers'
+2025-10-14 10:08:18,761 - worker_5 - INFO - Processing keyword: 'portable charger'
+2025-10-14 10:08:18,996 - worker_3 - INFO - Processing keyword: 'fitness tracker'
+2025-10-14 10:08:19,340 - worker_4 - INFO - Processing keyword: 'dog car seat'
+2025-10-14 10:08:19,537 - worker_5 - INFO - Processing keyword: 'laptop stand'
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'sports bra' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=sports bra
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'retinol serum' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=retinol serum
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'vegetable chopper' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=vegetable chopper
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'sunscreen spf 50' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=sunscreen spf 50
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'yoga pants' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=yoga pants
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'vitamin c serum' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=vitamin c serum
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'fleece lined leggings' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=fleece lined leggings
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'acne patches' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=acne patches
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'baby carrier' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=baby carrier
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'protein powder' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=protein powder
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'lash serum' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=lash serum
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'air fryer' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=air fryer
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'pre workout' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=pre workout
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'humidifier' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=humidifier
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'laptop stand' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=laptop stand
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'self cleaning litter box' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=self cleaning litter box
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'cat water fountain' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=cat water fountain
+✅ Images loaded, ads should be visible
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'sleep gummies' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=sleep gummies
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'posture corrector' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=posture corrector
+⏭️ Skipping ad - no landing URL
+🚀 Running TEST scrape (max 50 ads)
+✅ Images loaded, ads should be visible
+
+🌍 Scraping 'collagen gummies' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=collagen gummies
+✅ Images loaded, ads should be visible
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'massage gun' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=massage gun
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'shapewear' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=shapewear
+✅ Images loaded, ads should be visible
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'yoga mat' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=yoga mat
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping '40oz tumbler' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=40oz tumbler
+✅ Images loaded, ads should be visible
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'leggings' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=leggings
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'white noise machine' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=white noise machine
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'hair growth oil' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=hair growth oil
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'water bottle' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=water bottle
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'joggers' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=joggers
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'bluetooth speaker' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=bluetooth speaker
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'led strip lights' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=led strip lights
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'compression socks' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=compression socks
+⚠️ No images found, continuing...
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'portable charger' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=portable charger
+⏭️ Skipping ad - no product name found for https://hahshopzone.com/products/foundation-4-in-1-light-spectrum
+⏭️ Skipping ad - no product name found for https://froyaorganics.com/products/the-complete-natural-pharmacy-for-face-body
+⏭️ Skipping ad - no product name found for https://www.fairfaction.com/products/wireless-food-chopper
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'teeth whitening kit' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=teeth whitening kit
+⏭️ Skipping ad - no product name found for http://qrco.de/bgNX72
+⏭️ Skipping ad - no landing URL
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+⏭️ Skipping ad - no product name found for https://walking.yoga/start?qz=wy1&locale=EN_US
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no product name found for https://tunovideo.com/videos/3774?token=R5kTEoK3
+⚠️ No images found, continuing...
+⏭️ Skipping ad - no landing URL
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+⏭️ Skipping ad - no landing URL
+⏭️ No new ads found, moving to next query
+📥 Scraping complete for this query — saved 0 ads (total 0)
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+⏭️ No new ads found, moving to next query
+📥 Scraping complete for this query — saved 0 ads (total 0)
+⏭️ Skipping ad - no product name found for https://theplantmother.com/product/vitamin-c-and-retinol/
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'derma roller' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=derma roller
+⚠️ No images found, continuing...
+⏭️ Skipping ad - no product name found for https://us.crzyoga.com/collections/leggings?fb=r583f28pu1__Legend%20Green&usf_take=200&usf_view=grid
+✅ Images loaded, ads should be visible
+⚠️ No images found, continuing...
+⏭️ Skipping ad - no product name found for https://lp.mynivaro.com/lp1
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'silk pillowcase' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=silk pillowcase
+⏭️ Skipping ad - no product name found for https://froyaorganics.com/products/the-complete-natural-pharmacy-for-face-body
+⏭️ Skipping ad - no product name found for http://itunes.apple.com/app/id1249805978
+⏭️ No new ads found, moving to next query
+📥 Scraping complete for this query — saved 0 ads (total 0)
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'heated vest' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=heated vest
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'foam roller' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=foam roller
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no product name found for https://tunovideo.com/videos/3774?token=R5kTEoK3
+⏭️ Skipping ad - no product name found for https://www.shopflavcity.com/collections/protein-smoothies/products/vanilla-protein-smoothie
+✅ Images loaded, ads should be visible
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'robot vacuum' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=robot vacuum
+🏷️ Product: Vitamin C + Retinol
+💰 Price: $300
+🛒 Platform: Woocommerce
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+⏭️ Skipping ad - no product name found for https://htgq3.com/w2a/booksAdvPage/?book_id=68c8fb89d2ab7e32980fb28b&chapterId=24h6a9wi19&chapterIndex=1&mediaType=fb&px=38381645%3A352545&push_type=2&book_type=1&campaign_id=%7B%7Bcampaign.id%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'silicone bibs' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=silicone bibs
+[Debug] SpyFu API for theplantmother.com: Status 500
+[SpyFu HTTP 500] theplantmother.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for theplantmother.com
+🏷️ Product: 1H1 - Vet Exposes the Shocking Truth
+🛒 Platform: Shopify
+⏭️ Skipping ad - no product name found for https://www.rejuvia.co/pages/rejuvia-introduction-listicle
+⏭️ Skipping ad - no product name found for https://shopzyko.com/products/diffuser
+⏭️ Skipping ad - no landing URL
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+[Debug] SpyFu API for tryzenpet.com: Status 500
+[SpyFu HTTP 500] tryzenpet.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for tryzenpet.com
+⏭️ Skipping ad - no product name found for https://skketystudio.myshopify.com/products/portable-fascia-gun-vibration-massage-gun-for-body-neck-back-deep-muscle-relaxation-fitness-slimming-one-head
+⏭️ Skipping ad - no product name found for https://www.halara.com/collections/best-sellers?sortBy=352514
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'cargo pants' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=cargo pants
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'wireless earbuds' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=wireless earbuds
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no product name found for https://www.popilush.com/collections/new?handles=shapewear-off-shoulder-shine-ruched-sculpting-maxi-dress%2Cbuilt-in-shapewear-deep-v-neck-twisted-shine-maxi-dress%2Cbuilt-in-shapewear-slip-shine-maxi-dress%2Cshapewear-convertible-shine-sculpting-mermaid-dress
+⏭️ Skipping ad - no product name found for https://tryrevina.com/products/14-in-1-magnesium-gummies
+⏭️ Skipping ad - no product name found for https://tunovideo.com/videos/3774?token=R5kTEoK3
+⏭️ Skipping ad - no product name found for https://www.fairfaction.com/products/wireless-food-chopper
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'shower head high pressure' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=shower head high pressure
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'fitness tracker' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=fitness tracker
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no product name found for https://openhaha.co/products/be-still-and-know-that-i-am-god?variant=50191593406775
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no product name found for https://www.instagram.com/_u/vmisports
+⏭️ Skipping ad - no product name found for http://bee-och.com/
+⏭️ Skipping ad - no product name found for https://www.holisticyaa.com/yoga
+✅ Images loaded, ads should be visible
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'hoodie' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=hoodie
+🚀 Running TEST scrape (max 50 ads)
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'dog car seat' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=dog car seat
+
+🌍 Scraping 'phone tripod' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=phone tripod
+⏭️ Skipping ad - no product name found for https://htgq3.com/w2a/booksAdvPage/?book_id=68c8fb89d2ab7e32980fb28b&chapterId=24h6a9wi19&chapterIndex=1&mediaType=fb&px=38381645%3A352545&push_type=2&book_type=1&campaign_id=%7B%7Bcampaign.id%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D
+⏭️ Skipping ad - no product name found for https://ceaverg.com/products/golf-grip-trainer-muscle-memory-hand-position-aid
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'led face mask' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=led face mask
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no product name found for https://lunorlab.com/products/lunarlab-high-frequency-wand
+⏭️ No new ads found, moving to next query
+📥 Scraping complete for this query — saved 0 ads (total 0)
+⏭️ Skipping ad - no product name found for https://walking.yoga/start?qz=wy1&locale=EN_US
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'dog harness no pull' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=dog harness no pull
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'resistance bands' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=resistance bands
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no product name found for https://curvebaby.com/products/comfortable-wireless-full-coverage-jelly-smoothing-bra-2-0
+🏷️ Product: POWR Energy (@powrenergy) • Instagram photos and videos
+✨ Spark Ad detected (Instagram) - skipping traffic lookup
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no product name found for https://zinnylastica.com/products/levitating-water-drop-anti-gravity-humidifier?variant=55826678088005
+⏭️ Skipping ad - no product name found for https://www.sofiepavittface.com/products/mandelic-clearing-serum
+⏭️ Skipping ad - no product name found for http://fb.me/
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no product name found for https://compressionsocksworld.co/products/copper-infused-compression-socks&variant=43709330424033
+⏭️ Skipping ad - no product name found for https://openhaha.co/products/be-still-and-know-that-i-am-god?variant=50191593406775
+⏭️ Skipping ad - no product name found for https://radroller.com/collections/shop-all-mega-menu-nav
+⏭️ Skipping ad - no product name found for https://www.halara.com/collections/best-sellers?sortBy=260583&variant=0
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no product name found for https://lp.mynivaro.com/lp1
+⏭️ Skipping ad - no product name found for https://htgq3.com/w2a/booksAdvPage/?book_id=68c8fb89d2ab7e32980fb28b&chapterId=24h6a9wi19&chapterIndex=1&mediaType=fb&px=38381645%3A352545&push_type=2&book_type=1&campaign_id=%7B%7Bcampaign.id%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D
+⏭️ Skipping ad - no product name found for https://www.getyourbeautifulsmilenow.com/gum-dental
+⏭️ Skipping ad - no product name found for https://fableforge.top/products/Air-Fryer?vtoken=XU10JT
+⏭️ Skipping ad - no product name found for https://fittingifts.com/products/40oz-wicked-tumbler
+⏭️ Skipping ad - no product name found for https://portlandgear.com/products/cascade-backpack-black
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no product name found for https://compressionsocksworld.co/products/physix-active-compression-socks&variant=43709332193505
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no product name found for https://kaizenfoodcompany.com/
+⏭️ Skipping ad - no product name found for https://us.crzyoga.com/collections/fall-winter?fb=r453a25pu1%2Cr447pu6%2Cr583f28pu1&usf_take=200&usf_view=grid
+⏭️ Skipping ad - no product name found for https://ub-plus.com/products/db1-doublebass
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no product name found for https://go.wearstead.com/trekair-nw
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no product name found for https://beokn.com/market/goodnovel/1?lpid=21308&adset_name=%7B%7Badset.name%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D&ad_name=%7B%7Bad.name%7D%7D&placement=%7B%7Bplacement%7D%7D
+⏭️ Skipping ad - no product name found for https://froyaorganics.com/products/the-complete-natural-pharmacy-for-face-body
+
+🎯 TEST complete — scraped 0 ads total!
+📊 Ads now stored in DB: 0
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no product name found for https://thenaturalsilk.com/
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no product name found for https://www.luxskin.co/
+⏭️ Skipping ad - no landing URL
+✅ Images loaded, ads should be visible
+⏭️
