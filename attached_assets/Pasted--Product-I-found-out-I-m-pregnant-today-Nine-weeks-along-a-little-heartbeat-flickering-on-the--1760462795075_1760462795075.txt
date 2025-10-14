@@ -1,0 +1,62 @@
+🏷️ Product: I found out I'm pregnant today. Nine weeks along, a little heartbeat flickering on the screen—Ashton's baby.
+🏷️ Product: Carly Heasley's Amazon Page - Fall Outfit Ideas
+💰 Price: $41.99
+🏷️ Product: Facebook - log in or sign up
+🏷️ Product: Facebook - log in or sign up
+[Debug] SpyFu API for b.deerfiction.com: Status 500
+[SpyFu HTTP 500] b.deerfiction.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for b.deerfiction.com
+⏭️ Skipping ad - no product name found for https://walking.yoga/start?qz=wy1&locale=EN_US
+🏷️ Product: tunkf
+💰 Price: $7.91
+🏷️ Product: Portable Fascia Gun Vibration Massage Gun For Body Neck Back Deep Muscle Relaxation Fitness Slimming One Head
+💰 Price: $84,00
+🛒 Platform: Shopify
+🛒 Platform: Wordpress
+🏷️ Product: Leggings
+🛒 Platform: Shopify
+🏷️ Product: Metallic Jersey Shapewear | Gothic Party Dresses & Bodysuits
+💰 Price: $29.99
+🛒 Platform: Shopify
+⏭️ Skipping ad - no product name found for https://walking.yoga/start?qz=wy1&locale=EN_US
+⏭️ Skipping ad - no product name found for https://radroller.com/products/axle
+🏷️ Product: DramaBox - Stream Drama Shorts
+[Debug] SpyFu API for facebook.com: Status 500
+[SpyFu HTTP 500] facebook.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for facebook.com
+[Debug] SpyFu API for facebook.com: Status 500
+[SpyFu HTTP 500] facebook.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for facebook.com
+[Debug] SpyFu API for popilush.com: Status 500
+[SpyFu HTTP 500] popilush.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for popilush.com
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+🏷️ Product: 12-in-1 Connectable Dumbbells
+💰 Price: $45.99
+🛒 Platform: Shopify
+[Debug] SpyFu API for amazon.com: Status 500
+[SpyFu HTTP 500] amazon.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for amazon.com
+🏷️ Product: Adult Yoga classes in Carmel OR join online
+🛒 Platform: Wix
+🏷️ Product: xHeal
+
+
+                18+
+[Debug] SpyFu API for auracans.com: Status 500
+[SpyFu HTTP 500] auracans.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for auracans.com
+[Debug] SpyFu API for skketystudio.myshopify.com: Status 500
+[SpyFu HTTP 500] skketystudio.myshopify.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for skketystudio.myshopify.com
+[Debug] SpyFu API for us.crzyoga.com: Status 500
+[SpyFu HTTP 500] us.crzyoga.com: Server error
+Body: ...

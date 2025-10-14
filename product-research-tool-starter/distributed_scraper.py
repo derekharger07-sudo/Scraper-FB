@@ -26,7 +26,7 @@ from app.workers.spyfu_api import get_seo_clicks
 
 # Configuration
 NUM_WORKERS = 1  # 1 worker
-THREADS_PER_WORKER = 10  # 10 parallel threads (10 browsers max)
+THREADS_PER_WORKER = 5  # 5 parallel threads (5 browsers max)
 KEYWORDS_FILE = "keywords.txt"
 LOGS_DIR = "logs"
 MAX_RETRIES = 3

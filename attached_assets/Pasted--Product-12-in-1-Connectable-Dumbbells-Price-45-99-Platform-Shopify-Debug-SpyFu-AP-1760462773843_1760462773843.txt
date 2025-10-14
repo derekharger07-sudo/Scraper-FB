@@ -1,0 +1,149 @@
+🏷️ Product: 12-in-1 Connectable Dumbbells
+💰 Price: $45.99
+🛒 Platform: Shopify
+[Debug] SpyFu API for apps.apple.com: Status 500
+🏷️ Product: Facebook - log in or sign up
+[SpyFu HTTP 500] apps.apple.com: Server error
+🏷️ Product: Leather
+💰 Price: $29.99
+Body: ...
+🛒 Platform: Shopify
+⚠️ SpyFu: No SEO data for apps.apple.com
+🔄 Duplicate ad found → updating last_seen for 'McGonigle Sarah Michael'
+🏷️ Product: Pocket FM: Audio Series
+[Debug] SpyFu API for tunkf.com: Status 500
+[SpyFu HTTP 500] tunkf.com: Server error
+Body: ...
+[Debug] SpyFu API for play.google.com: Status 500
+[SpyFu HTTP 500] play.google.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for tunkf.com
+⚠️ SpyFu: No SEO data for play.google.com
+🏷️ Product: Fall & Winter
+💰 Price: $32
+🛒 Platform: Shopify
+🏷️ Product: 12-in-1 Connectable Dumbbells
+💰 Price: $45.99
+🛒 Platform: Shopify
+🏷️ Product: Page not found
+💰 Price: $499.99
+🛒 Platform: Shopify
+🏷️ Product: Revolutionary Exercise Plan | Walking Yoga
+🔄 Duplicate ad found → updating last_seen for 'McGonigle Sarah Michael'
+🏷️ Product: 🏆Flash Sale⚡ 50K+ SOLD! Almost Gone-💥🔥Resistance Bands, Figure 8 Exercise Bands for Women Men
+💰 Price: $38.99
+🏷️ Product: Metallic Jersey Shapewear | Gothic Party Dresses & Bodysuits
+[Debug] SpyFu API for urevo.com: Status 500
+💰 Price: $29.99
+🛒 Platform: Shopify
+[SpyFu HTTP 500] urevo.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for urevo.com
+🏷️ Product: 12-in-1 Connectable Dumbbells
+💰 Price: $45.99
+🛒 Platform: Shopify
+🏷️ Product: BEST SELLERS
+💰 Price: $37.99
+🛒 Platform: Shopify
+🏷️ Product: Fall & Winter
+💰 Price: $32
+🛒 Platform: Shopify
+[Debug] SpyFu API for play.google.com: Status 500
+[SpyFu HTTP 500] play.google.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for play.google.com
+🔄 Duplicate ad found → updating last_seen for 'McGonigle Sarah Michael'
+[Debug] SpyFu API for walking.yoga: Status 500
+[SpyFu HTTP 500] walking.yoga: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for walking.yoga
+⏭️ Skipping ad - no product name found for https://shower.drivse.com/list2108
+🏷️ Product: Page not found
+💰 Price: $499.99
+🛒 Platform: Shopify
+🏷️ Product: 12-in-1 Connectable Dumbbells
+💰 Price: $45.99
+🛒 Platform: Shopify
+⏭️ Skipping ad - no product name found for https://walking.yoga/start?qz=wy1&locale=EN_US
+[Debug] SpyFu API for yeoreo.com: Status 500
+[SpyFu HTTP 500] yeoreo.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for yeoreo.com
+⏭️ Skipping ad - no product name found for https://shower.drivse.com/list2108
+🔄 Duplicate ad found → updating last_seen for 'McGonigle Sarah Michael'
+⏭️ Skipping ad - no product name found for https://walking.yoga/start?qz=wy1&locale=EN_US
+[Debug] SpyFu API for easesince.com: Status 500
+[SpyFu HTTP 500] easesince.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for easesince.com
+🏷️ Product: Shapewear Seamless Square Neck Tank Workout Jumpsuit
+💰 Price: $29.99
+🛒 Platform: Shopify
+⏭️ Skipping ad - no product name found for https://walking.yoga/start?qz=wy1&locale=EN_US
+🏷️ Product: 12-in-1 Connectable Dumbbells
+💰 Price: $45.99
+🛒 Platform: Shopify
+⏭️ Skipping ad - no product name found for https://walking.yoga/start?qz=wy1&locale=EN_US
+🏷️ Product: DeepEase Massage Gun
+💰 Price: $59.00
+🛒 Platform: Shopify
+🏷️ Product: 🏆Flash Sale⚡ 50K+ SOLD! Almost Gone-💥🔥Resistance Bands, Figure 8 Exercise Bands for Women Men
+💰 Price: $38.99
+🔄 Duplicate ad found → updating last_seen for 'McGonigle Sarah Michael'
+🏷️ Product: Events and Workshops at Atha Shala | Enhance Your Yoga Practice
+🛒 Platform: Woocommerce
+⏭️ Skipping ad - no product name found for https://getfitreal.com/
+🔄 Duplicate ad found → updating last_seen for 'Easesince'
+🏷️ Product: leggings-xj
+💰 Price: $37.99
+🛒 Platform: Shopify
+🏷️ Product: The Shapewear Dresses Long Sleeve Split
+💰 Price: $29.99
+🛒 Platform: Shopify
+[Debug] SpyFu API for athashala.com: Status 500
+[SpyFu HTTP 500] athashala.com: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for athashala.com
+⏭️ Skipping ad - no landing URL
+[Debug] SpyFu API for deepease.shop: Status 500
+[SpyFu HTTP 500] deepease.shop: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for deepease.shop
+🏷️ Product: 🏆Flash Sale⚡ 50K+ SOLD! Almost Gone-💥🔥Resistance Bands, Figure 8 Exercise Bands for Women Men
+💰 Price: $38.99
+🏷️ Product: Routine Planner, Habit Tracker
+
+
+                4+
+🔄 Duplicate ad found → updating last_seen for 'Easesince'
+🏷️ Product: The Simple At-Home Wellness Device People Love – RelivMD™
+🛒 Platform: Shopify
+🏷️ Product: DeepEase Massage Gun
+💰 Price: $59.00
+🛒 Platform: Shopify
+🏷️ Product: Bestsellers
+💰 Price: $44.95
+🏷️ Product: Halcyon House
+🏷️ Product: 🏆Flash Sale⚡ 50K+ SOLD! Almost Gone-💥🔥Resistance Bands, Figure 8 Exercise Bands for Women Men
+💰 Price: $38.99
+[SpyFu Error] relivmd.com: ('Connection aborted.', ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None))
+⚠️ SpyFu: No SEO data for relivmd.com
+🏷️ Product: Pucked by My Brother's Rival-DramaBox
+⏭️ Skipping ad - no product name found for https://walking.yoga/start?qz=wy1&locale=EN_US
+⏭️ Skipping ad - no product name found for https://www.instagram.com/_u/hire.instalance
+⏭️ Skipping ad - no product name found for https://walking.yoga/start?qz=wy1&locale=EN_US
+[Debug] SpyFu API for halara.com: Status 500
+🏷️ Product: Leggings
+[SpyFu HTTP 500] halara.com: Server error
+💰 Price: $32
+Body: ...
+🛒 Platform: Shopify
+🏷️ Product: DeepEase Massage Gun
+💰 Price: $59.00
+🛒 Platform: Shopify
+⚠️ SpyFu: No SEO data for halara.com
+[Debug] SpyFu API for ticketleap.events: Status 500
+[SpyFu HTTP 500] ticketleap.events: Server error
+Body: ...
+⚠️ SpyFu: No SEO data for ticketleap.events
+🏷️ Product: Routine Planner, Habit Tracker
