@@ -605,6 +605,12 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         landing_html = None
                         
                         if ad.get("landing_url"):
+                            # ========== SKIP FACEBOOK LANDING PAGES ==========
+                            landing_url_lower = ad["landing_url"].lower()
+                            if "facebook.com" in landing_url_lower or "fb.com" in landing_url_lower or "fb.me" in landing_url_lower:
+                                print(f"⏭️ Skipping ad - Facebook landing page: {ad['landing_url']}")
+                                continue
+                            
                             try:
                                 product_name, landing_html, product_price, page_type = await extract_product_name_from_url(page, ad["landing_url"])
                                 ad["product_name"] = product_name

@@ -20,7 +20,7 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
     -   **Collection Pages (Priority 3)**: Detects catalog/category pages with **mandatory 5+ product links** plus supporting signals (collection keywords, grid layouts, URL patterns). Extracts meaningful titles from H1/H2/banner text instead of "N/A".
     -   **Quiz/Funnel Pages (Priority 4)**: Uses 4-signal analysis (URL keywords, visible text, script components, structural heuristics) to detect quiz and onboarding funnels. Requires 2+ signals.
     -   All detection functions are non-destructive (preserve HTML/scripts for downstream checks).
--   **Smart Spam & Quality Filters**: Automatically skips login/error pages, romance/fantasy novel ads (based on advertiser and keywords), mobile app store ads, and ads without extractable product information or broken media.
+-   **Smart Spam & Quality Filters**: Automatically skips login/error pages, Facebook landing pages (lead forms, instant experiences), romance/fantasy novel ads (based on advertiser and keywords), mobile app store ads, and ads without extractable product information or broken media.
 -   **Distributed Facebook Ad Scraper**: High-performance parallel scraping architecture with 5 workers, 10 threads each, incorporating deduplication and thread-safe retry logic.
 -   **GPT-5 AI Video Analyzer**: Extracts frames and performs OCR from ad videos, then uses GPT-5 for multimodal analysis of emotions, scene types, product focus, and creative structure.
 -   **Advertiser Favicon Extraction**: Scrapes and stores the advertiser's profile image.
