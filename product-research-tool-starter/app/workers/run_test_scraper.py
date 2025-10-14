@@ -656,10 +656,14 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             "play.google.com", "apps.apple.com", "app.google.com"
                         ]
                         
-                        # Check advertiser name
+                        # Check advertiser name - check both advertiser list AND keywords
                         advertiser_lower = ad.get("advertiser_name", "").lower()
                         if any(spam in advertiser_lower for spam in spam_advertisers):
                             print(f"🚫 Spam detected (advertiser: {ad.get('advertiser_name')}) - skipping")
+                            continue
+                        # Also check if advertiser name contains spam keywords
+                        if any(keyword in advertiser_lower for keyword in spam_keywords):
+                            print(f"🚫 Spam keyword in advertiser name: {ad.get('advertiser_name')} - skipping")
                             continue
                         
                         # Check product name
