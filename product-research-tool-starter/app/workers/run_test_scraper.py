@@ -354,7 +354,7 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                 elif page_type == "product_page" and not product_name:
                     # Try to extract from URL (e.g., /products/product-name)
                     from urllib.parse import urlparse
-                    parsed = urlparse(ad["landing_url"])
+                    parsed = urlparse(url)
                     path_parts = [p for p in parsed.path.split('/') if p]
                     
                     # Common patterns: /products/name, /p/name, /item/name
