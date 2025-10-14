@@ -610,7 +610,10 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             "alpha", "luna", "werewolf", "daddy", "breed", "betrayal", 
                             "revenge", "stepmother", "heartbreak", "prescription",
                             "fighter", "survivor", "stolen", "forbidden", "mate",
-                            "pack", "omega", "shifter", "billionaire romance", "mafia"
+                            "pack", "omega", "shifter", "billionaire romance", "mafia",
+                            "vampire", "alpha male", "stepdad", "stepson", "billionaire",
+                            "ceo romance", "bodyguard", "rejected", "romance novel",
+                            "story", "chapter", "book one", "episode", "novel app"
                         ]
                         spam_domains = [
                             "dreame.com", "goodnovel.com", "webnovel.com", "ficfun.com",
