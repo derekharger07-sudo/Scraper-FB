@@ -220,6 +220,21 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                 if title_text and len(title_text) < 120:
                     product_name = title_text
 
+        # Filter out login/error pages (Instagram login, Facebook login, error pages, etc.)
+        if product_name:
+            invalid_indicators = [
+                "login", "log in", "sign in", "sign up", "error", "404", "403", 
+                "page not found", "access denied", "unavailable", "suspended",
+                "verify", "captcha", "blocked", "restricted", "authentication required"
+            ]
+            product_lower = product_name.lower()
+            # If product name is ONLY a login/error message, skip it
+            if any(indicator in product_lower for indicator in invalid_indicators):
+                # But allow if it has other content (e.g., "Login to view Amazing Product" is OK)
+                if len(product_name.split()) <= 4:  # Short login messages like "Login • Instagram"
+                    print(f"🚫 Detected login/error page: '{product_name}' - returning None")
+                    product_name = None
+
         # Extract product price
         import re
         
