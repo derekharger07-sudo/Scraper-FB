@@ -49,7 +49,19 @@ def save_ads(ad_list: list[dict]) -> int:
     - Deduplicates based on platform, landing_url, and video_url
     - Updates last_seen_ts for existing ads
     """
-    from datetime import datetime
+    from datetime import datetime, date
+    import json
+    
+    def prepare_for_json(obj):
+        """Convert date objects to ISO strings for JSON serialization."""
+        if isinstance(obj, (date, datetime)):
+            return obj.isoformat()
+        elif isinstance(obj, dict):
+            return {k: prepare_for_json(v) for k, v in obj.items()}
+        elif isinstance(obj, list):
+            return [prepare_for_json(item) for item in obj]
+        return obj
+    
     saved = 0
     with get_session() as s:
         for ad in ad_list:
@@ -117,7 +129,7 @@ def save_ads(ad_list: list[dict]) -> int:
                 landing_url=landing_url,
                 video_url=video_url,
                 metrics={"cta_text": ad.get("cta_text")},
-                raw=ad,  # stash full original dict
+                raw=prepare_for_json(ad),  # Convert dates to strings for JSON storage
                 search_query=ad.get("search_query"),
                 country=ad.get("country"),
                 page_id=ad.get("page_id"),  # 📍 Facebook page ID

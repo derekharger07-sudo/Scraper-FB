@@ -1,0 +1,54 @@
+ Skipping ad - no product name found for https://metastatus.com/ads-transparency
+socket.send() raised exception.
+⏭️ Skipping ad - no product name found for http://cococarriers.com/
+2025-10-14 10:12:53,588 - worker_2 - ERROR - ??? Error processing 'retinol serum': Page.evaluate: Connection closed while reading from the driver
+socket.send() raised exception.
+⏭️ Skipping ad - no product name found for https://ultimapeak.com/pages/ultima-peak-libido-style
+socket.send() raised exception.
+socket.send() raised exception.
+⏭️ Skipping ad - no product name found for https://metastatus.com/ads-transparency
+socket.send() raised exception.
+2025-10-14 10:12:53,593 - worker_4 - ERROR - ??? Error processing 'air fryer': Page.evaluate: Connection closed while reading from the driver
+socket.send() raised exception.
+2025-10-14 10:12:53,596 - worker_3 - ERROR - ??? Error processing 'collagen gummies': Page.evaluate: Connection closed while reading from the driver
+socket.send() raised exception.
+socket.send() raised exception.
+⏭️ Skipping ad - no product name found for https://www.rejuvia.co/pages/rejuvia-introduction-listicle
+2025-10-14 10:12:53,598 - worker_5 - ERROR - ??? Error processing 'baby carrier': Page.evaluate: Connection closed while reading from the driver
+2025-10-14 10:12:53,599 - worker_4 - INFO - ??? Worker 4 finished: 0 ads saved, 0 duplicates skipped
+2025-10-14 10:12:53,600 - worker_2 - ERROR - ??? Error processing 'led face mask': Page.evaluate: Connection closed while reading from the driver
+socket.send() raised exception.
+⏭️ Skipping ad - no product name found for https://skynutrition-us.com/products/ultimate-mushroom-daily-gummies
+socket.send() raised exception.
+⏭️ Skipping ad - no product name found for https://metastatus.com/ads-transparency
+socket.send() raised exception.
+2025-10-14 10:12:53,609 - worker_3 - ERROR - ??? Error processing 'sleep gummies': Page.evaluate: Connection closed while reading from the driver
+2025-10-14 10:12:53,610 - worker_3 - INFO - ??? Worker 3 finished: 0 ads saved, 0 duplicates skipped
+2025-10-14 10:12:53,708 - worker_1 - ERROR - ??? Error processing 'joggers': (builtins.TypeError) Object of type date is not JSON serializable
+[SQL: INSERT INTO adcreative (platform, external_id, started_running_on, first_seen_ts, last_seen_ts, is_active, days_running, missing_count, fb_delivery_status, fb_delivery_stop_time, detection_method, account_name, advertiser_favicon, caption, landing_url, video_url, geo, metrics, product_name, product_price, product_hash, angle_tags, embed, raw, page_id, search_query, country, demand_score, competition_score, angle_score, geo_score, total_score, stars, monthly_visits, is_spark_ad, platform_type, creative_hash, creative_variant_count) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]
+[parameters: [{'account_name': 'STEAD Essentials', 'creative_hash': '5bb611aab187db07bfe9e25a2faf781b', 'country': 'US', 'landing_url': 'https://go.wearstead.com/tr ... (4132 characters truncated) ... delivery_stop_time': None, 'product_hash': None, 'geo': None, 'page_id': None, 'advertiser_favicon': None, 'monthly_visits': None, 'angle_tags': None}]]
+2025-10-14 10:12:53,710 - worker_1 - INFO - ??? Worker 1 finished: 0 ads saved, 0 duplicates skipped
+2025-10-14 10:12:53,929 - worker_5 - ERROR - ??? Error processing 'bluetooth speaker': (builtins.TypeError) Object of type date is not JSON serializable
+[SQL: INSERT INTO adcreative (platform, external_id, started_running_on, first_seen_ts, last_seen_ts, is_active, days_running, missing_count, fb_delivery_status, fb_delivery_stop_time, detection_method, account_name, advertiser_favicon, caption, landing_url, video_url, geo, metrics, product_name, product_price, product_hash, angle_tags, embed, raw, page_id, search_query, country, demand_score, competition_score, angle_score, geo_score, total_score, stars, monthly_visits, is_spark_ad, platform_type, creative_hash, creative_variant_count) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]
+[parameters: [{'account_name': 'KHCB Houston 105.7', 'creative_hash': 'a33079b12267de4b923b733ef64cd08c', 'country': 'US', 'landing_url': 'https://khcb.org/vintager ... (3606 characters truncated) ... ne, 'product_hash': None, 'geo': None, 'page_id': None, 'advertiser_favicon': None, 'product_price': None, 'monthly_visits': None, 'angle_tags': None}]]
+2025-10-14 10:12:54,293 - worker_5 - ERROR - ??? Error processing 'phone tripod': Page.evaluate: Target page, context or browser has been closed
+2025-10-14 10:12:54,446 - worker_2 - ERROR - ??? Error processing 'teeth whitening kit': (builtins.TypeError) Object of type date is not JSON serializable
+[SQL: INSERT INTO adcreative (platform, external_id, started_running_on, first_seen_ts, last_seen_ts, is_active, days_running, missing_count, fb_delivery_status, fb_delivery_stop_time, detection_method, account_name, advertiser_favicon, caption, landing_url, video_url, geo, metrics, product_name, product_price, product_hash, angle_tags, embed, raw, page_id, search_query, country, demand_score, competition_score, angle_score, geo_score, total_score, stars, monthly_visits, is_spark_ad, platform_type, creative_hash, creative_variant_count) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]
+[parameters: [{'account_name': 'Gum Dental', 'creative_hash': '143f0e7384c4a2c369b8de95dcef7104', 'country': 'US', 'landing_url': 'https://www.getyourbeautifulsmile ... (4979 characters truncated) ... ne, 'product_hash': None, 'geo': None, 'page_id': None, 'advertiser_favicon': None, 'product_price': None, 'monthly_visits': None, 'angle_tags': None}]]
+2025-10-14 10:12:54,452 - worker_2 - INFO - ??? Worker 2 finished: 0 ads saved, 0 duplicates skipped
+2025-10-14 10:12:54,675 - worker_5 - ERROR - ??? Error processing 'wireless earbuds': Page.evaluate: Target page, context or browser has been closed
+2025-10-14 10:12:54,676 - worker_5 - INFO - ??? Worker 5 finished: 0 ads saved, 0 duplicates skipped
+Traceback (most recent call last):
+  File "C:\Users\oppyb\Downloads\Python (4)\Python\product-research-tool-starter\distributed_scraper.py", line 274, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\oppyb\Downloads\Python (4)\Python\product-research-tool-starter\distributed_scraper.py", line 247, in main
+    for future in as_completed(futures):
+                  ~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2288.0_x64__qbz5n2kfra8p0\Lib\concurrent\futures\_base.py", line 243, in as_completed
+    waiter.event.wait(wait_timeout)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2288.0_x64__qbz5n2kfra8p0\Lib\threading.py", line 659, in wait
+    signaled = self._cond.wait(timeout)
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2288.0_x64__qbz5n2kfra8p0\Lib\threading.py", line 359, in wait
+    waiter.acquire()
