@@ -1,0 +1,51 @@
+🌍 Scraping 'heated vest' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=heated vest
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'fleece lined leggings' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=fleece lined leggings
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'yoga pants' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=yoga pants
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'led strip lights' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=led strip lights
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'humidifier' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=humidifier
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'derma roller' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=derma roller
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'sports bra' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=sports bra
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'led face mask' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=led face mask
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'hoodie' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=hoodie
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'leggings' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=leggings
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'shapewear' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=shapewear
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'collagen gummies' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=collagen gummies
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'shower head high pressure' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=shower head high pressure
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'compression socks' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=compression socks🚀 Running TEST scrape (max 50 ads)
+
+
+🌍 Scraping 'self cleaning litter box' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=self cleaning litter box✅ Images loaded, ads should be visible
+
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'cargo pants' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=cargo pants
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'baby carrier' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=baby carrier
+🚀 Running TEST scrape (max 50 ads)
