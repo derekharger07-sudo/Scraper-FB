@@ -1,12 +1,12 @@
 """
-Quiz and Onboarding Funnel Detection Module
+Page Classification Module
 
-Detects when a landing page is a quiz or onboarding funnel instead of a traditional product page.
-Uses multiple signals: URL patterns, visible text, script names, and page structure.
+Detects landing page types: product pages, quiz/funnel pages, or collection/category pages.
+Uses multiple signals: URL patterns, visible text, scripts, page structure, and layout.
 """
 
 import re
-from typing import Tuple
+from typing import Tuple, Optional
 from bs4 import BeautifulSoup
 
 URL_QUIZ_KEYWORDS = [
@@ -40,23 +40,56 @@ SCRIPT_QUIZ_KEYWORDS = [
 REACT_APP_ROOTS = ['___gatsby', 'root', 'app']
 PRODUCT_INDICATORS = ['add to cart', 'buy now', 'add to bag', 'purchase', 'checkout']
 
+COLLECTION_URL_KEYWORDS = [
+    '/collections/', '/collection/', '/shop/', '/store/', '/category/', '/categories/',
+    '/catalog/', '/browse/', '/products/', '/all-products/', 'product.group'
+]
 
-def detect_quiz_page(url: str, html: str) -> Tuple[bool, str, dict]:
+COLLECTION_TEXT_KEYWORDS = [
+    'all products', 'shop all', 'browse', 'collection', 'categories', 
+    'featured products', 'best sellers', 'our range', 'shop the collection',
+    'new arrivals', 'sale', 'trending', 'view all', 'shop now', 'explore',
+    'popular products', 'top picks', 'bestsellers', 'product range'
+]
+
+COLLECTION_LAYOUT_CLASSES = [
+    'grid', 'collection', 'gallery', 'product-grid', 'product-list', 
+    'collection-grid', 'product-gallery', 'catalog', 'products-grid',
+    'item-grid', 'grid-container', 'product-container', 'collection-list'
+]
+
+PRODUCT_LINK_PATTERNS = ['product', 'item', 'shop', 'collection', '/p/', '/products/']
+
+
+def detect_page_type(url: str, html: str) -> Tuple[str, str, dict]:
     """
-    Detect if a landing page is a quiz or onboarding funnel.
+    Classify landing page as product, quiz, or collection page.
     
     Args:
         url: Landing page URL
         html: HTML content of the page
     
     Returns:
-        Tuple of (is_quiz, page_type, detection_details)
-        - is_quiz: True if quiz/funnel detected
-        - page_type: "quiz_page" or "product_page"
+        Tuple of (page_type, collection_title, detection_details)
+        - page_type: "product_page", "quiz_page", or "collection_page"
+        - collection_title: Extracted title for collection pages, empty string otherwise
         - detection_details: Dict with detection signals for debugging
     """
     soup = BeautifulSoup(html, 'html.parser')
     
+    is_collection, collection_title, collection_signals = detect_collection_page(url, soup)
+    if is_collection:
+        return "collection_page", collection_title, collection_signals
+    
+    is_quiz, quiz_signals = detect_quiz_funnel(url, soup)
+    if is_quiz:
+        return "quiz_page", "", quiz_signals
+    
+    return "product_page", "", {}
+
+
+def detect_quiz_funnel(url: str, soup: BeautifulSoup) -> Tuple[bool, dict]:
+    """Detect if page is a quiz or onboarding funnel."""
     detection_signals = {
         'url_keywords': 0,
         'text_patterns': 0,
@@ -87,8 +120,17 @@ def detect_quiz_page(url: str, html: str) -> Tuple[bool, str, dict]:
         groups_detected += 1
     
     is_quiz = groups_detected >= 2
+    return is_quiz, detection_signals
+
+
+def detect_quiz_page(url: str, html: str) -> Tuple[bool, str, dict]:
+    """
+    Legacy function for backward compatibility.
+    Detect if a landing page is a quiz or onboarding funnel.
+    """
+    soup = BeautifulSoup(html, 'html.parser')
+    is_quiz, detection_signals = detect_quiz_funnel(url, soup)
     page_type = "quiz_page" if is_quiz else "product_page"
-    
     return is_quiz, page_type, detection_signals
 
 
@@ -191,3 +233,154 @@ def check_structure(soup: BeautifulSoup) -> bool:
     )
     
     return is_quiz_structure
+
+
+def detect_collection_page(url: str, soup: BeautifulSoup) -> Tuple[bool, str, dict]:
+    """
+    Detect if page is a collection/category page showing multiple products.
+    
+    Returns:
+        Tuple of (is_collection, collection_title, detection_signals)
+    """
+    detection_signals = {
+        'product_links': 0,
+        'collection_keywords': 0,
+        'layout_classes': 0,
+        'url_indicators': 0
+    }
+    
+    signals_detected = 0
+    
+    product_links = count_product_links(soup)
+    detection_signals['product_links'] = product_links
+    if product_links >= 5:
+        signals_detected += 1
+    
+    collection_keywords = count_collection_keywords(soup)
+    detection_signals['collection_keywords'] = collection_keywords
+    if collection_keywords >= 2:
+        signals_detected += 1
+    
+    has_layout = check_collection_layout(soup)
+    detection_signals['layout_classes'] = 1 if has_layout else 0
+    if has_layout:
+        signals_detected += 1
+    
+    has_url_indicator = check_collection_url(url, soup)
+    detection_signals['url_indicators'] = 1 if has_url_indicator else 0
+    if has_url_indicator:
+        signals_detected += 1
+    
+    is_collection = signals_detected >= 2
+    collection_title = ""
+    
+    if is_collection:
+        collection_title = extract_collection_title(soup)
+    
+    return is_collection, collection_title, detection_signals
+
+
+def count_product_links(soup: BeautifulSoup) -> int:
+    """Count product-like links or cards on the page."""
+    count = 0
+    
+    for link in soup.find_all('a', href=True):
+        href = link.get('href', '').lower()
+        link_class = ' '.join(link.get('class', [])).lower()
+        
+        for pattern in PRODUCT_LINK_PATTERNS:
+            if pattern in href or pattern in link_class:
+                count += 1
+                break
+    
+    for div in soup.find_all('div', class_=True):
+        div_class = ' '.join(div.get('class', [])).lower()
+        if any(pattern in div_class for pattern in ['product-card', 'item-card', 'product-item']):
+            count += 1
+    
+    return count
+
+
+def count_collection_keywords(soup: BeautifulSoup) -> int:
+    """Count collection-related keywords in visible text."""
+    count = 0
+    
+    for script in soup(['script', 'style']):
+        script.decompose()
+    
+    text = soup.get_text().lower()
+    
+    for keyword in COLLECTION_TEXT_KEYWORDS:
+        if keyword.lower() in text:
+            count += 1
+    
+    return count
+
+
+def check_collection_layout(soup: BeautifulSoup) -> bool:
+    """Check for grid/gallery layout classes."""
+    page_html = str(soup).lower()
+    
+    for layout_class in COLLECTION_LAYOUT_CLASSES:
+        if layout_class in page_html:
+            return True
+    
+    return False
+
+
+def check_collection_url(url: str, soup: BeautifulSoup) -> bool:
+    """Check URL and meta tags for collection indicators."""
+    url_lower = url.lower()
+    
+    for keyword in COLLECTION_URL_KEYWORDS:
+        if keyword in url_lower:
+            return True
+    
+    for meta in soup.find_all('meta', content=True):
+        content = meta.get('content', '').lower()
+        for keyword in COLLECTION_URL_KEYWORDS:
+            if keyword in content:
+                return True
+    
+    return False
+
+
+def extract_collection_title(soup: BeautifulSoup) -> str:
+    """
+    Extract meaningful title for collection page.
+    Priority: H1 > H2 > Banner text with collection keywords
+    """
+    h1 = soup.find('h1')
+    if h1:
+        title = h1.get_text().strip()
+        if title and len(title) > 0:
+            return title
+    
+    h2 = soup.find('h2')
+    if h2:
+        title = h2.get_text().strip()
+        if title and len(title) > 0:
+            return title
+    
+    for div in soup.find_all(['div', 'section'], class_=True):
+        div_class = ' '.join(div.get('class', [])).lower()
+        if any(keyword in div_class for keyword in ['banner', 'header', 'hero', 'title', 'heading']):
+            text = div.get_text().strip()
+            if text and len(text) > 0 and len(text) < 100:
+                for keyword in COLLECTION_TEXT_KEYWORDS:
+                    if keyword in text.lower():
+                        return text
+    
+    og_title = soup.find('meta', property='og:title')
+    if og_title and og_title.get('content'):
+        title = og_title['content'].strip()
+        if title and len(title) > 0:
+            return title
+    
+    title_tag = soup.find('title')
+    if title_tag:
+        title = title_tag.get_text().strip()
+        if title and len(title) > 0:
+            return title.split('|')[0].strip().split('-')[0].strip()
+    
+    return "Collection"

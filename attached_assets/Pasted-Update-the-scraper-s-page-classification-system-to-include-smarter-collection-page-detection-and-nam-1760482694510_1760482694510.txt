@@ -1,0 +1,64 @@
+Update the scraper’s page classification system to include smarter collection page detection and name extraction.
+
+The goal is to detect when an ad’s landing page is a collection or category page (showing multiple products) and assign a meaningful product_name based on the collection title or heading instead of falling back to “N/A”.
+
+Implement the following logic:
+
+Structural Repetition Detection:
+
+When parsing the HTML, check for multiple product-like links or cards.
+
+Count <a> or <div> elements that include “product”, “item”, “shop”, or “collection” in their attributes or URLs.
+
+If 5 or more of these are found, the page is likely a collection.
+
+Keyword & Text Scanning:
+
+Search visible text for category-related words such as:
+all products, shop all, browse, collection, categories, featured products, best sellers, our range, shop the collection, new arrivals, sale, trending.
+
+Two or more of these indicate a strong collection signal.
+
+Grid / Gallery Layout Detection:
+
+Look for layout classes that typically appear in catalog pages:
+grid, collection, gallery, product-grid, product-list, collection-grid, product-gallery.
+
+Their presence supports classification as a collection page.
+
+Header-Based Title Extraction (no N/A fallback):
+
+Instead of defaulting to “N/A”, extract the most relevant visible heading to use as the product_name.
+
+Priority order for collection naming:
+
+<h1> tag text (collection title).
+
+<h2> tag text near the top.
+
+Any large text or banner section containing “collection”, “shop”, or similar keywords.
+
+Example: if the page header says “Summer Essentials”, save "Summer Essentials" as the product_name.
+
+URL & Meta Indicators:
+
+If the URL or meta tags contain /collections/, /shop/, /store/, /category/, or “product.group”, that should also trigger collection classification.
+
+Final Classification Logic:
+
+If any two of the following are true —
+(a) 5+ product-like links detected,
+(b) 2+ collection-related keywords found,
+(c) grid/gallery layout classes exist,
+(d) URL or meta collection indicators present —
+then set page_type = "collection_page".
+
+Use the extracted header or top-level section title as the product_name.
+
+Database Behavior:
+
+Always save these collection ads instead of skipping them.
+
+Include both the product_name (derived from the header or title text) and the page_type = "collection_page".
+
+This change ensures that collection and category pages are recognized correctly, classified accurately, and saved with meaningful titles instead of “N/A”.
