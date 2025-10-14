@@ -325,19 +325,24 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                 except:
                     continue
 
-        # Detect page type (product, quiz, or collection)
+        # Detect page type (product, advertorial, quiz, or collection)
         from app.workers.quiz_detector import detect_page_type
         page_type = "product_page"  # default
-        collection_title = ""
+        extra_info = ""  # collection title or advertorial headline
         
         if html_content:
             try:
-                page_type, collection_title, _ = detect_page_type(url, html_content)
+                page_type, extra_info, _ = detect_page_type(url, html_content)
                 
                 # For collection pages, use collection title as product name if no product name found
-                if page_type == "collection_page" and collection_title and not product_name:
-                    product_name = collection_title
-                    print(f"📦 Collection Page Detected: '{collection_title}' - {url}")
+                if page_type == "collection_page" and extra_info and not product_name:
+                    product_name = extra_info
+                    print(f"📦 Collection Page Detected: '{extra_info}' - {url}")
+                
+                # For advertorial pages, ALWAYS use headline as product name
+                elif page_type == "advertorial_page" and extra_info:
+                    product_name = extra_info
+                    print(f"📰 Advertorial Page Detected: '{extra_info}' - {url}")
             except:
                 pass  # Keep default if detection fails
         
