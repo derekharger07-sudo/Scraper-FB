@@ -345,9 +345,24 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                         print(f"📰 Advertorial Page Detected (no headline extracted) - {url}")
                 
                 # For collection pages, use collection title as product name if no product name found
-                elif page_type == "collection_page" and extra_info and not product_name:
-                    product_name = extra_info
-                    print(f"📦 Collection Page Detected: '{extra_info}' - {url}")
+                elif page_type == "collection_page":
+                    if extra_info and not product_name:
+                        product_name = extra_info
+                        print(f"📦 Collection Page Detected: '{extra_info}' - {url}")
+                
+                # For product pages, if no product name was extracted, use fallback
+                elif page_type == "product_page" and not product_name:
+                    # Try to extract from URL (e.g., /products/product-name)
+                    from urllib.parse import urlparse
+                    parsed = urlparse(ad["landing_url"])
+                    path_parts = [p for p in parsed.path.split('/') if p]
+                    
+                    # Common patterns: /products/name, /p/name, /item/name
+                    if len(path_parts) >= 2 and path_parts[0] in ['products', 'product', 'p', 'item', 'items']:
+                        product_slug = path_parts[-1]
+                        # Convert slug to readable name (replace hyphens/underscores with spaces, capitalize)
+                        product_name = product_slug.replace('-', ' ').replace('_', ' ').title()
+                        print(f"🔄 Extracted product name from URL: '{product_name}'")
             except:
                 pass  # Keep default if detection fails
         
