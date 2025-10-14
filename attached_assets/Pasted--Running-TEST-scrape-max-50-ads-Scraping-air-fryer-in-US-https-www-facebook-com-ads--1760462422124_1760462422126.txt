@@ -1,0 +1,115 @@
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'air fryer' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=air fryer
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'fleece lined leggings' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=fleece lined leggings
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'acne patches' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=acne patches
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'teeth whitening kit' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=teeth whitening kit
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'cat water fountain' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=cat water fountain
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'pre workout' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=pre workout
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'vegetable chopper' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=vegetable chopper
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'retinol serum' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=retinol serum
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'massage gun' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=massage gun
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'collagen gummies' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=collagen gummies
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'leggings' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=leggings
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'protein powder' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=protein powder
+✅ Images loaded, ads should be visible
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'yoga pants' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=yoga pants
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'shapewear' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=shapewear
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'sleep gummies' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=sleep gummies
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'self cleaning litter box' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=self cleaning litter box
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'hair growth oil' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=hair growth oil
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'sports bra' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=sports bra
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping '40oz tumbler' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=40oz tumbler
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'humidifier' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=humidifier
+✅ Images loaded, ads should be visible
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'vitamin c serum' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=vitamin c serum
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'sunscreen spf 50' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=sunscreen spf 50
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'lash serum' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=lash serum
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'led face mask' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=led face mask
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'shower head high pressure' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=shower head high pressure
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'water bottle' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=water bottle
+✅ Images loaded, ads should be visible
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'baby carrier' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=baby carrier
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no product name found for https://skinethis.com/products/jiyu-korean-skincare-anti-aging-dark-spot-wrinkle-minimizing-toner-pads-with-centella-asiatica-snail-mucin-niacinamide
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no product name found for https://us.crzyoga.com/collections/leggings?fb=r583f28pu1__Legend%20Green&usf_take=200&usf_view=grid
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no landing URL
+✅ Images loaded, ads should be visible
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'white noise machine' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=white noise machine
+✅ Images loaded, ads should be visible
+⚠️ No images found, continuing...
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'wireless earbuds' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=wireless earbuds
+⏭️ Skipping ad - no product name found for https://skketystudio.myshopify.com/products/portable-fascia-gun-vibration-massage-gun-for-body-neck-back-deep-muscle-relaxation-fitness-slimming-one-head
+✅ Images loaded, ads should be visible
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'silk pillowcase' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=silk pillowcase
+✅ Images loaded, ads should be visible
+🚀 Running TEST scrape (max 50 ads)
+
+🌍 Scraping 'resistance bands' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=resistance bands
+⚠️ No images found, continuing...
+⏭️ No new ads found, moving to next query
+📥 Scraping complete for this query — saved 0 ads (total 0)
