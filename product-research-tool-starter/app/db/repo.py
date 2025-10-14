@@ -4,6 +4,13 @@ from sqlmodel import SQLModel, create_engine, Session, select
 from sqlalchemy import text  # ✅ NEW: Import for SQL query
 from app.db.models import AdCreative, OpportunityCard
 
+# Load .env file if running locally (for connecting local scraper to Replit database)
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass  # dotenv not required in Replit
+
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///dev.db")
 engine = create_engine(DATABASE_URL, echo=False)
 
