@@ -1,0 +1,45 @@
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+⚠️ No images found, continuing...
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+⚠️ No product name extracted (might be collection/category page)
+⚠️ No product name extracted (might be collection/category page)
+✅ Images loaded, ads should be visible
+[Debug] Added Basic Auth header
+[Debug] SpyFu API for plantpeople.co: Status 200
+[Debug] Raw response: {"resultCount":1,"domain":"plantpeople.co","results":[{"searchMonth":7,"searchYear":2018,"averageOrganicRank":29.0,"monthlyPaidClicks":0.00,"averageAdRank":0,"totalOrganicResults":4,"monthlyBudget":0,"monthlyOrganicValue":0,"totalAdsPurchased":0,"monthlyOrganicClicks":0,"strength":0,"totalInverseRank":22},{"searchMonth":8,"searchYear":2018,"averageOrganicRank":14.3,"monthlyPaidClicks":0.00,"averageAdRank":0,"totalOrganicResults":12,"monthlyBudget":0,"monthlyOrganicValue":0,"totalAdsPurchased":0,...
+📊 SpyFu: plantpeople.co → 1,588 SEO clicks (low tier) → 134,980 est. visits
+✅ Images loaded, ads should be visible
+⚠️ No product name extracted (might be collection/category page)
+⚠️ No product name extracted (might be collection/category page)
+🚫 Spam keyword in advertiser name: Lunar Lifts Nutrition - skipping
+⚠️ No product name extracted (might be collection/category page)
+⚠️ No product name extracted (might be collection/category page)
+🚫 Spam detected in caption (found: heir) - skipping
+⚠️ No product name extracted (might be collection/category page)
+⚠️ No product name extracted (might be collection/category page)
+⚠️ No product name extracted (might be collection/category page)
+⚠️ No product name extracted (might be collection/category page)
+⚠️ No product name extracted (might be collection/category page)
+⚠️ No product name extracted (might be collection/category page)
+🚫 Spam keyword in advertiser name: Indulge in story - skipping
+⚠️ No product name extracted (might be collection/category page)
+✨ Spark Ad detected (Instagram) - skipping traffic lookup
+⚠️ No product name extracted (might be collection/category page)
+⚠️ No product name extracted (might be collection/category page)
+⚠️ No product name extracted (might be collection/category page)
+🚫 Spam keyword in advertiser name: Story Spire - skipping
+⚠️ No product name extracted (might be collection/category page)
+🚫 Spam detected in caption (found: mate) - skipping
+⚠️ No product name extracted (might be collection/category page)
+⚠️ No product name extracted (might be collection/category page)
+⚠️ No product name extracted (might be collection/category page)
+⚠️ No product name extracted (might be collection/category page)
+⚠️ No product name extracted (might be collection/category page)
+⚠️ No product name extracted (might be collection/category page)
+⚠️ No product name extracted (might be collection/category page)
+🚫 Spam detected in caption (found: breed) - skipping
+⚠️ No product name extracted (might be collection/category page)
+⚠️ No product name extracted (might be collection/category page)
+[Debug] Added Basic Auth header
