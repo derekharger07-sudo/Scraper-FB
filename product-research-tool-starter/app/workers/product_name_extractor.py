@@ -298,10 +298,10 @@ class ProductNameExtractor:
         
         # Visible text phrases that indicate a quiz/survey (specific multi-word phrases only)
         visible_phrases = [
-            "take our quiz", "find your plan", "find your type", "personalized plan",
-            "your results", "start quiz", "calculate your", "step 1 of",
-            "next question", "discover your", "take the quiz",
-            "start assessment", "get your results", "which type are you",
+            "take our quiz", "personalized plan",
+            "start quiz", "calculate your", "step 1 of",
+            "next question", "take the quiz",
+            "start assessment", "which type are you",
             "answer questions", "custom plan", "find your match",
             "start the quiz", "quiz results", "assessment results"
         ]
@@ -324,7 +324,7 @@ class ProductNameExtractor:
         has_progress = any(indicator in html_lower for indicator in progress_indicators)
         
         # Navigation buttons - check for quiz-specific combinations, not generic "next"/"continue"
-        nav_buttons = ["submit answers", "get results", "next question", "view results"]
+        nav_buttons = ["submit answers", "next question"]
         has_nav_buttons = any(btn in html_lower for btn in nav_buttons)
         
         # Trigger if 3+ form inputs AND (progress indicators OR nav buttons)
