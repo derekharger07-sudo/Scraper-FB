@@ -692,7 +692,9 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                 if product_price:
                                     print(f"💰 Price: {product_price}")
                             except Exception as e:
+                                import traceback
                                 print(f"⚠️ Product extraction failed for {ad.get('landing_url')}: {e}")
+                                print(f"⚠️ Full traceback: {traceback.format_exc()}")
                                 print(f"⏭️ Skipping ad - product extraction error")
                                 continue
                         else:
