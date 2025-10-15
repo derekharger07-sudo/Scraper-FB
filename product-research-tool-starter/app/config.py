@@ -5,6 +5,9 @@ import os
 # Set CHROMIUM_BIN env variable to override if needed
 CHROMIUM_BIN = os.getenv("CHROMIUM_BIN", None)  # None = use Playwright default
 
+# Page loading configuration
+PAGE_TIMEOUT = int(os.getenv("PAGE_TIMEOUT", "20000"))  # 20 seconds default
+
 # Database configuration
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///dev.db")
 

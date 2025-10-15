@@ -162,130 +162,170 @@ async def click_all_see_more(page: Page) -> int:
 async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[str], Optional[str], Optional[str], Optional[str]]:
     """Extract product name, HTML, price, and page type from a given URL.
     
+    Optimized with:
+    - Configurable 20s timeout (PAGE_TIMEOUT env var)
+    - Resource blocking (images, fonts, media)
+    - Automatic retry on failure
+    - DOMContentLoaded for faster loading
+    
     Returns:
         Tuple of (product_name, html_content, product_price, page_type)
     """
     if not url or "facebook.com" in url:
         return None, None, None, None
 
+    from app.config import PAGE_TIMEOUT
+    import time
+    import re
+    
     new_page = None
-    try:
-        new_page = await page.context.new_page()
-        await new_page.goto(url, wait_until="domcontentloaded", timeout=8000)
-        
-        # Get HTML content for platform detection
-        html_content = await new_page.content()
-
-        # 🚀 Enhanced Product Name Extraction
-        from app.workers.product_name_extractor import ProductNameExtractor
-        product_name = await ProductNameExtractor.extract(new_page, url)
-
-        # Extract product price
-        import re
-        
-        # First, try to detect currency from page
-        detected_currency = "USD"
-        currency_symbol = "$"
+    max_attempts = 2
+    start_time = time.time()
+    
+    for attempt in range(1, max_attempts + 1):
         try:
-            # Check meta tags
-            currency_meta = await new_page.query_selector("meta[property='og:price:currency'], meta[property='product:price:currency']")
-            if currency_meta:
-                detected_currency = await currency_meta.get_attribute("content")
-            else:
-                # Check Shopify
-                detected_currency = await new_page.evaluate("() => window.Shopify?.currency?.active || 'USD'")
-        except:
-            pass
-        
-        # Map currency to symbol
-        currency_symbols = {"USD": "$", "EUR": "€", "GBP": "£", "CAD": "$", "AUD": "$", "JPY": "¥", "CHF": "CHF"}
-        currency_symbol = currency_symbols.get(detected_currency, "$")
-        
-        price_selectors = [
-            ".product-price",
-            ".price",
-            "[class*='price']",
-            "[data-price]",
-            "meta[property='og:price:amount']",
-            "meta[property='product:price:amount']",
-            "span[class*='Price']",
-            "div[class*='price']",
-        ]
-        
-        product_price = None
-        
-        # Try meta tags first (most reliable)
-        for meta_sel in ["meta[property='og:price:amount']", "meta[property='product:price:amount']"]:
+            start_time = time.time()
+            
+            # Create new page with resource blocking
+            new_page = await page.context.new_page()
+            
+            # 🚀 Block heavy resources to speed up loading
+            await new_page.route("**/*", lambda route: (
+                route.abort() if route.request.resource_type in ["image", "font", "media", "stylesheet"]
+                else route.continue_()
+            ))
+            
+            # Navigate with DOMContentLoaded (faster than 'load')
+            await new_page.goto(url, wait_until="domcontentloaded", timeout=PAGE_TIMEOUT)
+            
+            elapsed = time.time() - start_time
+            if attempt > 1:
+                print(f"  ✓ Loaded in {elapsed:.1f}s (retry {attempt}/{max_attempts})")
+            
+            # Get HTML content for platform detection
+            html_content = await new_page.content()
+
+            # 🚀 Enhanced Product Name Extraction
+            from app.workers.product_name_extractor import ProductNameExtractor
+            product_name = await ProductNameExtractor.extract(new_page, url)
+
+            # Extract product price
+            detected_currency = "USD"
+            currency_symbol = "$"
             try:
-                el = await new_page.query_selector(meta_sel)
-                if el:
-                    amount = await el.get_attribute("content")
-                    if amount:
-                        product_price = f"{currency_symbol}{amount}"
-                        break
-            except:
-                continue
-        
-        # Try Shopify-specific JavaScript
-        if not product_price:
-            try:
-                product_price = await new_page.evaluate(
-                    """() => {
-                        const price = window.ShopifyAnalytics?.meta?.product?.price;
-                        const currency = window.Shopify?.currency?.active || 'USD';
-                        const symbols = {USD: '$', EUR: '€', GBP: '£', CAD: '$', AUD: '$', JPY: '¥'};
-                        const symbol = symbols[currency] || '$';
-                        return price ? `${symbol}${(price / 100).toFixed(2)}` : null;
-                    }"""
-                )
+                # Check meta tags
+                currency_meta = await new_page.query_selector("meta[property='og:price:currency'], meta[property='product:price:currency']")
+                if currency_meta:
+                    detected_currency = await currency_meta.get_attribute("content")
+                else:
+                    # Check Shopify
+                    detected_currency = await new_page.evaluate("() => window.Shopify?.currency?.active || 'USD'")
             except:
                 pass
-        
-        # Try DOM selectors
-        if not product_price:
-            for sel in price_selectors:
+            
+            # Map currency to symbol
+            currency_symbols = {"USD": "$", "EUR": "€", "GBP": "£", "CAD": "$", "AUD": "$", "JPY": "¥", "CHF": "CHF"}
+            currency_symbol = currency_symbols.get(detected_currency or "USD", "$")
+            
+            price_selectors = [
+                ".product-price",
+                ".price",
+                "[class*='price']",
+                "[data-price]",
+                "meta[property='og:price:amount']",
+                "meta[property='product:price:amount']",
+                "span[class*='Price']",
+                "div[class*='price']",
+            ]
+            
+            product_price = None
+            
+            # Try meta tags first (most reliable)
+            for meta_sel in ["meta[property='og:price:amount']", "meta[property='product:price:amount']"]:
                 try:
-                    el = await new_page.query_selector(sel)
+                    el = await new_page.query_selector(meta_sel)
                     if el:
-                        if "data-price" in sel:
-                            price_data = await el.get_attribute("data-price")
-                            # Assume cents for integer values (Shopify standard)
-                            if price_data and re.match(r'^\d+$', price_data):
-                                price_cents = int(price_data)
-                                product_price = f"{currency_symbol}{price_cents / 100:.2f}"
-                                break
-                        else:
-                            text = (await el.text_content() or "").strip()
-                            # Look for price with currency symbol (leading or trailing)
-                            # Matches: $59, $59.99, $1,099.00, €45, £23.50, 59,99€
-                            price_match = re.search(r'([$€£¥]\s*[\d,.]+|\d[\d,.]+\s*[$€£¥])', text)
-                            if price_match:
-                                product_price = price_match.group(1).strip()
-                                break
-                            # Try without currency symbol (fallback with detected currency)
-                            price_match = re.search(r'(\d{1,3}(?:[,.\s]\d{3})*(?:[.,]\d{2})?)', text)
-                            if price_match and len(text) < 50:
-                                product_price = f"{currency_symbol}{price_match.group(1)}"
-                                break
+                        amount = await el.get_attribute("content")
+                        if amount:
+                            product_price = f"{currency_symbol}{amount}"
+                            break
                 except:
                     continue
+            
+            # Try Shopify-specific JavaScript
+            if not product_price:
+                try:
+                    product_price = await new_page.evaluate(
+                        """() => {
+                            const price = window.ShopifyAnalytics?.meta?.product?.price;
+                            const currency = window.Shopify?.currency?.active || 'USD';
+                            const symbols = {USD: '$', EUR: '€', GBP: '£', CAD: '$', AUD: '$', JPY: '¥'};
+                            const symbol = symbols[currency] || '$';
+                            return price ? `${symbol}${(price / 100).toFixed(2)}` : null;
+                        }"""
+                    )
+                except:
+                    pass
+            
+            # Try DOM selectors
+            if not product_price:
+                for sel in price_selectors:
+                    try:
+                        el = await new_page.query_selector(sel)
+                        if el:
+                            if "data-price" in sel:
+                                price_data = await el.get_attribute("data-price")
+                                # Assume cents for integer values (Shopify standard)
+                                if price_data and re.match(r'^\d+$', price_data):
+                                    price_cents = int(price_data)
+                                    product_price = f"{currency_symbol}{price_cents / 100:.2f}"
+                                    break
+                            else:
+                                text = (await el.text_content() or "").strip()
+                                # Look for price with currency symbol (leading or trailing)
+                                # Matches: $59, $59.99, $1,099.00, €45, £23.50, 59,99€
+                                price_match = re.search(r'([$€£¥]\s*[\d,.]+|\d[\d,.]+\s*[$€£¥])', text)
+                                if price_match:
+                                    product_price = price_match.group(1).strip()
+                                    break
+                                # Try without currency symbol (fallback with detected currency)
+                                price_match = re.search(r'(\d{1,3}(?:[,.\s]\d{3})*(?:[.,]\d{2})?)', text)
+                                if price_match and len(text) < 50:
+                                    product_price = f"{currency_symbol}{price_match.group(1)}"
+                                    break
+                    except:
+                        continue
 
-        # Detect quiz/funnel page type
-        from app.workers.quiz_detector import detect_quiz_page
-        page_type = "product_page"  # default
-        if html_content:
-            try:
-                is_quiz, page_type, _ = detect_quiz_page(url, html_content)
-            except:
-                pass  # Keep default if detection fails
-        
-        await new_page.close()
-        return product_name, html_content, product_price, page_type
-
-    except Exception:
-        if new_page:
+            # Detect quiz/funnel page type
+            from app.workers.quiz_detector import detect_quiz_page
+            page_type = "product_page"  # default
+            if html_content:
+                try:
+                    is_quiz, page_type, _ = detect_quiz_page(url, html_content)
+                except:
+                    pass  # Keep default if detection fails
+            
             await new_page.close()
-        return None, None, None, None
+            return product_name, html_content, product_price, page_type
+
+        except Exception as e:
+            elapsed = time.time() - start_time
+            
+            if new_page:
+                await new_page.close()
+                new_page = None
+            
+            # Retry on first failure
+            if attempt < max_attempts:
+                print(f"  ⚠️ Extraction error (attempt {attempt}/{max_attempts}, {elapsed:.1f}s): {str(e)[:50]}")
+                await asyncio.sleep(1.5)  # Brief pause before retry
+                continue
+            else:
+                # Final failure after all retries
+                print(f"  ❌ Extraction failed after {max_attempts} attempts ({elapsed:.1f}s)")
+                return None, None, None, None
+    
+    return None, None, None, None
 
 # ---------- extraction ----------
 async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:

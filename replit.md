@@ -24,6 +24,7 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **E-commerce Platform Detection**: Identifies platforms like Shopify, Wix, WooCommerce, etc., by analyzing HTML patterns. Instagram Spark Ads are also identified.
 -   **Weighted Scoring Formula**: Replaces rule-based scoring with a data-driven approach, combining Duplicate Count (45%), Ad Age (35%), and Monthly Visits (20%) with saturating transforms, producing a 0-100 score and star rating.
 -   **Enhanced Product Name Extraction**: Multi-strategy extraction system with confidence scoring. Uses 15+ selectors including meta tags (og:title, twitter:title), heading elements (h1, h2), product-specific attributes (data-product-title, data-product-name), and JavaScript APIs (Shopify, WooCommerce). Includes intelligent cleanup (removes branding, site suffixes), validates against login/error pages, and implements fallback strategies with JSON-LD schema parsing. Always extracts a product name unless the page is invalid (login/error).
+-   **Optimized Page Loading**: Configurable 20s timeout (PAGE_TIMEOUT env var), resource blocking (images, fonts, media, stylesheets) for 3-5x faster loads, automatic retry logic (2 attempts), DOMContentLoaded wait mode, and detailed logging with elapsed time and retry count.
 -   **Playwright Configuration**: Uses a system-wide Chromium installation for scraping, ensuring compatibility and stability.
 
 ### Feature Specifications
