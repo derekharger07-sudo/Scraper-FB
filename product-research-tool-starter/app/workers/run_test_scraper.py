@@ -171,17 +171,19 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
     new_page = None
     try:
         new_page = await page.context.new_page()
-        await new_page.goto(url, wait_until="domcontentloaded", timeout=8000)
+        
+        # Increased timeout for slow pages (was 8s, now 20s)
+        await new_page.goto(url, wait_until="domcontentloaded", timeout=20000)
         
         # Wait for page to fully load (including async content like React/Shopify)
         try:
-            await new_page.wait_for_load_state("networkidle", timeout=10000)
+            await new_page.wait_for_load_state("networkidle", timeout=8000)
         except:
             pass  # Continue if timeout - page might still be usable
         
         # Wait for at least one product name element to appear
         try:
-            await new_page.wait_for_selector("h1, [itemprop='name'], meta[property='og:title']", timeout=3000)
+            await new_page.wait_for_selector("h1, h2, h3, h4, [itemprop='name'], meta[property='og:title']", timeout=5000)
         except:
             pass  # Continue even if no selector found
         

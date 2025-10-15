@@ -1,0 +1,88 @@
+all log:
+  - navigating to "https://elliosa.com/collections/all
+⏭️ Skipping ad - no product name found for https://elliosa.com/collections/all-grip-socks
+⚠️ Extraction error for https://adorellaboutique.com/products/viral-bbl-mid-low-rise-jeans-copy: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://adorellaboutique.com/produc⚠️ Extraction error for https://www.fixbt.com/market/goodnovel/1?lpid=32443&adset_name=%7B%7Badset.name%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D&ad_name=%7B%7Bad.name%7D%7D&placement=%7B%7Bplacement%7D%7D: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://www.fixbt.com/market/goodno
+
+⚠️ Extraction error for https://goto.walmart.com/c/3006986/3283589/9383?sharedid=WMT_FY26_Q3Q4_GHK_Holiday_M_Cargo_Pants_01&u=https%3A%2F%2Fwww.walmart.com%2Fip%2FFA-CARGO-PANT%2F15401457918: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://goto.walmart.com/c/3006986/
+⏭️ Skipping ad - no product name found for https://goto.walmart.com/c/3006986/3283589/9383?sharedid=WMT_FY26_Q3Q4_GHK_Holiday_M_Cargo_Pants_01&u=https%3A%2F%2Fwww.walmart.com%2Fip%2FFA-CARGO-PANT%2F15401457918
+⚠️ Extraction error for https://www.popilush.com/collections/new?handles=shapewear-off-shoulder-shine-ruched-sculpting-maxi-dress%2Cbuilt-in-shapewear-deep-v-neck-twisted-shine-maxi-dress%2Cbuilt-in-shapewear-slip-shine-maxi-dress%2Cshapewear-convertible-shine-sculpting-mermaid-dress: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://www.popilush.com/collection
+⏭️ Skipping ad - no product name found for https://www.popilush.com/collections/new?handles=shapewear-off-shoulder-shine-ruched-sculpting-maxi-dress%2Cbuilt-in-shapewear-deep-v-neck-twisted-shine-maxi-dress%2Cbuilt-in-shapewear-slip-shine-maxi-dress%2Cshapewear-convertible-shine-sculpting-mermaid-dress
+⏭️ Skipping ad - no product name found for https://adorellaboutique.com/products/viral-bbl-mid-low-rise-jeans-copy
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no product name found for https://www.fixbt.com/market/goodnovel/1?lpid=32443&adset_name=%7B%7Badset.name%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D&ad_name=%7B%7Bad.name%7D%7D&placement=%7B%7Bplacement%7D%7D
+⚠️ Extraction error for https://morenzio.com/collections/spring-sale: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://morenzio.com/collections/sp
+⏭️ Skipping ad - no product name found for https://morenzio.com/collections/spring-sale
+⚠️ Extraction error for https://litter-robot.com/: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://litter-robot.com/", waiting
+⏭️ Skipping ad - no product name found for https://litter-robot.com/
+⚠️ Extraction error for https://walking.yoga/start?qz=wy1&locale=EN_US: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://walking.yoga/start?qz=wy1&l
+⏭️ Skipping ad - no product name found for https://walking.yoga/start?qz=wy1&locale=EN_US
+⚠️ Extraction error for https://www.natefrankheatingandcooling.com/contact: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://www.natefrankheatingandcool
+⏭️ Skipping ad - no product name found for https://www.natefrankheatingandcooling.com/contact
+⚠️ Extraction error for https://alpinetrailgear.com/products/military-grade-tactical-no-pull-harness-v4: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://alpinetrailgear.com/product
+⏭️ Skipping ad - no product name found for https://alpinetrailgear.com/products/military-grade-tactical-no-pull-harness-v4
+⚠️ Extraction error for https://www.fixbv.com/market/goodnovel/1?lpid=28916&adset_name=%7B%7Badset.name%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D&ad_name=%7B%7Bad.name%7D%7D&placement=%7B%7Bplacement%7D%7D: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://www.fixbv.com/market/goodno
+⏭️ Skipping ad - no product name found for https://www.fixbv.com/market/goodnovel/1?lpid=28916&adset_name=%7B%7Badset.name%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D&ad_name=%7B%7Bad.name%7D%7D&placement=%7B%7Bplacement%7D%7D
+⚠️ Extraction error for https://rootcozy.com/products/hair-growth-serum-roll-on-25-ml: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://rootcozy.com/products/hair-
+⚠️ Extraction error for https://latest.blissy.com/target: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://latest.blissy.com/target",
+⏭️ Skipping ad - no product name found for https://latest.blissy.com/target
+⚠️ Extraction error for https://www.shotofjoy-soj.com/alcohol-alternative-gummies-150525: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://www.shotofjoy-soj.com/alcoh
+⏭️ Skipping ad - no product name found for https://www.shotofjoy-soj.com/alcohol-alternative-gummies-150525
+⚠️ Extraction error for https://beokn.com/market/goodnovel/1?lpid=21308&adset_name=%7B%7Badset.name%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D&ad_name=%7B%7Bad.name%7D%7D&placement=%7B%7Bplacement%7D%7D: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://beokn.com/market/goodnovel/
+⏭️ Skipping ad - no product name found for https://beokn.com/market/goodnovel/1?lpid=21308&adset_name=%7B%7Badset.name%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D&ad_name=%7B%7Bad.name%7D%7D&placement=%7B%7Bplacement%7D%7D
+⏭️ Skipping ad - no product name found for https://rootcozy.com/products/hair-growth-serum-roll-on-25-ml
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+⚠️ Extraction error for https://yamaheat.com/products/yamaheat%E2%84%A2-heated-relaxation-blanket: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://yamaheat.com/products/yamah
+⏭️ Skipping ad - no product name found for https://yamaheat.com/products/yamaheat%E2%84%A2-heated-relaxation-blanket
+
+🎯 TEST complete — scraped 0 ads total!
+2025-10-14 17:39:09,894 - worker_1 - ERROR - ??? Error processing 'fleece lined leggings': Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=fleece%20lined%20leggings", waiting until "domcontentloaded"
+
+2025-10-14 17:39:09,903 - worker_1 - INFO - Processing keyword: 'retinol serum'
+2025-10-14 17:39:10,059 - worker_2 - ERROR - ??? Error processing 'protein powder': Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=protein%20powder", waiting until "domcontentloaded"
+
+2025-10-14 17:39:10,061 - worker_2 - INFO - Processing keyword: 'yoga mat'
+⚠️ Extraction error for https://vertesupport.com/products/universal-hunchback-corrector: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://vertesupport.com/products/u
+⏭️ Skipping ad - no product name found for https://vertesupport.com/products/universal-hunchback-corrector
+⚠️ Extraction error for https://www.popilush.com/products/seamless-square-neck-one-piece-sport-jumpsuit?variant=42678909010096: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://www.popilush.com/products/s
+⏭️ Skipping ad - no product name found for https://www.popilush.com/products/seamless-square-neck-one-piece-sport-jumpsuit?variant=42678909010096
