@@ -177,51 +177,128 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
         # Get HTML content for platform detection
         html_content = await new_page.content()
 
-        # Extract product name - comprehensive selector list
-        name_selectors = [
-            "h1.product-title",
-            "h1.product__title",
-            ".product-title",
-            ".product__title", 
-            ".product-name",
-            "[data-product-title]",
-            "[itemprop='name']",
-            "h1",
-            "h2",  # Some sites use h2 for product names
-            "h3",  # Backup heading
-            "h4",  # Backup heading (Giftuts uses this)
-            "meta[property='og:title']",
-            "meta[name='title']",
-            "meta[name='og:title']",
-        ]
-
-        product_name = None
-        for sel in name_selectors:
-            try:
-                if "meta" in sel:
-                    el = await new_page.query_selector(sel)
-                    if el:
-                        content = await el.get_attribute("content")
-                        if content and 3 < len(content) < 120:
-                            product_name = content.strip()
-                            break
-                else:
-                    el = await new_page.query_selector(sel)
-                    if el:
-                        text = (await el.text_content() or "").strip()
-                        if 3 < len(text) < 120:
-                            product_name = text
-                            break
-            except:
-                continue
-
-        # Last resort: page title
-        if not product_name:
+        # Systematic product name extraction with confidence scoring
+        candidates = []
+        
+        # Priority 1: H1 tag (highest confidence)
+        try:
+            h1 = await new_page.query_selector("h1")
+            if h1:
+                text = (await h1.text_content() or "").strip()
+                if text and 3 < len(text) < 150:
+                    candidates.append(("h1", text, 100))
+        except:
+            pass
+        
+        # Priority 2: Meta og:title (high confidence)
+        try:
+            og_title = await new_page.query_selector("meta[property='og:title']")
+            if og_title:
+                content = await og_title.get_attribute("content")
+                if content and 3 < len(content) < 150:
+                    candidates.append(("og:title", content.strip(), 90))
+        except:
+            pass
+        
+        # Priority 3: Meta name title
+        try:
+            meta_title = await new_page.query_selector("meta[name='title']")
+            if meta_title:
+                content = await meta_title.get_attribute("content")
+                if content and 3 < len(content) < 150:
+                    candidates.append(("meta_title", content.strip(), 85))
+        except:
+            pass
+        
+        # Priority 4: Twitter title
+        try:
+            twitter = await new_page.query_selector("meta[name='twitter:title']")
+            if twitter:
+                content = await twitter.get_attribute("content")
+                if content and 3 < len(content) < 150:
+                    candidates.append(("twitter:title", content.strip(), 85))
+        except:
+            pass
+        
+        # Priority 5: Itemprop name
+        try:
+            itemprop = await new_page.query_selector("[itemprop='name']")
+            if itemprop:
+                text = (await itemprop.text_content() or "").strip()
+                if text and 3 < len(text) < 150:
+                    candidates.append(("itemprop", text, 80))
+        except:
+            pass
+        
+        # Priority 6: Page title tag (medium confidence)
+        try:
             title_el = await new_page.query_selector("title")
             if title_el:
-                title_text = (await title_el.text_content() or "").strip()
-                if title_text and len(title_text) < 120:
-                    product_name = title_text
+                text = (await title_el.text_content() or "").strip()
+                if text and 3 < len(text) < 150:
+                    candidates.append(("title", text, 70))
+        except:
+            pass
+        
+        # Priority 7: Attribute-based selectors
+        attr_selectors = [
+            "[data-product-title]",
+            "[data-product-name]", 
+            ".product-title",
+            ".product__title",
+            ".product-name",
+            ".productHeading"
+        ]
+        for sel in attr_selectors:
+            try:
+                el = await new_page.query_selector(sel)
+                if el:
+                    if "data-" in sel:
+                        text = await el.get_attribute(sel.split("[")[1].split("]")[0])
+                        if not text:
+                            text = (await el.text_content() or "").strip()
+                    else:
+                        text = (await el.text_content() or "").strip()
+                    if text and 3 < len(text) < 150:
+                        candidates.append((sel, text.strip(), 60))
+                        break
+            except:
+                continue
+        
+        # Priority 8: Backup headings (h2, h3)
+        for heading in ["h2", "h3"]:
+            try:
+                el = await new_page.query_selector(heading)
+                if el:
+                    text = (await el.text_content() or "").strip()
+                    if text and 3 < len(text) < 150:
+                        candidates.append((heading, text, 50))
+                        break
+            except:
+                continue
+        
+        # Select highest confidence candidate
+        product_name = None
+        if candidates:
+            candidates.sort(key=lambda x: x[2], reverse=True)
+            product_name = candidates[0][1]
+        
+        # Cleanup: Remove branding and extra characters
+        if product_name:
+            import re
+            # Remove common branding suffixes
+            branding_patterns = [
+                r'\s*[|–-]\s*Official Site.*$',
+                r'\s*[|–-]\s*Buy Now.*$',
+                r'\s*[|–-]\s*Shop.*$',
+                r'\s*[|–-]\s*[A-Z][a-zA-Z\s]+$',  # Brand name at end
+            ]
+            for pattern in branding_patterns:
+                product_name = re.sub(pattern, '', product_name, flags=re.IGNORECASE)
+            
+            # Clean whitespace and special chars
+            product_name = re.sub(r'\s+', ' ', product_name).strip()
+            product_name = product_name[:100]  # Max 100 chars
 
         # Filter out login/error pages (Instagram login, Facebook login, error pages, etc.)
         if product_name:
@@ -338,19 +415,34 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                 except:
                     continue
 
-        # Simple URL-based product name fallback if needed
+        # FINAL FALLBACK: Ensure we NEVER return None
         page_type = "product_page"  # default
         
         if not product_name:
+            # Try URL-based extraction
             from urllib.parse import urlparse
             parsed = urlparse(url)
             path_parts = [p for p in parsed.path.split('/') if p]
             
             # Common patterns: /products/name, /p/name, /item/name
             if len(path_parts) >= 2 and path_parts[0] in ['products', 'product', 'p', 'item', 'items']:
-                product_slug = path_parts[-1]
+                product_slug = path_parts[-1].split('?')[0]  # Remove query params
                 product_name = product_slug.replace('-', ' ').replace('_', ' ').title()
                 print(f"🔄 URL Fallback: '{product_name}'")
+            elif len(path_parts) >= 1:
+                # Use last path segment as name
+                product_slug = path_parts[-1].split('?')[0]
+                if product_slug and len(product_slug) > 2:
+                    product_name = product_slug.replace('-', ' ').replace('_', ' ').title()
+                    print(f"🔄 Path Fallback: '{product_name}'")
+        
+        # Absolute last resort: use domain name
+        if not product_name:
+            from urllib.parse import urlparse
+            parsed = urlparse(url)
+            domain = parsed.netloc.replace('www.', '').split('.')[0].title()
+            product_name = f"{domain} Product"
+            print(f"🔄 Domain Fallback: '{product_name}'")
         
         await new_page.close()
         return product_name, html_content, product_price, page_type

@@ -22,7 +22,17 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Product Price Extraction**: Automatically extracts product prices in various formats and currencies.
 -   **E-commerce Platform Detection**: Identifies platforms like Shopify, Wix, WooCommerce, etc., by analyzing HTML patterns. Instagram Spark Ads are also identified.
 -   **Weighted Scoring Formula**: Replaces rule-based scoring with a data-driven approach, combining Duplicate Count (45%), Ad Age (35%), and Monthly Visits (20%) with saturating transforms, producing a 0-100 score and star rating.
--   **Product Name Extraction**: Comprehensive multi-method extraction using 14+ selectors (h1-h4, meta tags, data attributes, itemprop), with generous 20s page load timeout and async content waits (`networkidle` + element wait) for slow-loading SPA/React/Shopify sites. Includes Shopify-specific JavaScript, page title, and URL-based fallback extraction as last resort (e.g., `/products/cool-gadget` → "Cool Gadget"). Smart title filter allows mixed shopping/verification content to prevent false negatives from Cloudflare challenges.
+-   **Product Name Extraction**: Confidence-scored extraction system that **never skips ads** - always extracts a product name. Uses 8-priority detection chain:
+    1. **H1 tag** (100% confidence - most accurate)
+    2. **Meta og:title** (90% confidence)
+    3. **Meta name=title** (85% confidence)
+    4. **Twitter title** (85% confidence)
+    5. **Itemprop name** (80% confidence)
+    6. **Page title tag** (70% confidence)
+    7. **Attribute selectors** (60% confidence - data-product-title, .product-name, etc.)
+    8. **Backup headings** (50% confidence - h2, h3)
+    
+    Automatic cleanup removes branding suffixes ("| Official Site", "– Shop", brand names). Multi-level fallback ensures extraction: URL path → path segment → domain name. Never returns None - guarantees product name for every ad.
 -   **Playwright Configuration**: Uses a system-wide Chromium installation for scraping, ensuring compatibility and stability.
 
 ### Feature Specifications
