@@ -172,20 +172,7 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
     try:
         new_page = await page.context.new_page()
         
-        # Generous timeout for slow/protected pages (30s to handle anti-bot delays)
-        await new_page.goto(url, wait_until="domcontentloaded", timeout=30000)
-        
-        # Wait for page to fully load (including async content like React/Shopify)
-        try:
-            await new_page.wait_for_load_state("networkidle", timeout=8000)
-        except:
-            pass  # Continue if timeout - page might still be usable
-        
-        # Wait for at least one product name element to appear
-        try:
-            await new_page.wait_for_selector("h1, h2, h3, h4, [itemprop='name'], meta[property='og:title']", timeout=5000)
-        except:
-            pass  # Continue even if no selector found
+        await new_page.goto(url, wait_until="domcontentloaded", timeout=8000)
         
         # Get HTML content for platform detection
         html_content = await new_page.content()
@@ -360,44 +347,19 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                 except:
                     continue
 
-        # Detect page type (product, advertorial, quiz, or collection)
-        # Re-capture HTML after waits to get rendered content for quiz detection
-        try:
-            html_content = await new_page.content()
-        except:
-            pass
-        
-        from app.workers.quiz_detector import detect_page_type
+        # Simple URL-based product name fallback if needed
         page_type = "product_page"  # default
-        extra_info = ""  # collection title or advertorial headline
         
-        if html_content:
-            try:
-                page_type, extra_info, _ = detect_page_type(url, html_content)
-                
-                # For advertorial pages, ALWAYS use headline as product name
-                if page_type == "advertorial_page":
-                    product_name = extra_info if extra_info else "Advertorial Content"
-                    print(f"📰 Advertorial: '{product_name}'")
-                
-                # For collection pages, use collection title as product name if no product name found
-                elif page_type == "collection_page" and extra_info and not product_name:
-                    product_name = extra_info
-                    print(f"📦 Collection: '{product_name}'")
-                
-                # For product pages, if no product name was extracted, use URL fallback
-                elif page_type == "product_page" and not product_name:
-                    from urllib.parse import urlparse
-                    parsed = urlparse(url)
-                    path_parts = [p for p in parsed.path.split('/') if p]
-                    
-                    # Common patterns: /products/name, /p/name, /item/name
-                    if len(path_parts) >= 2 and path_parts[0] in ['products', 'product', 'p', 'item', 'items']:
-                        product_slug = path_parts[-1]
-                        product_name = product_slug.replace('-', ' ').replace('_', ' ').title()
-                        print(f"🔄 URL Fallback: '{product_name}'")
-            except:
-                pass  # Keep default if detection fails
+        if not product_name:
+            from urllib.parse import urlparse
+            parsed = urlparse(url)
+            path_parts = [p for p in parsed.path.split('/') if p]
+            
+            # Common patterns: /products/name, /p/name, /item/name
+            if len(path_parts) >= 2 and path_parts[0] in ['products', 'product', 'p', 'item', 'items']:
+                product_slug = path_parts[-1]
+                product_name = product_slug.replace('-', ' ').replace('_', ' ').title()
+                print(f"🔄 URL Fallback: '{product_name}'")
         
         await new_page.close()
         return product_name, html_content, product_price, page_type
