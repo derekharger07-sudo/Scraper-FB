@@ -402,26 +402,7 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                         return false;
                     }
                     
-                    // ✅ Include: Real Facebook ad creatives
-                    const isAdCreative = (
-                        src.includes('fbcdn.net') || 
-                        src.includes('creative') || 
-                        src.includes('/v/t39.')
-                    ) && (
-                        src.endsWith('.jpg') || 
-                        src.endsWith('.jpeg') || 
-                        src.endsWith('.png') || 
-                        src.endsWith('.webp') ||
-                        src.includes('.jpg?') ||
-                        src.includes('.jpeg?') ||
-                        src.includes('.png?') ||
-                        src.includes('.webp?')
-                    ) && (
-                        className.startsWith('x') || 
-                        className.includes('x15mokao')
-                    );
-                    
-                    // ❌ Exclude: Favicons, logos, profile pics, icons
+                    // ❌ Exclude: Favicons, logos, profile pics, icons (CHECK FIRST)
                     const isExcluded = 
                         src.includes('favicon') || 
                         src.includes('logo') || 
@@ -433,12 +414,24 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                         className.includes('profile') ||
                         className.includes('icon');
                     
+                    if (isExcluded) return false;
+                    
                     // Check size (exclude tiny images under 50x50)
                     const width = img.naturalWidth || parseInt(img.getAttribute('width')) || 999;
                     const height = img.naturalHeight || parseInt(img.getAttribute('height')) || 999;
                     const isTooSmall = width < 50 && height < 50;
                     
-                    return isAdCreative && !isExcluded && !isTooSmall;
+                    if (isTooSmall) return false;
+                    
+                    // ✅ Include: Real Facebook ad creatives (prioritize URL patterns)
+                    const hasFacebookCDN = src.includes('fbcdn.net') || src.includes('/v/t39.') || src.includes('creative');
+                    const hasImageExtension = 
+                        src.endsWith('.jpg') || src.endsWith('.jpeg') || src.endsWith('.png') || src.endsWith('.webp') ||
+                        src.includes('.jpg?') || src.includes('.jpeg?') || src.includes('.png?') || src.includes('.webp?');
+                    const hasFacebookClass = className.startsWith('x') || className.includes('x15mokao');
+                    
+                    // Accept if: (Facebook CDN URL + image extension) OR (Facebook class + image extension)
+                    return (hasFacebookCDN && hasImageExtension) || (hasFacebookClass && hasImageExtension);
                 });
                 
                 if (adCreativeImages.length > 0) {
