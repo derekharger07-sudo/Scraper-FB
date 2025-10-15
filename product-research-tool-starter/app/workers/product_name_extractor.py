@@ -69,13 +69,14 @@ class ProductNameExtractor:
     ]
 
     @staticmethod
-    async def extract(page: Page, url: str) -> Optional[str]:
+    async def extract(page: Page, url: str, debug: bool = False) -> Optional[str]:
         """
         Extract product name using multi-strategy approach.
         
         Args:
             page: Playwright page object with loaded content
             url: URL of the page (for context)
+            debug: Enable debug logging
             
         Returns:
             Extracted product name or None if invalid page detected
@@ -97,24 +98,28 @@ class ProductNameExtractor:
                     else:
                         text = (await el.get_attribute(attr_type) or "").strip()
                     
-                    # Validate length
-                    if 3 < len(text) < 150:
+                    # More lenient length validation
+                    if text and len(text) > 2 and len(text) < 200:
                         # Clean the text
                         cleaned = ProductNameExtractor._cleanup_name(text)
                         
-                        # Check if it's a valid product name
-                        if ProductNameExtractor._is_valid_product_name(cleaned):
+                        # More lenient validation
+                        if cleaned and len(cleaned) > 2:
                             if confidence > best_confidence:
                                 best_match = cleaned
                                 best_confidence = confidence
+                                if debug:
+                                    print(f"  ✓ Found via {selector} ({attr_type}): '{cleaned}' (confidence: {confidence})")
                                 # If we found high-confidence match, we can stop
                                 if confidence >= 9:
                                     break
-            except:
+            except Exception as e:
+                if debug:
+                    print(f"  ✗ Error with {selector}: {e}")
                 continue
         
-        # Return if we found a high-confidence match
-        if best_match and best_confidence >= 7:
+        # Return if we found ANY match from primary selectors
+        if best_match and best_confidence >= 6:
             return best_match
         
         # Strategy 2: JavaScript-based extraction (Shopify, etc.)
@@ -205,8 +210,10 @@ class ProductNameExtractor:
             if ProductNameExtractor._is_invalid_page(best_match):
                 print(f"🚫 Detected login/error page: '{best_match}' - returning None")
                 return None
+            return best_match
         
-        return best_match
+        # Last resort: return None (will trigger placeholder in scraper)
+        return None
     
     @staticmethod
     def _cleanup_name(name: str) -> str:

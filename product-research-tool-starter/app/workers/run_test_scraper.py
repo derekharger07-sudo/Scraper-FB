@@ -543,18 +543,22 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                 if page_type == "quiz_page":
                                     print(f"📋 Quiz/Funnel Page Detected: {ad.get('landing_url')}")
                                 
-                                # Skip ad if no product name could be extracted
-                                if not product_name:
-                                    print(f"⏭️ Skipping ad - no product name found for {ad.get('landing_url')}")
-                                    continue
+                                # Skip ONLY if it's a definitive invalid page (login/error)
+                                # Allow ads even without product names (they might be collection pages, etc.)
+                                if product_name:
+                                    print(f"🏷️ Product: {product_name}")
+                                    if product_price:
+                                        print(f"💰 Price: {product_price}")
+                                else:
+                                    # No product name, but don't skip - just log it
+                                    print(f"⚠️ No product name extracted (might be collection/category page)")
+                                    ad["product_name"] = "Unknown Product"  # Placeholder instead of skipping
                                     
-                                print(f"🏷️ Product: {product_name}")
-                                if product_price:
-                                    print(f"💰 Price: {product_price}")
                             except Exception as e:
                                 print(f"⚠️ Product extraction failed for {ad.get('landing_url')}: {e}")
-                                print(f"⏭️ Skipping ad - product extraction error")
-                                continue
+                                # Don't skip - use placeholder
+                                ad["product_name"] = "Extraction Error"
+                                ad["page_type"] = "product_page"
                         else:
                             # Skip ads without landing URLs
                             print(f"⏭️ Skipping ad - no landing URL")

@@ -1,0 +1,25 @@
+🌍 Scraping 'massage gun' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=massage gun
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no landing URL
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no product name found for https://beokn.com/market/goodnovel/1?lpid=21308&adset_name=%7B%7Badset.name%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D&ad_name=%7B%7Bad.name%7D%7D&placement=%7B%7Bplacement%7D%7D
+⏭️ Skipping ad - no product name found for https://www.popilush.com/collections/faux-leather?handles=shapewear-faux-nubuck-bodycon-sculpting-slit-midi-dress%2Clong-sleeve-faux-leather-bolero-jacket
+⏭️ Skipping ad - no product name found for https://thebeardclub.com/collections/beard-growth-kits?code=GROWCLUB25&discount=GROWCLUB25
+⏭️ Skipping ad - no product name found for https://worldbaseball.com/2026-world-baseball-classic-set-to-televise-on-fox-sports-for-second-consecutive-event/
+⏭️ Skipping ad - no product name found for https://walking.yoga/start?qz=wy1&locale=EN_US
+⏭️ Skipping ad - no product name found for https://us.crzyoga.com/collections/leggings?fb=r583f28pu1__Legend%20Green&usf_take=200&usf_view=grid
+⏭️ Skipping ad - no product name found for https://beokn.com/market/goodnovel/1?lpid=21308&adset_name=%7B%7Badset.name%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D&ad_name=%7B%7Bad.name%7D%7D&placement=%7B%7Bplacement%7D%7D
+⏭️ Skipping ad - no product name found for https://www.instagram.com/_u/natamomo18
+⏭️ Skipping ad - no product name found for https://www.theglowcompany.co/products/glowco-adults-sleep-gummies
+⏭️ Skipping ad - no product name found for https://beokn.com/market/goodnovel/1?lpid=21308&adset_name=%7B%7Badset.name%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D&ad_name=%7B%7Bad.name%7D%7D&placement=%7B%7Bplacement%7D%7D
+⏭️ Skipping ad - no product name found for https://gorillamind.com/products/gorilla-mode-nitric
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no product name found for https://thebeardclub.com/collections/beard-growth-kits?code=PBF35&discount=PBF35
+⏭️ Skipping ad - no product name found for https://www.popilush.com/collections/new?handles=shapewear-faux-leather-lace-balconette-sculpting-bodysuit%2Clong-sleeve-faux-leather-bolero-jacket
+⏭️ Skipping ad - no product name found for https://violetmart.com/
+⏭️ Skipping ad - no product name found for https://page.joyreadland.com/h5-book-share-custom4.html?lang=en&id=11491&brand=2&app=0&ppid=8182&pid=metaweb_int&adrt=1&pixel_id=816574679413893&ori_campaign_id=120233627722930366&ori_adset_id=120233627725780366&ori_ad_id=120233627743240366
+⏭️ Skipping ad - no product name found for https://nourishednaturalhealth.com/products/pcos-protein
+⚠️ No images found, continuing...
+⏭️ Skipping ad - no product name found for https://us.crzyoga.com/collections/fall-winter?fb=r453a25pu1%2Cr447pu6%2Cr583f28pu1&usf_take=200&usf_view=grid
+⏭️ Skipping ad - no product name found for https://latest.blissy.com/target
