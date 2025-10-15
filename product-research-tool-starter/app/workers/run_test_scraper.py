@@ -644,7 +644,8 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             "story", "chapter", "book one", "episode", "novel app",
                             "wolf", "fantasy", "novel", "dreame", "goodnovel", "webnovel",
                             "royals", "heir", "crown", "throne", "prophecy", "curse",
-                            "immortal", "fated", "soulbound", "dark romance", "paranormal"
+                            "immortal", "fated", "soulbound", "dark romance", "paranormal",
+                            "love stories"  # Romance story ads
                         ]
                         spam_domains = [
                             "dreame.com", "goodnovel.com", "webnovel.com", "ficfun.com",
@@ -684,14 +685,20 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             print(f"🚫 Spam detected in caption (advertiser name: {caption_spam_advertisers[0]}) - skipping")
                             continue
                         
-                        # Check landing URL domain
-                        landing_domain = ad.get("landing_url", "").lower()
-                        if any(domain in landing_domain for domain in spam_domains):
+                        # Check landing URL domain for spam domains
+                        landing_url_lower = ad.get("landing_url", "").lower()
+                        if any(domain in landing_url_lower for domain in spam_domains):
                             # More descriptive message based on domain type
-                            if "apple.com" in landing_domain or "google.com" in landing_domain:
+                            if "apple.com" in landing_url_lower or "google.com" in landing_url_lower:
                                 print(f"🚫 App Store link detected - skipping")
                             else:
                                 print(f"🚫 Spam detected (domain: novel/story platform) - skipping")
+                            continue
+                        
+                        # Check full landing URL for spam keywords (chapter, novel, love stories, etc.)
+                        url_spam_keywords = [kw for kw in spam_keywords if kw in landing_url_lower]
+                        if url_spam_keywords:
+                            print(f"🚫 Spam detected in URL (found: {', '.join(url_spam_keywords[:3])}) - skipping")
                             continue
                         # ========== END SPAM FILTER ==========
 
