@@ -53,14 +53,14 @@ def extract_product_name_from_url_path(url: str) -> Optional[str]:
                 if product_name and len(product_name) > 3:
                     return product_name
         
-        # Strategy 2: Extract from last path segment (ANY segment if it exists)
+        # Strategy 2: Extract from last path segment (with quality filtering)
         if path and path != '/':
             segments = [s for s in path.split('/') if s]
             if segments:
                 last_segment = segments[-1]
-                # Try to extract from last segment regardless of format
+                # Try to extract from last segment with validation
                 product_name = _clean_url_slug(last_segment)
-                if product_name and len(product_name) > 2:
+                if product_name and _is_valid_product_name(product_name):
                     return product_name
         
         # Strategy 3: Extract brand/store name from domain (ALWAYS succeeds)
@@ -90,6 +90,56 @@ def extract_product_name_from_url_path(url: str) -> Optional[str]:
     except Exception as e:
         print(f"⚠️ URL extraction error: {e}")
         return None
+
+
+def _is_valid_product_name(name: str) -> bool:
+    """
+    Validate if extracted name looks like a real product name, not garbage.
+    
+    Rejects:
+        - Very short strings (< 3 chars)
+        - Random tracking codes (long strings with no spaces)
+        - Base64-looking strings
+        - Single letter/number combinations
+    """
+    if not name or len(name) < 3:
+        return False
+    
+    # Reject strings with no word boundaries (likely tracking codes)
+    # e.g., "Eedtmx4gsrgshldlm55cpjaw" - too long with no spaces
+    if len(name) > 20 and ' ' not in name:
+        return False
+    
+    # Reject if mostly lowercase with random chars (base64/encoded)
+    # e.g., "ym lms" or "_u"
+    if name.islower() and len(name) < 6:
+        return False
+    
+    # Reject single character or two-char strings
+    if len(name) <= 2:
+        return False
+    
+    # Reject if all uppercase (likely tracking code or parameter)
+    if name.isupper() and len(name) > 5:
+        return False
+    
+    # Must contain at least one letter
+    if not any(c.isalpha() for c in name):
+        return False
+    
+    # Reject common tracking parameter patterns
+    tracking_patterns = [
+        r'^[a-z0-9]{16,}$',  # Long hex/random strings
+        r'^[A-Z0-9_]+$',     # All caps with underscores (SESSION_ID style)
+        r'^v\d+$',           # Version numbers like "v1", "v2"
+        r'^\d+$',            # Pure numbers
+    ]
+    
+    for pattern in tracking_patterns:
+        if re.match(pattern, name):
+            return False
+    
+    return True
 
 
 def _clean_url_slug(slug: str) -> str:
