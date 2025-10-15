@@ -1,0 +1,51 @@
+🌍 Scraping 'foam roller' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=foam roller
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+⏭️ No new ads found, moving to next query
+📥 Scraping complete for this query — saved 0 ads (total 0)
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no landing URL
+⏭️ No new ads found, moving to next query
+📥 Scraping complete for this query — saved 0 ads (total 0)
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no product name found for https://www.fixbv.com/market/goodnovel/1?lpid=28916&adset_name=%7B%7Badset.name%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D&ad_name=%7B%7Bad.name%7D%7D&placement=%7B%7Bplacement%7D%7D
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no product name found for http://www.fernfitness.co.uk/
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no product name found for https://style.fabletics.com/dmg/A0BDFE
+⏭️ Skipping ad - no product name found for https://www.popilush.com/collections/new?handles=shapewear-off-shoulder-shine-ruched-sculpting-maxi-dress%2Cbuilt-in-shapewear-deep-v-neck-twisted-shine-maxi-dress%2Cbuilt-in-shapewear-slip-shine-maxi-dress%2Cshapewear-convertible-shine-sculpting-mermaid-dress
+⏭️ Skipping ad - no product name found for https://alpinetrailgear.com/products/military-grade-tactical-no-pull-harness-v4
+⏭️ Skipping ad - no product name found for https://go.shopmy.us/p-27628106
+⏭️ Skipping ad - no product name found for https://cleanslatecare.com/products/bioactivate-hair-growth-serum
+⏭️ Skipping ad - no product name found for https://www.plantpeople.co/products/wondersleep-mushroom-gummies
+⏭️ Skipping ad - no product name found for https://store.pawfully.co/products/flowmax-water-fountain-for-cats
+⏭️ Skipping ad - no product name found for https://thalloskin.com/pages/natural-beauty
+⏭️ Skipping ad - no product name found for https://try.relieflylab-us.com/reviews-21
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no product name found for https://rootcozy.com/products/hair-growth-serum-roll-on-25-ml
+⏭️ Skipping ad - no product name found for https://lunabe.store/products/magic-fleece-lined-tights
+⏭️ Skipping ad - no product name found for https://try.relieflylab-us.com/reviews-21
+⏭️ Skipping ad - no product name found for https://latest.blissy.com/target
+⏭️ Skipping ad - no product name found for https://beokn.com/market/goodnovel/1?lpid=21308&adset_name=%7B%7Badset.name%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D&ad_name=%7B%7Bad.name%7D%7D&placement=%7B%7Bplacement%7D%7D
+⏭️ Skipping ad - no product name found for https://giftuts.com/products/giftuts-ultraclean-pro%E2%84%A2
+⏭️ Skipping ad - no product name found for https://thebeardclub.com/collections/beard-growth-kits?code=GROWCLUB35&discount=GROWCLUB35
+⏭️ Skipping ad - no product name found for https://womenshealth.tryelivara.com/
+⏭️ Skipping ad - no product name found for https://doggyandgears.com/products/6-in-1-dog-car-seat-cover-for-back-seat-waterproof-dog-car-hammock-with-mesh-window-non-slip-pet-backseat-protector-for-cars-trucks-and-suvs
+⏭️ Skipping ad - no product name found for https://suppdawgsupps.com/products/shock-collar-pre-workout?variant=47365104861457
+⏭️ Skipping ad - no product name found for https://litter-robot.com/
+⏭️ Skipping ad - no product name found for https://beokn.com/market/goodnovel/1?lpid=21308&adset_name=%7B%7Badset.name%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D&ad_name=%7B%7Bad.name%7D%7D&placement=%7B%7Bplacement%7D%7D
+⏭️ Skipping ad - no product name found for https://www.fixbv.com/market/goodnovel/1?lpid=28916&adset_name=%7B%7Badset.name%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D&ad_name=%7B%7Bad.name%7D%7D&placement=%7B%7Bplacement%7D%7D
+⏭️ Skipping ad - no product name found for https://skketystudio.myshopify.com/products/portable-fascia-gun-vibration-massage-gun-for-body-neck-back-deep-muscle-relaxation-fitness-slimming-one-head
+⏭️ Skipping ad - no landing URL
+2025-10-14 17:02:32,152 - worker_3 - ERROR - ??? Error processing 'led strip lights': Page.goto: Timeout 30000ms exceeded.
+Call log:

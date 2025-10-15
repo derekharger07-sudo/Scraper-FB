@@ -370,6 +370,7 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
         if html_content:
             try:
                 page_type, extra_info, _ = detect_page_type(url, html_content)
+                print(f"🔍 Page Type: {page_type}, Product Name Before Fallback: {product_name}")
                 
                 # For advertorial pages, ALWAYS use headline as product name
                 if page_type == "advertorial_page":
@@ -389,10 +390,12 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                 
                 # For product pages, if no product name was extracted, use fallback
                 elif page_type == "product_page" and not product_name:
+                    print(f"🔧 Attempting URL fallback for: {url}")
                     # Try to extract from URL (e.g., /products/product-name)
                     from urllib.parse import urlparse
                     parsed = urlparse(url)
                     path_parts = [p for p in parsed.path.split('/') if p]
+                    print(f"🔧 Path parts: {path_parts}")
                     
                     # Common patterns: /products/name, /p/name, /item/name
                     if len(path_parts) >= 2 and path_parts[0] in ['products', 'product', 'p', 'item', 'items']:
@@ -400,7 +403,10 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                         # Convert slug to readable name (replace hyphens/underscores with spaces, capitalize)
                         product_name = product_slug.replace('-', ' ').replace('_', ' ').title()
                         print(f"🔄 Extracted product name from URL: '{product_name}'")
-            except:
+                    else:
+                        print(f"⚠️ URL pattern doesn't match /products/name format")
+            except Exception as e:
+                print(f"⚠️ Error in page type detection: {e}")
                 pass  # Keep default if detection fails
         
         await new_page.close()
