@@ -303,6 +303,7 @@ class ProductNameExtractor:
         url_lower = url.lower() if url else ""
         for keyword in survey_keywords:
             if keyword in url_lower:
+                print(f"🔍 SURVEY DETECTED (URL): '{keyword}' in {url[:80]}...")
                 return True  # ANY keyword in URL triggers survey_page
         
         # Check HTML text content for keyword occurrences
@@ -310,13 +311,17 @@ class ProductNameExtractor:
         
         # Count total occurrences of ALL keywords in HTML
         total_occurrences = 0
+        keywords_found = []
         for keyword in survey_keywords:
             # Count how many times this keyword appears
             occurrences = html_lower.count(keyword)
+            if occurrences > 0:
+                keywords_found.append(f"{keyword}({occurrences})")
             total_occurrences += occurrences
         
         # If 2 or more total occurrences (even same keyword repeated), mark as survey
         if total_occurrences >= 2:
+            print(f"🔍 SURVEY DETECTED (HTML): {total_occurrences} occurrences - {', '.join(keywords_found[:5])} in {url[:60]}...")
             return True
         
         return False
