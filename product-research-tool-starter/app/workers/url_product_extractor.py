@@ -53,34 +53,32 @@ def extract_product_name_from_url_path(url: str) -> Optional[str]:
                 if product_name and len(product_name) > 3:
                     return product_name
         
-        # Strategy 2: Extract from last path segment (if it looks like a product)
+        # Strategy 2: Extract from last path segment (ANY segment if it exists)
         if path and path != '/':
             segments = [s for s in path.split('/') if s]
             if segments:
                 last_segment = segments[-1]
-                # Only use if it looks like a product (has hyphens/underscores, not too short)
-                if ('-' in last_segment or '_' in last_segment) and len(last_segment) > 5:
-                    product_name = _clean_url_slug(last_segment)
-                    if product_name and len(product_name) > 3:
-                        return product_name
+                # Try to extract from last segment regardless of format
+                product_name = _clean_url_slug(last_segment)
+                if product_name and len(product_name) > 2:
+                    return product_name
         
-        # Strategy 3: Extract brand/store name from domain
+        # Strategy 3: Extract brand/store name from domain (ALWAYS succeeds)
         if domain:
             # Remove common prefixes and TLDs
             domain_clean = domain.replace('www.', '').replace('shop.', '').replace('store.', '')
-            domain_clean = domain_clean.replace('stores.', '').replace('m.', '')
+            domain_clean = domain_clean.replace('stores.', '').replace('m.', '').replace('latest.', '')
             
             # Get the main domain name (before first dot)
             domain_parts = domain_clean.split('.')
-            if domain_parts:
+            if domain_parts and domain_parts[0]:
                 brand_name = domain_parts[0]
-                # Only return if it's meaningful (not too short)
-                if len(brand_name) > 3:
-                    # Clean up common patterns
-                    brand_name = brand_name.replace('-', ' ').replace('_', ' ')
-                    return brand_name.strip().title()
+                # Clean up common patterns
+                brand_name = brand_name.replace('-', ' ').replace('_', ' ')
+                return brand_name.strip().title()
         
-        return None
+        # Absolute fallback: return domain itself
+        return domain if domain else "Product"
         
     except Exception as e:
         print(f"⚠️ URL extraction error: {e}")

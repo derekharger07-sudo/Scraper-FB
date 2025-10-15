@@ -569,16 +569,11 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         landing_html = None
                         
                         if ad.get("landing_url"):
-                            # Extract product name from URL directly (no page load needed!)
+                            # Extract product name from URL directly (ALWAYS succeeds!)
                             from app.workers.url_product_extractor import extract_product_name_from_url_path
                             url_extracted_name = extract_product_name_from_url_path(ad["landing_url"])
-                            
-                            if url_extracted_name:
-                                ad["product_name"] = url_extracted_name
-                                print(f"🔗 Product (from URL): {url_extracted_name}")
-                            else:
-                                ad["product_name"] = "Unknown Product"
-                                print(f"⚠️ Could not extract product name from URL")
+                            ad["product_name"] = url_extracted_name
+                            print(f"🔗 Product (from URL): {url_extracted_name}")
                             
                             # Still load page for price, platform, and page type detection
                             try:
