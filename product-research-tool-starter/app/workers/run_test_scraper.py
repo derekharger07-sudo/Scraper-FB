@@ -376,12 +376,12 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                     data.advertiser_name = advertiserLink.textContent?.trim();
                     data.advertiser_url = adCard.querySelector('a[href*="facebook.com/"]').getAttribute('href');
                     
-                    // Extract advertiser profile picture (favicon)
+                    // Extract advertiser profile picture (favicon)  
                     let profileImg = advertiserLink.querySelector('img');
                     if (!profileImg) {
                         const container = advertiserLink.closest('div');
                         if (container) {
-                            profileImg = container.querySelector('img[src*="scontent"]');
+                            profileImg = container.querySelector('img');
                         }
                     }
                     if (profileImg) {
@@ -391,57 +391,57 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                     advertiserHeaderContainer = advertiserLink.closest('div');
                 }
 
-                // NEW: Direct Facebook ad creative image detection
-                const allImages = Array.from(adCard.querySelectorAll('img[src]'));
-                const adCreativeImages = allImages.filter(img => {
-                    const src = img.getAttribute('src') || '';
-                    const className = img.getAttribute('class') || '';
-                    
-                    // Skip images in advertiser header (profile pictures)
-                    if (advertiserHeaderContainer && advertiserHeaderContainer.contains(img)) {
-                        return false;
-                    }
-                    
-                    // ❌ Exclude: Favicons, logos, profile pics, icons (CHECK FIRST)
-                    const isExcluded = 
-                        src.includes('favicon') || 
-                        src.includes('logo') || 
-                        src.includes('profile') || 
-                        src.includes('icon') || 
-                        src.includes('static.xx.fbcdn') ||
-                        className.includes('favicon') ||
-                        className.includes('logo') ||
-                        className.includes('profile') ||
-                        className.includes('icon');
-                    
-                    if (isExcluded) return false;
-                    
-                    // Check size (exclude tiny images under 50x50)
-                    const width = img.naturalWidth || parseInt(img.getAttribute('width')) || 999;
-                    const height = img.naturalHeight || parseInt(img.getAttribute('height')) || 999;
-                    const isTooSmall = width < 50 && height < 50;
-                    
-                    if (isTooSmall) return false;
-                    
-                    // ✅ Include: Real Facebook ad creatives (prioritize URL patterns)
-                    const hasFacebookCDN = src.includes('fbcdn.net') || src.includes('/v/t39.') || src.includes('creative');
-                    const hasImageExtension = 
-                        src.endsWith('.jpg') || src.endsWith('.jpeg') || src.endsWith('.png') || src.endsWith('.webp') ||
-                        src.includes('.jpg?') || src.includes('.jpeg?') || src.includes('.png?') || src.includes('.webp?');
-                    const hasFacebookClass = className.startsWith('x') || className.includes('x15mokao');
-                    
-                    // Accept if: (Facebook CDN URL + image extension) OR (Facebook class + image extension)
-                    return (hasFacebookCDN && hasImageExtension) || (hasFacebookClass && hasImageExtension);
-                });
-                
-                if (adCreativeImages.length > 0) {
-                    data.image_url = adCreativeImages[0].getAttribute('src');
-                }
-
+                // STEP 1: Extract VIDEO (takes priority)
                 const video = adCard.querySelector('video');
                 if (video) {
-                    data.video_url = video.getAttribute('src') || video.querySelector('source')?.getAttribute('src');
-                    data.poster_url = video.getAttribute('poster');
+                    const videoSrc = video.getAttribute('src') || video.querySelector('source')?.getAttribute('src');
+                    if (videoSrc) {
+                        data.video_url = videoSrc;
+                        data.poster_url = video.getAttribute('poster');
+                    }
+                }
+
+                // STEP 2: If NO video, extract IMAGE
+                if (!data.video_url) {
+                    const allImages = Array.from(adCard.querySelectorAll('img[src]'));
+                    
+                    // Filter to find ad creative images (not profile pics, icons, etc.)
+                    const adCreativeImages = allImages.filter(img => {
+                        const src = img.getAttribute('src') || '';
+                        
+                        // EXCLUDE: Images in advertiser header (profile pictures)
+                        if (advertiserHeaderContainer && advertiserHeaderContainer.contains(img)) {
+                            return false;
+                        }
+                        
+                        // EXCLUDE: Small profile pics (60x60 or s60x60 in URL)
+                        if (src.includes('s60x60') || src.includes('_s.')) {
+                            return false;
+                        }
+                        
+                        // EXCLUDE: Explicitly marked as favicon/logo/profile/icon
+                        if (src.includes('favicon') || src.includes('logo') || src.includes('profile') || src.includes('icon')) {
+                            return false;
+                        }
+                        
+                        // EXCLUDE: Tiny images under 100x100
+                        const width = img.naturalWidth || parseInt(img.getAttribute('width')) || 999;
+                        const height = img.naturalHeight || parseInt(img.getAttribute('height')) || 999;
+                        if (width < 100 || height < 100) {
+                            return false;
+                        }
+                        
+                        // INCLUDE: Facebook CDN images with proper extensions
+                        if (src.includes('fbcdn.net') && (src.includes('.jpg') || src.includes('.png') || src.includes('.webp'))) {
+                            return true;
+                        }
+                        
+                        return false;
+                    });
+                    
+                    if (adCreativeImages.length > 0) {
+                        data.image_url = adCreativeImages[0].getAttribute('src');
+                    }
                 }
 
                 const fullText = adCard.textContent || '';
