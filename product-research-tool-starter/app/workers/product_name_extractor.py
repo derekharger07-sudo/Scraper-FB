@@ -274,7 +274,7 @@ class ProductNameExtractor:
     @staticmethod
     def detect_survey_page(html_text: str, url: str) -> bool:
         """
-        Detect if a page is a survey/quiz page based on keywords.
+        Detect if a page is a survey/quiz page using three-layer detection.
         This runs AFTER product extraction and does not interfere with it.
         
         Args:
@@ -287,42 +287,69 @@ class ProductNameExtractor:
         if not html_text and not url:
             return False
         
-        # Survey/quiz keywords - focused list (removed broad keywords like "test", "recommendation", "onboarding", "evaluation")
-        survey_keywords = [
-            "quiz", "survey", "assessment", "questionnaire",
-            "find your plan", "find your type", "find your match", "personalized plan",
-            "your results", "result page", "discover your", "take the quiz",
-            "take our quiz", "start quiz", "start assessment", "calculate your",
-            "step 1 of", "next question", "choose your answers", "answer questions",
-            "get your results", "which type are you", "get matched",
-            "calculate now", "custom plan", "what kind of", "compatibility test",
-            "body type test"
+        import re
+        
+        # Layer 1: Visible Text Check (Main Layer)
+        # Extract visible text by removing HTML tags
+        visible_text = re.sub(r'<script[^>]*>.*?</script>', '', html_text, flags=re.DOTALL | re.IGNORECASE)
+        visible_text = re.sub(r'<style[^>]*>.*?</style>', '', visible_text, flags=re.DOTALL | re.IGNORECASE)
+        visible_text = re.sub(r'<[^>]+>', ' ', visible_text)
+        visible_text_lower = visible_text.lower()
+        
+        # Visible text phrases that indicate a quiz/survey (specific multi-word phrases only)
+        visible_phrases = [
+            "take our quiz", "find your plan", "find your type", "personalized plan",
+            "your results", "start quiz", "calculate your", "step 1 of",
+            "next question", "discover your", "take the quiz",
+            "start assessment", "get your results", "which type are you",
+            "answer questions", "custom plan", "find your match",
+            "start the quiz", "quiz results", "assessment results"
         ]
         
-        # Check URL for ANY keyword
-        url_lower = url.lower() if url else ""
-        for keyword in survey_keywords:
-            if keyword in url_lower:
-                print(f"🔍 SURVEY DETECTED (URL): '{keyword}' in {url[:80]}...")
-                return True  # ANY keyword in URL triggers survey_page
+        for phrase in visible_phrases:
+            if phrase in visible_text_lower:
+                print(f"🔍 SURVEY DETECTED (Visible Text): '{phrase}' in {url[:60]}...")
+                return True
         
-        # Check HTML text content for keyword occurrences
+        # Layer 2: Structural Detection (Secondary Layer)
         html_lower = html_text.lower() if html_text else ""
         
-        # Count total occurrences of ALL keywords in HTML
-        total_occurrences = 0
-        keywords_found = []
-        for keyword in survey_keywords:
-            # Count how many times this keyword appears
-            occurrences = html_lower.count(keyword)
-            if occurrences > 0:
-                keywords_found.append(f"{keyword}({occurrences})")
-            total_occurrences += occurrences
+        # Count radio and checkbox inputs
+        radio_count = len(re.findall(r'type\s*=\s*["\']radio["\']', html_lower))
+        checkbox_count = len(re.findall(r'type\s*=\s*["\']checkbox["\']', html_lower))
+        total_inputs = radio_count + checkbox_count
         
-        # If 2 or more total occurrences (even same keyword repeated), mark as survey
-        if total_occurrences >= 2:
-            print(f"🔍 SURVEY DETECTED (HTML): {total_occurrences} occurrences - {', '.join(keywords_found[:5])} in {url[:60]}...")
+        # Detect progress indicators or navigation buttons
+        progress_indicators = ["step 1 of", "step 2 of", "progress-bar", "progress_bar", "next step"]
+        has_progress = any(indicator in html_lower for indicator in progress_indicators)
+        
+        # Navigation buttons - check for quiz-specific combinations, not generic "next"/"continue"
+        nav_buttons = ["submit answers", "get results", "next question", "view results"]
+        has_nav_buttons = any(btn in html_lower for btn in nav_buttons)
+        
+        # Trigger if 3+ form inputs AND (progress indicators OR nav buttons)
+        if total_inputs >= 3 and (has_progress or has_nav_buttons):
+            print(f"🔍 SURVEY DETECTED (Structure): {total_inputs} inputs + navigation in {url[:60]}...")
             return True
+        
+        # Layer 3: Dynamic Flow Detection (Support Layer)
+        url_lower = url.lower() if url else ""
+        flow_keywords = ["quiz", "results", "assessment", "onboarding"]
+        
+        # Check URL
+        for keyword in flow_keywords:
+            if keyword in url_lower:
+                print(f"🔍 SURVEY DETECTED (Flow/URL): '{keyword}' in {url[:60]}...")
+                return True
+        
+        # Check script content for flow keywords
+        script_content = re.findall(r'<script[^>]*>(.*?)</script>', html_text, flags=re.DOTALL | re.IGNORECASE)
+        script_text = ' '.join(script_content).lower()
+        
+        for keyword in flow_keywords:
+            if keyword in script_text and script_text.count(keyword) >= 2:
+                print(f"🔍 SURVEY DETECTED (Flow/Script): '{keyword}' in scripts in {url[:60]}...")
+                return True
         
         return False
     
