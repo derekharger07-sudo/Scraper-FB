@@ -367,6 +367,8 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
         page_type = "product_page"  # default
         extra_info = ""  # collection title or advertorial headline
         
+        print(f"🔎 DEBUG: product_name={product_name}, html_content exists={bool(html_content)}, url={url}")
+        
         if html_content:
             try:
                 page_type, extra_info, _ = detect_page_type(url, html_content)
