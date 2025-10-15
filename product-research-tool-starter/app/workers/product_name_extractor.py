@@ -274,7 +274,7 @@ class ProductNameExtractor:
     @staticmethod
     def detect_survey_page(html_text: str, url: str) -> bool:
         """
-        Detect if a page is a survey/quiz page using three-layer detection.
+        Detect if a page is a survey/quiz page using keyword-based detection.
         This runs AFTER product extraction and does not interfere with it.
         
         Args:
@@ -309,28 +309,7 @@ class ProductNameExtractor:
                 print(f"🔍 SURVEY DETECTED (Visible Text): '{phrase}' in {url[:60]}...")
                 return True
         
-        # Layer 2: Structural Detection (Secondary Layer)
-        html_lower = html_text.lower() if html_text else ""
-        
-        # Count radio and checkbox inputs
-        radio_count = len(re.findall(r'type\s*=\s*["\']radio["\']', html_lower))
-        checkbox_count = len(re.findall(r'type\s*=\s*["\']checkbox["\']', html_lower))
-        total_inputs = radio_count + checkbox_count
-        
-        # Detect progress indicators or navigation buttons
-        progress_indicators = ["step 1 of", "step 2 of", "progress-bar", "progress_bar", "next step"]
-        has_progress = any(indicator in html_lower for indicator in progress_indicators)
-        
-        # Navigation buttons - check for quiz-specific combinations, not generic "next"/"continue"
-        nav_buttons = ["submit answers", "next question"]
-        has_nav_buttons = any(btn in html_lower for btn in nav_buttons)
-        
-        # Trigger if 3+ form inputs AND (progress indicators OR nav buttons)
-        if total_inputs >= 3 and (has_progress or has_nav_buttons):
-            print(f"🔍 SURVEY DETECTED (Structure): {total_inputs} inputs + navigation in {url[:60]}...")
-            return True
-        
-        # Layer 3: Dynamic Flow Detection (Support Layer)
+        # Layer 2: Dynamic Flow Detection (Support Layer)
         url_lower = url.lower() if url else ""
         flow_keywords = ["quiz", "assessment", "onboarding"]
         
