@@ -38,6 +38,7 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Modular Architecture**: Organized into `api`, `workers`, `scoring`, `models`, and `db` directories for clear separation of concerns.
 -   **Database Models**: `AdCreative` for raw ad data and `OpportunityCard` for processed, scored product opportunities.
 -   **Rescan Worker**: A daily worker (`rescan_ads.py`) for detecting inactive ads and maintaining data freshness.
+-   **Database Schema Compatibility**: All NOT NULL columns have database-level defaults to ensure backward compatibility with old scraper versions. This allows historical ZIP file versions to insert records without providing newer fields like `page_type`, `is_spark_ad`, etc.
 
 ## External Dependencies
 -   **PostgreSQL**: Primary database for data storage.
