@@ -1,0 +1,61 @@
+Perfect — here’s a **clear and safe Replit backend prompt** you can copy-paste straight into your Replit project to add survey detection **without breaking product-name extraction** 👇
+
+---
+
+**Prompt to Backend:**
+
+Add a **survey page detection feature** to the Facebook Ad Library scraper, but do it in a way that never interferes with product-name extraction.
+
+### Implementation steps
+
+1. **Keep product-name extraction first**
+
+   * Run the existing product-name logic exactly as it is.
+   * Do **not** stop or skip this step even if the page turns out to be a survey.
+   * Always store the extracted product name, even if it’s a fallback (title, meta, or `<h1>`).
+
+2. **Add a separate survey detection check**
+
+   * After the product name has been extracted, run a lightweight text scan of the HTML and URL to decide if the page is a survey.
+   * Create a helper function called `detect_survey_page(html_text, url)` that checks for common quiz/survey keywords.
+
+3. **Survey detection rules**
+
+   * Convert all text to lowercase and check if it contains any of the following keywords or phrases:
+
+     ```
+     quiz, survey, questionnaire, your results, answer these, start quiz, 
+     take our quiz, calculate your, find your type, what kind of, 
+     personalized plan, result page, onboarding step, choose your answers
+     ```
+   * Also check if the URL itself contains “quiz” or “survey.”
+   * If any match is found, return `True`.
+
+4. **Page classification**
+
+   * After detection, assign:
+
+     * `page_type = "survey_page"` if the function returns True.
+     * `page_type = "product_page"` otherwise.
+
+5. **Save behavior**
+
+   * Always save the ad with both fields:
+
+     ```python
+     {
+       "product_name": <detected name>,
+       "page_type": <survey_page or product_page>
+     }
+     ```
+   * Never skip or delete the record if it’s a survey — just classify it.
+
+6. **Performance note**
+
+   * The detection must be text-based only — no JavaScript execution or page reloads.
+   * This should not slow the scraper down noticeably.
+
+---
+
+✅ **Result:** The scraper first extracts the product name as usual, then runs a quick keyword check to see if it’s a survey.
+This keeps the scraper fast, stable, and prevents breaking the product-name logic again.

@@ -270,3 +270,44 @@ class ProductNameExtractor:
                     return True
         
         return False
+    
+    @staticmethod
+    def detect_survey_page(html_text: str, url: str) -> bool:
+        """
+        Detect if a page is a survey/quiz page based on keywords.
+        This runs AFTER product extraction and does not interfere with it.
+        
+        Args:
+            html_text: The HTML content of the page
+            url: The URL of the page
+            
+        Returns:
+            True if the page is a survey/quiz, False otherwise
+        """
+        if not html_text and not url:
+            return False
+        
+        # Survey/quiz keywords
+        survey_keywords = [
+            "quiz", "survey", "questionnaire", "your results", "answer these",
+            "start quiz", "take our quiz", "calculate your", "find your type",
+            "what kind of", "personalized plan", "result page", "onboarding step",
+            "choose your answers", "take the quiz", "quiz results", "find out your",
+            "discover your", "which type are you", "personality quiz", "assessment",
+            "answer questions", "step 1 of", "question 1", "next question"
+        ]
+        
+        # Check URL for quiz/survey indicators
+        url_lower = url.lower() if url else ""
+        if "quiz" in url_lower or "survey" in url_lower:
+            return True
+        
+        # Check HTML text content for ANY keyword match
+        html_lower = html_text.lower() if html_text else ""
+        
+        # Return True if ANY survey keyword is found
+        for keyword in survey_keywords:
+            if keyword in html_lower:
+                return True
+        
+        return False
