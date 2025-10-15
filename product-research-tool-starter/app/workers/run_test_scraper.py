@@ -649,7 +649,9 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             "crown & alpha", "royal guardian",
                             # Vampire/paranormal themed
                             "vampire romance", "shifter romance", "paranormal royals",
-                            "immortal love", "stepmother diaries", "revenge fantasy"
+                            "immortal love", "stepmother diaries", "revenge fantasy",
+                            # Dating/video chat spam
+                            "tp 1014 17"  # Video chat spam app
                         ]
                         spam_keywords = [
                             "alpha", "luna", "werewolf", "daddy", "breed", "betrayal", 
@@ -669,7 +671,8 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             "moboreader.com", "bravonovel.com", "anystories.com",
                             "play.google.com", "apps.apple.com", "app.google.com",
                             "itunes.apple.com",  # Apple App Store (legacy URLs)
-                            "walmart.com", "temu.com"  # Large marketplace filters
+                            "walmart.com", "temu.com",  # Large marketplace filters
+                            "app.adjust.com"  # Tracking/spam redirect URLs
                         ]
                         
                         # Check advertiser name - check both advertiser list AND keywords
