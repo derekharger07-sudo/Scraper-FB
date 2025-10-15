@@ -33,13 +33,15 @@ def extract_product_name_from_url_path(url: str) -> Optional[str]:
         domain = parsed.netloc
         path = parsed.path
         
-        # Strategy 1: Extract from /products/, /product/, /p/, /item/ paths
+        # Strategy 1: Extract from common e-commerce URL patterns
         product_patterns = [
             r'/products?/([^/?#]+)',  # /products/product-name or /product/product-name
             r'/p/([^/?#]+)',          # /p/product-name
             r'/items?/([^/?#]+)',     # /item/product-name or /items/product-name
             r'/shop/([^/?#]+)',       # /shop/product-name
             r'/buy/([^/?#]+)',        # /buy/product-name
+            r'/([^/?#]+)/dp/',        # Amazon: /Product-Name/dp/... (extract before /dp/)
+            r'/([^/?#]+)/gp/product', # Amazon alternate: /Product-Name/gp/product/...
         ]
         
         for pattern in product_patterns:
