@@ -612,17 +612,49 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
 
                         ad["creative_hash"] = creative_fingerprint(ad)
 
-                        # Extract product information (PRIMARY: page scan, FALLBACK: URL extraction)
+                        # Initialize defaults
                         ad["product_name"] = None
                         ad["product_price"] = None
                         ad["platform_type"] = None
-                        ad["page_type"] = "product_page"  # default
+                        ad["page_type"] = "product_page"
+                        ad["is_spark_ad"] = False
                         landing_html = None
                         
-                        if ad.get("landing_url"):
+                        if not ad.get("landing_url"):
+                            print(f"⏭️ Skipping ad - no landing URL")
+                            continue
+                        
+                        landing_url = ad["landing_url"]
+                        landing_url_lower = landing_url.lower()
+                        
+                        # STEP 1: Detect Instagram Spark Ads FIRST (before product extraction)
+                        if "instagram.com" in landing_url_lower:
+                            ad["is_spark_ad"] = True
+                            ad["platform_type"] = "instagram"
+                            
+                            # Extract Instagram username from URL
+                            try:
+                                parsed = urlparse(landing_url)
+                                path_parts = [p for p in parsed.path.split('/') if p]
+                                if path_parts:
+                                    # Get first path segment (username)
+                                    instagram_username = path_parts[0]
+                                    # Remove trailing underscore if present
+                                    instagram_username = instagram_username.rstrip('_')
+                                    ad["product_name"] = instagram_username
+                                    print(f"📸 Instagram Spark Ad - Username: @{instagram_username}")
+                                else:
+                                    ad["product_name"] = "Instagram Profile"
+                                    print(f"📸 Instagram Spark Ad - Could not extract username")
+                            except Exception as e:
+                                print(f"⚠️ Instagram username extraction failed: {e}")
+                                ad["product_name"] = "Instagram Profile"
+                        
+                        # STEP 2: For non-Spark Ads, extract product info normally
+                        else:
                             # PRIMARY: Load page and extract product name, price, and page type
                             try:
-                                page_product_name, landing_html, product_price, page_type = await extract_product_name_from_url(page, ad["landing_url"])
+                                page_product_name, landing_html, product_price, page_type = await extract_product_name_from_url(page, landing_url)
                                 
                                 # If page extraction succeeded, use it
                                 if page_product_name and page_product_name.strip():
@@ -631,7 +663,7 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                 else:
                                     # FALLBACK: Extract from URL if page scan failed
                                     from app.workers.url_product_extractor import extract_product_name_from_url_path
-                                    url_extracted_name = extract_product_name_from_url_path(ad["landing_url"])
+                                    url_extracted_name = extract_product_name_from_url_path(landing_url)
                                     ad["product_name"] = url_extracted_name
                                     print(f"🔗 Product (from URL fallback): {url_extracted_name}")
                                 
@@ -646,14 +678,10 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                 # If page loading completely failed, use URL extraction
                                 print(f"⚠️ Page extraction failed: {e}")
                                 from app.workers.url_product_extractor import extract_product_name_from_url_path
-                                url_extracted_name = extract_product_name_from_url_path(ad["landing_url"])
+                                url_extracted_name = extract_product_name_from_url_path(landing_url)
                                 ad["product_name"] = url_extracted_name
                                 ad["page_type"] = "product_page"
                                 print(f"🔗 Product (from URL fallback): {url_extracted_name}")
-                        else:
-                            # Skip ads without landing URLs
-                            print(f"⏭️ Skipping ad - no landing URL")
-                            continue
 
                         # ========== SPAM FILTER: Skip low-quality/irrelevant ads ==========
                         
@@ -780,33 +808,11 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             continue
                         # ========== END SPAM FILTER ==========
 
-                        # Detect Spark Ads (Instagram URLs) and extract profile name
-                        landing_url = ad.get("landing_url", "")
-                        landing_url_lower = landing_url.lower()
-                        ad["is_spark_ad"] = "instagram.com" in landing_url_lower
+                        # Initialize monthly_visits
                         ad["monthly_visits"] = None
                         
-                        # For Instagram Spark Ads, extract profile name from URL
-                        if ad["is_spark_ad"]:
-                            try:
-                                parsed = urlparse(landing_url)
-                                # Extract path like /bearathleticaus or /bearathleticaus/
-                                path_parts = [p for p in parsed.path.split('/') if p]
-                                if path_parts:
-                                    instagram_profile = path_parts[0]
-                                    ad["product_name"] = instagram_profile
-                                    print(f"📸 Instagram Spark Ad - Profile: @{instagram_profile}")
-                                else:
-                                    ad["product_name"] = "Instagram Profile"
-                                    print(f"📸 Instagram Spark Ad - Could not extract profile name")
-                            except Exception as e:
-                                print(f"⚠️ Instagram profile extraction failed: {e}")
-                                ad["product_name"] = "Instagram Profile"
-                        
-                        # Detect platform type (skip for Instagram Spark Ads)
-                        if ad["is_spark_ad"]:
-                            ad["platform_type"] = "instagram"
-                        elif landing_html:
+                        # Detect platform type (skip for Instagram Spark Ads - already set earlier)
+                        if not ad.get("is_spark_ad") and landing_html:
                             try:
                                 platform = detect_platform_from_html_only(landing_html)
                                 ad["platform_type"] = platform
