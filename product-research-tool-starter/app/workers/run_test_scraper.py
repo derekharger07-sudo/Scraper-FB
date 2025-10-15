@@ -561,7 +561,7 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
 
                         ad["creative_hash"] = creative_fingerprint(ad)
 
-                        # Extract product name from URL (PRIMARY method - fast & reliable!)
+                        # Extract product information (PRIMARY: page scan, FALLBACK: URL extraction)
                         ad["product_name"] = None
                         ad["product_price"] = None
                         ad["platform_type"] = None
@@ -569,15 +569,22 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         landing_html = None
                         
                         if ad.get("landing_url"):
-                            # Extract product name from URL directly (ALWAYS succeeds!)
-                            from app.workers.url_product_extractor import extract_product_name_from_url_path
-                            url_extracted_name = extract_product_name_from_url_path(ad["landing_url"])
-                            ad["product_name"] = url_extracted_name
-                            print(f"🔗 Product (from URL): {url_extracted_name}")
-                            
-                            # Still load page for price, platform, and page type detection
+                            # PRIMARY: Load page and extract product name, price, and page type
                             try:
-                                _, landing_html, product_price, page_type = await extract_product_name_from_url(page, ad["landing_url"])
+                                page_product_name, landing_html, product_price, page_type = await extract_product_name_from_url(page, ad["landing_url"])
+                                
+                                # If page extraction succeeded, use it
+                                if page_product_name and page_product_name.strip():
+                                    ad["product_name"] = page_product_name
+                                    print(f"📄 Product (from page): {page_product_name}")
+                                else:
+                                    # FALLBACK: Extract from URL if page scan failed
+                                    from app.workers.url_product_extractor import extract_product_name_from_url_path
+                                    url_extracted_name = extract_product_name_from_url_path(ad["landing_url"])
+                                    ad["product_name"] = url_extracted_name
+                                    print(f"🔗 Product (from URL fallback): {url_extracted_name}")
+                                
+                                # Store price and page type from page scan
                                 ad["product_price"] = product_price
                                 ad["page_type"] = page_type
                                 
@@ -585,8 +592,13 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                     print(f"💰 Price: {product_price}")
                                     
                             except Exception as e:
-                                print(f"⚠️ Price extraction failed: {e}")
+                                # If page loading completely failed, use URL extraction
+                                print(f"⚠️ Page extraction failed: {e}")
+                                from app.workers.url_product_extractor import extract_product_name_from_url_path
+                                url_extracted_name = extract_product_name_from_url_path(ad["landing_url"])
+                                ad["product_name"] = url_extracted_name
                                 ad["page_type"] = "product_page"
+                                print(f"🔗 Product (from URL fallback): {url_extracted_name}")
                         else:
                             # Skip ads without landing URLs
                             print(f"⏭️ Skipping ad - no landing URL")
