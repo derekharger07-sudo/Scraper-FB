@@ -14,7 +14,7 @@ The application is built with FastAPI for the web API, SQLModel as the ORM, and 
 The system focuses on providing clear, actionable product opportunity cards. Ads are scored and categorized with star ratings (1-5 stars) based on a weighted formula. Filters are implemented to ensure only high-quality, relevant product ads are displayed.
 
 ### Technical Implementations
--   **Smart Spam & Quality Filters**: Automatically skips login/error pages, romance/fantasy novel ads (based on advertiser and keywords), mobile app store ads, and ads without extractable product information or broken media.
+-   **Smart Spam & Quality Filters**: Automatically skips login/error pages, romance/fantasy novel ads (based on advertiser and keywords), mobile app store ads (Apple App Store: `apps.apple.com`, `itunes.apple.com`; Google Play: `play.google.com`, `app.google.com`), and ads without extractable product information or broken media.
 -   **Distributed Facebook Ad Scraper**: High-performance parallel scraping architecture with 5 workers, 10 threads each, incorporating deduplication and thread-safe retry logic.
 -   **GPT-5 AI Video Analyzer**: Extracts frames and performs OCR from ad videos, then uses GPT-5 for multimodal analysis of emotions, scene types, product focus, and creative structure.
 -   **Advertiser Favicon Extraction**: Scrapes and stores the advertiser's profile image.

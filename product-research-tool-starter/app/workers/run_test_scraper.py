@@ -647,7 +647,8 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         spam_domains = [
                             "dreame.com", "goodnovel.com", "webnovel.com", "ficfun.com",
                             "moboreader.com", "bravonovel.com", "anystories.com",
-                            "play.google.com", "apps.apple.com", "app.google.com"
+                            "play.google.com", "apps.apple.com", "app.google.com",
+                            "itunes.apple.com"  # Apple App Store (legacy URLs)
                         ]
                         
                         # Check advertiser name - check both advertiser list AND keywords
@@ -684,7 +685,11 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         # Check landing URL domain
                         landing_domain = ad.get("landing_url", "").lower()
                         if any(domain in landing_domain for domain in spam_domains):
-                            print(f"🚫 Spam detected (domain: novel/story platform) - skipping")
+                            # More descriptive message based on domain type
+                            if "apple.com" in landing_domain or "google.com" in landing_domain:
+                                print(f"🚫 App Store link detected - skipping")
+                            else:
+                                print(f"🚫 Spam detected (domain: novel/story platform) - skipping")
                             continue
                         # ========== END SPAM FILTER ==========
 
