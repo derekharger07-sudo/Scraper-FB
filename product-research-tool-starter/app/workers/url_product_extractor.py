@@ -77,8 +77,15 @@ def extract_product_name_from_url_path(url: str) -> Optional[str]:
                 brand_name = brand_name.replace('-', ' ').replace('_', ' ')
                 return brand_name.strip().title()
         
-        # Absolute fallback: return domain itself
-        return domain if domain else "Product"
+        # Absolute fallback: return domain without TLD
+        if domain:
+            # Remove TLD (.com, .net, .org, etc.)
+            domain_without_tld = domain.split('.')[0] if '.' in domain else domain
+            # Clean up
+            domain_without_tld = domain_without_tld.replace('-', ' ').replace('_', ' ')
+            return domain_without_tld.strip().title()
+        
+        return "Product"
         
     except Exception as e:
         print(f"⚠️ URL extraction error: {e}")
