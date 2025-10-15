@@ -175,9 +175,9 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
         
         # Wait for page to fully load (including async content like React/Shopify)
         try:
-            await new_page.wait_for_load_state("networkidle", timeout=5000)
+            await new_page.wait_for_load_state("networkidle", timeout=10000)
         except:
-            pass  # Continue if timeout
+            pass  # Continue if timeout - page might still be usable
         
         # Wait for at least one product name element to appear
         try:
@@ -198,6 +198,9 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
             "[data-product-title]",
             "[itemprop='name']",
             "h1",
+            "h2",  # Some sites use h2 for product names
+            "h3",  # Backup heading
+            "h4",  # Backup heading (Giftuts uses this)
             "meta[property='og:title']",
             "meta[name='title']",
             "meta[name='og:title']",
@@ -397,9 +400,13 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
         await new_page.close()
         return product_name, html_content, product_price, page_type
 
-    except Exception:
+    except Exception as e:
+        print(f"⚠️ Extraction error for {url}: {str(e)[:100]}")
         if new_page:
-            await new_page.close()
+            try:
+                await new_page.close()
+            except:
+                pass
         return None, None, None, None
 
 # ---------- extraction ----------
