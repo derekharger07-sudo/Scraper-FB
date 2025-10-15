@@ -173,6 +173,18 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
         new_page = await page.context.new_page()
         await new_page.goto(url, wait_until="domcontentloaded", timeout=8000)
         
+        # Wait for page to fully load (including async content like React/Shopify)
+        try:
+            await new_page.wait_for_load_state("networkidle", timeout=5000)
+        except:
+            pass  # Continue if timeout
+        
+        # Wait for at least one product name element to appear
+        try:
+            await new_page.wait_for_selector("h1, [itemprop='name'], meta[property='og:title']", timeout=3000)
+        except:
+            pass  # Continue even if no selector found
+        
         # Get HTML content for platform detection
         html_content = await new_page.content()
 
@@ -233,13 +245,23 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
             invalid_indicators = [
                 "login", "log in", "sign in", "sign up", "error", "404", "403", 
                 "page not found", "access denied", "unavailable", "suspended",
-                "verify", "captcha", "blocked", "restricted", "authentication required"
+                "blocked", "restricted", "authentication required"
             ]
+            
+            # Shopping/product keywords that indicate valid product pages
+            shopping_keywords = [
+                "buy", "shop", "product", "price", "sale", "cart", "checkout",
+                "store", "order", "shipping", "discount", "deals"
+            ]
+            
             product_lower = product_name.lower()
-            # If product name is ONLY a login/error message, skip it
+            
+            # If it contains shopping keywords, keep it even if it has "verify" or "captcha"
+            has_shopping_keywords = any(kw in product_lower for kw in shopping_keywords)
+            
+            # If product name is ONLY a login/error message (short and no shopping context), skip it
             if any(indicator in product_lower for indicator in invalid_indicators):
-                # But allow if it has other content (e.g., "Login to view Amazing Product" is OK)
-                if len(product_name.split()) <= 4:  # Short login messages like "Login • Instagram"
+                if len(product_name.split()) <= 4 and not has_shopping_keywords:
                     print(f"🚫 Detected login/error page: '{product_name}' - returning None")
                     product_name = None
 
@@ -334,6 +356,12 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                     continue
 
         # Detect page type (product, advertorial, quiz, or collection)
+        # Re-capture HTML after waits to get rendered content for quiz detection
+        try:
+            html_content = await new_page.content()
+        except:
+            pass
+        
         from app.workers.quiz_detector import detect_page_type
         page_type = "product_page"  # default
         extra_info = ""  # collection title or advertorial headline
