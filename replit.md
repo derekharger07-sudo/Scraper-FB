@@ -14,7 +14,6 @@ The application is built with FastAPI for the web API, SQLModel as the ORM, and 
 The system focuses on providing clear, actionable product opportunity cards. Ads are scored and categorized with star ratings (1-5 stars) based on a weighted formula. Filters are implemented to ensure only high-quality, relevant product ads are displayed.
 
 ### Technical Implementations
--   **Intelligent Quiz & Funnel Page Detection**: Uses multi-signal analysis (URL keywords, visible text, script components, structural analysis) to classify landing pages as "quiz_page" or "product_page".
 -   **Smart Spam & Quality Filters**: Automatically skips login/error pages, romance/fantasy novel ads (based on advertiser and keywords), mobile app store ads, and ads without extractable product information or broken media.
 -   **Distributed Facebook Ad Scraper**: High-performance parallel scraping architecture with 5 workers, 10 threads each, incorporating deduplication and thread-safe retry logic.
 -   **GPT-5 AI Video Analyzer**: Extracts frames and performs OCR from ad videos, then uses GPT-5 for multimodal analysis of emotions, scene types, product focus, and creative structure.
@@ -23,7 +22,7 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Product Price Extraction**: Automatically extracts product prices in various formats and currencies.
 -   **E-commerce Platform Detection**: Identifies platforms like Shopify, Wix, WooCommerce, etc., by analyzing HTML patterns. Instagram Spark Ads are also identified.
 -   **Weighted Scoring Formula**: Replaces rule-based scoring with a data-driven approach, combining Duplicate Count (45%), Ad Age (35%), and Monthly Visits (20%) with saturating transforms, producing a 0-100 score and star rating.
--   **Enhanced Product Name Extraction**: Multi-strategy extraction system with confidence scoring. Uses 15+ selectors including meta tags (og:title, twitter:title), heading elements (h1, h2), product-specific attributes (data-product-title, data-product-name), and JavaScript APIs (Shopify, WooCommerce). Includes intelligent cleanup (removes branding, site suffixes), validates against login/error pages, and implements fallback strategies with JSON-LD schema parsing. Always extracts a product name unless the page is invalid (login/error).
+-   **Enhanced Product Name Extraction**: Multi-strategy extraction system with confidence scoring. Uses 15+ selectors including meta tags (og:title, twitter:title), heading elements (h1, h2), product-specific attributes (data-product-title, data-product-name), and JavaScript APIs (Shopify, WooCommerce). Includes intelligent cleanup (removes branding, site suffixes) and validates against login/error pages.
 -   **Optimized Page Loading**: Configurable 20s timeout (PAGE_TIMEOUT env var), resource blocking (images, fonts, media, stylesheets) for 3-5x faster loads, automatic retry logic (2 attempts), DOMContentLoaded wait mode, and detailed logging with elapsed time and retry count.
 -   **Playwright Configuration**: Uses a system-wide Chromium installation for scraping, ensuring compatibility and stability.
 

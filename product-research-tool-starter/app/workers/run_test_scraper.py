@@ -296,14 +296,8 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                     except:
                         continue
 
-            # Detect quiz/funnel page type
-            from app.workers.quiz_detector import detect_quiz_page
-            page_type = "product_page"  # default
-            if html_content:
-                try:
-                    is_quiz, page_type, _ = detect_quiz_page(url, html_content)
-                except:
-                    pass  # Keep default if detection fails
+            # Always set page_type to product_page (quiz detection removed)
+            page_type = "product_page"
             
             await new_page.close()
             return product_name, html_content, product_price, page_type
@@ -577,11 +571,7 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                 product_name, landing_html, product_price, page_type = await extract_product_name_from_url(page, ad["landing_url"])
                                 ad["product_name"] = product_name
                                 ad["product_price"] = product_price
-                                ad["page_type"] = page_type or "product_page"
-                                
-                                # Log quiz page detection
-                                if page_type == "quiz_page":
-                                    print(f"📋 Quiz/Funnel Page Detected: {ad.get('landing_url')}")
+                                ad["page_type"] = "product_page"
                                 
                                 # Skip ONLY if it's a definitive invalid page (login/error)
                                 # Allow ads even without product names (they might be collection pages, etc.)
