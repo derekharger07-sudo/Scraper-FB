@@ -1,0 +1,73 @@
+Fix and enhance the product name extraction logic in the Facebook Ad Library scraper.
+
+Right now, the scraper is failing to detect product names, even for websites that clearly have them. Update the system so it can reliably scan the page and extract a product name or title from any standard e-commerce layout.
+
+Implement the following improvements:
+
+Primary Extraction Targets:
+
+Look for common HTML selectors and meta tags used for product titles, including:
+
+<h1> (most accurate for product titles)
+
+<meta property="og:title">
+
+<meta name="title">
+
+<title> tag
+
+<meta name="twitter:title">
+
+<meta itemprop="name">
+
+Take the first valid, non-empty text found from these sources.
+
+Fallback Extraction from Visible Elements:
+
+If no match is found from meta tags or <h1>, search the top portion of the visible page (top ~20% of HTML) for large text blocks or headline elements containing keywords like “buy”, “shop”, “for”, “by”, or typical product nouns (e.g. leggings, bottle, supplement, pillow).
+
+Use surrounding context to select the most relevant name (shortest clean phrase under 100 characters).
+
+Attribute-Based Matching:
+
+Also check elements with attribute names like:
+
+data-product-title, product-title, product_name, product-name, productHeading.
+
+These are used by many custom themes and Shopify templates.
+
+Cleanup Rules:
+
+Strip branding phrases like “| Official Site”, “– Buy Now”, “| Shop”, “– [Brand Name]”.
+
+Remove extra whitespace, newlines, or emoji characters.
+
+Return the clean, trimmed product name.
+
+Confidence Scoring (Optional):
+
+Rank possible names based on location and element type:
+
+<h1> = highest confidence
+
+<meta property='og:title'> = high confidence
+
+<title> = medium confidence
+
+other attributes = lower confidence
+
+Choose the highest-confidence match that isn’t empty.
+
+Final Fallback:
+
+If no structured title is found, take the visible <h1> or first <h2> text within the main content container.
+
+Do not skip the ad — always assign something as the product_name.
+
+Integration:
+
+Replace the old logic that times out or skips ads when no product name is found.
+
+Ensure this runs immediately after page HTML is retrieved (no JavaScript execution required).
+
+Use the final detected name to populate product_name for database saving.

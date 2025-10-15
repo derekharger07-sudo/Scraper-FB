@@ -176,64 +176,9 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
         # Get HTML content for platform detection
         html_content = await new_page.content()
 
-        # Extract product name
-        name_selectors = [
-            "h1.product-title",
-            "h1",
-            "meta[property='og:title']",
-            "meta[name='title']",
-            "meta[name='og:title']",
-        ]
-
-        product_name = None
-        for sel in name_selectors:
-            try:
-                if "meta" in sel:
-                    el = await new_page.query_selector(sel)
-                    if el:
-                        content = await el.get_attribute("content")
-                        if content and 3 < len(content) < 120:
-                            product_name = content.strip()
-                            break
-                else:
-                    el = await new_page.query_selector(sel)
-                    if el:
-                        text = (await el.text_content() or "").strip()
-                        if 3 < len(text) < 120:
-                            product_name = text
-                            break
-            except:
-                continue
-
-        if not product_name:
-            try:
-                product_name = await new_page.evaluate(
-                    "() => window.ShopifyAnalytics?.meta?.product?.title || null"
-                )
-            except:
-                pass
-
-        if not product_name:
-            title_el = await new_page.query_selector("title")
-            if title_el:
-                title_text = (await title_el.text_content() or "").strip()
-                if title_text and len(title_text) < 120:
-                    product_name = title_text
-
-        # Filter out login/error pages (Instagram login, Facebook login, error pages, etc.)
-        if product_name:
-            invalid_indicators = [
-                "login", "log in", "sign in", "sign up", "error", "404", "403", 
-                "page not found", "access denied", "unavailable", "suspended",
-                "verify", "captcha", "blocked", "restricted", "authentication required"
-            ]
-            product_lower = product_name.lower()
-            # If product name is ONLY a login/error message, skip it
-            if any(indicator in product_lower for indicator in invalid_indicators):
-                # But allow if it has other content (e.g., "Login to view Amazing Product" is OK)
-                if len(product_name.split()) <= 4:  # Short login messages like "Login • Instagram"
-                    print(f"🚫 Detected login/error page: '{product_name}' - returning None")
-                    product_name = None
+        # 🚀 Enhanced Product Name Extraction
+        from app.workers.product_name_extractor import ProductNameExtractor
+        product_name = await ProductNameExtractor.extract(new_page, url)
 
         # Extract product price
         import re
