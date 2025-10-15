@@ -211,36 +211,7 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
             except:
                 continue
 
-        # Try JSON-LD schema (very reliable for product pages)
-        if not product_name:
-            try:
-                json_ld = await new_page.evaluate("""
-                    () => {
-                        const scripts = document.querySelectorAll('script[type="application/ld+json"]');
-                        for (const script of scripts) {
-                            try {
-                                const data = JSON.parse(script.textContent);
-                                if (data['@type'] === 'Product' && data.name) {
-                                    return data.name;
-                                }
-                                if (Array.isArray(data)) {
-                                    for (const item of data) {
-                                        if (item['@type'] === 'Product' && item.name) {
-                                            return item.name;
-                                        }
-                                    }
-                                }
-                            } catch (e) {}
-                        }
-                        return null;
-                    }
-                """)
-                if json_ld and len(json_ld) < 120:
-                    product_name = json_ld.strip()
-            except:
-                pass
-
-        # Try Shopify-specific JavaScript
+        # Try Shopify-specific JavaScript (only if needed)
         if not product_name:
             try:
                 product_name = await new_page.evaluate(
@@ -367,48 +338,32 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
         page_type = "product_page"  # default
         extra_info = ""  # collection title or advertorial headline
         
-        print(f"🔎 DEBUG: product_name={product_name}, html_content exists={bool(html_content)}, url={url}")
-        
         if html_content:
             try:
                 page_type, extra_info, _ = detect_page_type(url, html_content)
-                print(f"🔍 Page Type: {page_type}, Product Name Before Fallback: {product_name}")
                 
                 # For advertorial pages, ALWAYS use headline as product name
                 if page_type == "advertorial_page":
-                    if extra_info:
-                        product_name = extra_info
-                        print(f"📰 Advertorial Page Detected: '{extra_info}' - {url}")
-                    else:
-                        # No headline extracted, but it's an advertorial - use fallback
-                        product_name = "Advertorial Content"
-                        print(f"📰 Advertorial Page Detected (no headline extracted) - {url}")
+                    product_name = extra_info if extra_info else "Advertorial Content"
+                    print(f"📰 Advertorial: '{product_name}'")
                 
                 # For collection pages, use collection title as product name if no product name found
-                elif page_type == "collection_page":
-                    if extra_info and not product_name:
-                        product_name = extra_info
-                        print(f"📦 Collection Page Detected: '{extra_info}' - {url}")
+                elif page_type == "collection_page" and extra_info and not product_name:
+                    product_name = extra_info
+                    print(f"📦 Collection: '{product_name}'")
                 
-                # For product pages, if no product name was extracted, use fallback
+                # For product pages, if no product name was extracted, use URL fallback
                 elif page_type == "product_page" and not product_name:
-                    print(f"🔧 Attempting URL fallback for: {url}")
-                    # Try to extract from URL (e.g., /products/product-name)
                     from urllib.parse import urlparse
                     parsed = urlparse(url)
                     path_parts = [p for p in parsed.path.split('/') if p]
-                    print(f"🔧 Path parts: {path_parts}")
                     
                     # Common patterns: /products/name, /p/name, /item/name
                     if len(path_parts) >= 2 and path_parts[0] in ['products', 'product', 'p', 'item', 'items']:
                         product_slug = path_parts[-1]
-                        # Convert slug to readable name (replace hyphens/underscores with spaces, capitalize)
                         product_name = product_slug.replace('-', ' ').replace('_', ' ').title()
-                        print(f"🔄 Extracted product name from URL: '{product_name}'")
-                    else:
-                        print(f"⚠️ URL pattern doesn't match /products/name format")
-            except Exception as e:
-                print(f"⚠️ Error in page type detection: {e}")
+                        print(f"🔄 URL Fallback: '{product_name}'")
+            except:
                 pass  # Keep default if detection fails
         
         await new_page.close()
@@ -692,10 +647,7 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                 if product_price:
                                     print(f"💰 Price: {product_price}")
                             except Exception as e:
-                                import traceback
-                                print(f"⚠️ Product extraction failed for {ad.get('landing_url')}: {e}")
-                                print(f"⚠️ Full traceback: {traceback.format_exc()}")
-                                print(f"⏭️ Skipping ad - product extraction error")
+                                print(f"⏭️ Skipping ad - product extraction error: {e}")
                                 continue
                         else:
                             # Skip ads without landing URLs
