@@ -655,7 +655,15 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             print(f"⏭️ Skipping ad - no landing URL")
                             continue
 
-                        # ========== SPAM FILTER: Skip romance/fantasy novel ads ==========
+                        # ========== SPAM FILTER: Skip low-quality/irrelevant ads ==========
+                        
+                        # FILTER 1: Skip ads with Facebook landing pages (e.g., fitness classes, local services)
+                        landing_url_lower = ad.get("landing_url", "").lower()
+                        if "facebook.com" in landing_url_lower:
+                            print(f"🚫 Facebook landing page detected (advertiser: {ad.get('advertiser_name')}) - skipping")
+                            continue
+                        
+                        # FILTER 2: Skip romance/fantasy novel ads
                         spam_advertisers = [
                             # Major novel platforms
                             "dreame", "worth reading", "novels lover", "romance stories", 
