@@ -171,182 +171,67 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
     new_page = None
     try:
         new_page = await page.context.new_page()
-        
-        # Block heavy resources to speed up loading
-        async def block_resources(route):
-            if route.request.resource_type in ["image", "font", "media", "stylesheet"]:
-                await route.abort()
-            else:
-                await route.continue_()
-        
-        await new_page.route("**/*", block_resources)
-        
-        # Get timeout from environment or default to 20s
-        import os
-        page_timeout = int(os.getenv("PAGE_TIMEOUT", "20000"))
-        
-        # Retry logic: 2 attempts with 1s delay
-        last_error = None
-        for attempt in range(2):
-            try:
-                await new_page.goto(url, wait_until="domcontentloaded", timeout=page_timeout)
-                break  # Success, exit retry loop
-            except Exception as e:
-                last_error = e
-                if attempt == 0:  # First attempt failed, retry
-                    print(f"⚠️ Attempt {attempt + 1} failed, retrying in 1s...")
-                    await new_page.wait_for_timeout(1000)
-                else:  # Second attempt failed
-                    raise last_error
+        await new_page.goto(url, wait_until="domcontentloaded", timeout=8000)
         
         # Get HTML content for platform detection
         html_content = await new_page.content()
 
-        # Systematic product name extraction with confidence scoring
-        candidates = []
-        
-        # Priority 1: H1 tag (highest confidence)
-        try:
-            h1 = await new_page.query_selector("h1")
-            if h1:
-                text = (await h1.text_content() or "").strip()
-                if text and 3 < len(text) < 150:
-                    candidates.append(("h1", text, 100))
-        except:
-            pass
-        
-        # Priority 2: Meta og:title (high confidence)
-        try:
-            og_title = await new_page.query_selector("meta[property='og:title']")
-            if og_title:
-                content = await og_title.get_attribute("content")
-                if content and 3 < len(content) < 150:
-                    candidates.append(("og:title", content.strip(), 90))
-        except:
-            pass
-        
-        # Priority 3: Meta name title
-        try:
-            meta_title = await new_page.query_selector("meta[name='title']")
-            if meta_title:
-                content = await meta_title.get_attribute("content")
-                if content and 3 < len(content) < 150:
-                    candidates.append(("meta_title", content.strip(), 85))
-        except:
-            pass
-        
-        # Priority 4: Twitter title
-        try:
-            twitter = await new_page.query_selector("meta[name='twitter:title']")
-            if twitter:
-                content = await twitter.get_attribute("content")
-                if content and 3 < len(content) < 150:
-                    candidates.append(("twitter:title", content.strip(), 85))
-        except:
-            pass
-        
-        # Priority 5: Itemprop name
-        try:
-            itemprop = await new_page.query_selector("[itemprop='name']")
-            if itemprop:
-                text = (await itemprop.text_content() or "").strip()
-                if text and 3 < len(text) < 150:
-                    candidates.append(("itemprop", text, 80))
-        except:
-            pass
-        
-        # Priority 6: Page title tag (medium confidence)
-        try:
+        # Extract product name
+        name_selectors = [
+            "h1.product-title",
+            "h1",
+            "meta[property='og:title']",
+            "meta[name='title']",
+            "meta[name='og:title']",
+        ]
+
+        product_name = None
+        for sel in name_selectors:
+            try:
+                if "meta" in sel:
+                    el = await new_page.query_selector(sel)
+                    if el:
+                        content = await el.get_attribute("content")
+                        if content and 3 < len(content) < 120:
+                            product_name = content.strip()
+                            break
+                else:
+                    el = await new_page.query_selector(sel)
+                    if el:
+                        text = (await el.text_content() or "").strip()
+                        if 3 < len(text) < 120:
+                            product_name = text
+                            break
+            except:
+                continue
+
+        if not product_name:
+            try:
+                product_name = await new_page.evaluate(
+                    "() => window.ShopifyAnalytics?.meta?.product?.title || null"
+                )
+            except:
+                pass
+
+        if not product_name:
             title_el = await new_page.query_selector("title")
             if title_el:
-                text = (await title_el.text_content() or "").strip()
-                if text and 3 < len(text) < 150:
-                    candidates.append(("title", text, 70))
-        except:
-            pass
-        
-        # Priority 7: Attribute-based selectors
-        attr_selectors = [
-            "[data-product-title]",
-            "[data-product-name]", 
-            ".product-title",
-            ".product__title",
-            ".product-name",
-            ".productHeading"
-        ]
-        for sel in attr_selectors:
-            try:
-                el = await new_page.query_selector(sel)
-                if el:
-                    if "data-" in sel:
-                        text = await el.get_attribute(sel.split("[")[1].split("]")[0])
-                        if not text:
-                            text = (await el.text_content() or "").strip()
-                    else:
-                        text = (await el.text_content() or "").strip()
-                    if text and 3 < len(text) < 150:
-                        candidates.append((sel, text.strip(), 60))
-                        break
-            except:
-                continue
-        
-        # Priority 8: Backup headings (h2, h3)
-        for heading in ["h2", "h3"]:
-            try:
-                el = await new_page.query_selector(heading)
-                if el:
-                    text = (await el.text_content() or "").strip()
-                    if text and 3 < len(text) < 150:
-                        candidates.append((heading, text, 50))
-                        break
-            except:
-                continue
-        
-        # Select highest confidence candidate
-        product_name = None
-        if candidates:
-            candidates.sort(key=lambda x: x[2], reverse=True)
-            product_name = candidates[0][1]
-        
-        # Cleanup: Remove branding and extra characters
-        if product_name:
-            import re
-            # Remove common branding suffixes
-            branding_patterns = [
-                r'\s*[|–-]\s*Official Site.*$',
-                r'\s*[|–-]\s*Buy Now.*$',
-                r'\s*[|–-]\s*Shop.*$',
-                r'\s*[|–-]\s*[A-Z][a-zA-Z\s]+$',  # Brand name at end
-            ]
-            for pattern in branding_patterns:
-                product_name = re.sub(pattern, '', product_name, flags=re.IGNORECASE)
-            
-            # Clean whitespace and special chars
-            product_name = re.sub(r'\s+', ' ', product_name).strip()
-            product_name = product_name[:100]  # Max 100 chars
+                title_text = (await title_el.text_content() or "").strip()
+                if title_text and len(title_text) < 120:
+                    product_name = title_text
 
         # Filter out login/error pages (Instagram login, Facebook login, error pages, etc.)
         if product_name:
             invalid_indicators = [
                 "login", "log in", "sign in", "sign up", "error", "404", "403", 
                 "page not found", "access denied", "unavailable", "suspended",
-                "blocked", "restricted", "authentication required"
+                "verify", "captcha", "blocked", "restricted", "authentication required"
             ]
-            
-            # Shopping/product keywords that indicate valid product pages
-            shopping_keywords = [
-                "buy", "shop", "product", "price", "sale", "cart", "checkout",
-                "store", "order", "shipping", "discount", "deals"
-            ]
-            
             product_lower = product_name.lower()
-            
-            # If it contains shopping keywords, keep it even if it has "verify" or "captcha"
-            has_shopping_keywords = any(kw in product_lower for kw in shopping_keywords)
-            
-            # If product name is ONLY a login/error message (short and no shopping context), skip it
+            # If product name is ONLY a login/error message, skip it
             if any(indicator in product_lower for indicator in invalid_indicators):
-                if len(product_name.split()) <= 4 and not has_shopping_keywords:
+                # But allow if it has other content (e.g., "Login to view Amazing Product" is OK)
+                if len(product_name.split()) <= 4:  # Short login messages like "Login • Instagram"
                     print(f"🚫 Detected login/error page: '{product_name}' - returning None")
                     product_name = None
 
@@ -440,81 +325,22 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                 except:
                     continue
 
-        # FINAL FALLBACK: Ensure we NEVER return None
+        # Detect quiz/funnel page type
+        from app.workers.quiz_detector import detect_quiz_page
         page_type = "product_page"  # default
-        
-        if not product_name:
-            # Try URL-based extraction
-            from urllib.parse import urlparse
-            parsed = urlparse(url)
-            path_parts = [p for p in parsed.path.split('/') if p]
-            
-            # Common patterns: /products/name, /p/name, /item/name
-            if len(path_parts) >= 2 and path_parts[0] in ['products', 'product', 'p', 'item', 'items']:
-                product_slug = path_parts[-1].split('?')[0]  # Remove query params
-                product_name = product_slug.replace('-', ' ').replace('_', ' ').title()
-                print(f"🔄 URL Fallback: '{product_name}'")
-            elif len(path_parts) >= 1:
-                # Use last path segment as name
-                product_slug = path_parts[-1].split('?')[0]
-                if product_slug and len(product_slug) > 2:
-                    product_name = product_slug.replace('-', ' ').replace('_', ' ').title()
-                    print(f"🔄 Path Fallback: '{product_name}'")
-        
-        # Absolute last resort: use domain name
-        if not product_name:
-            from urllib.parse import urlparse
-            parsed = urlparse(url)
-            domain = parsed.netloc.replace('www.', '').split('.')[0].title()
-            product_name = f"{domain} Product"
-            print(f"🔄 Domain Fallback: '{product_name}'")
+        if html_content:
+            try:
+                is_quiz, page_type, _ = detect_quiz_page(url, html_content)
+            except:
+                pass  # Keep default if detection fails
         
         await new_page.close()
         return product_name, html_content, product_price, page_type
 
-    except Exception as e:
-        # Log with attempt info
-        error_msg = str(e)[:100]
-        if "Timeout" in str(e):
-            print(f"⚠️ Extraction error (timeout after 2 attempts) for {url}: {error_msg}")
-        else:
-            print(f"⚠️ Extraction error for {url}: {error_msg}")
-        
+    except Exception:
         if new_page:
-            try:
-                await new_page.close()
-            except:
-                pass
-        
-        # FALLBACK: Extract product name from URL even if page fails to load
-        product_name = None
-        from urllib.parse import urlparse
-        import re
-        
-        try:
-            parsed = urlparse(url)
-            path_parts = [p for p in parsed.path.split('/') if p]
-            
-            # Try common URL patterns
-            if len(path_parts) >= 2 and path_parts[0] in ['products', 'product', 'p', 'item', 'items']:
-                product_slug = path_parts[-1].split('?')[0].split('&')[0]
-                product_name = product_slug.replace('-', ' ').replace('_', ' ').title()
-                print(f"🔄 URL Fallback (after timeout): '{product_name}'")
-            elif len(path_parts) >= 1:
-                product_slug = path_parts[-1].split('?')[0].split('&')[0]
-                if product_slug and len(product_slug) > 2:
-                    product_name = product_slug.replace('-', ' ').replace('_', ' ').title()
-                    print(f"🔄 Path Fallback (after timeout): '{product_name}'")
-            
-            # Last resort: domain name
-            if not product_name:
-                domain = parsed.netloc.replace('www.', '').split('.')[0].title()
-                product_name = f"{domain} Product"
-                print(f"🔄 Domain Fallback (after timeout): '{product_name}'")
-        except:
-            product_name = "Unknown Product"
-        
-        return product_name, None, None, "product_page"
+            await new_page.close()
+        return None, None, None, None
 
 # ---------- extraction ----------
 async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
@@ -762,25 +588,17 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         landing_html = None
                         
                         if ad.get("landing_url"):
-                            # ========== SKIP FACEBOOK LANDING PAGES ==========
-                            landing_url_lower = ad["landing_url"].lower()
-                            if "facebook.com" in landing_url_lower or "fb.com" in landing_url_lower or "fb.me" in landing_url_lower:
-                                print(f"⏭️ Skipping ad - Facebook landing page: {ad['landing_url']}")
-                                continue
-                            
                             try:
                                 product_name, landing_html, product_price, page_type = await extract_product_name_from_url(page, ad["landing_url"])
                                 ad["product_name"] = product_name
                                 ad["product_price"] = product_price
                                 ad["page_type"] = page_type or "product_page"
                                 
-                                # Log page type detection
+                                # Log quiz page detection
                                 if page_type == "quiz_page":
                                     print(f"📋 Quiz/Funnel Page Detected: {ad.get('landing_url')}")
-                                elif page_type == "collection_page":
-                                    print(f"📦 Collection Page Detected: '{product_name}' - {ad.get('landing_url')}")
                                 
-                                # Skip ad if no product name could be extracted (except collection pages which always have titles)
+                                # Skip ad if no product name could be extracted
                                 if not product_name:
                                     print(f"⏭️ Skipping ad - no product name found for {ad.get('landing_url')}")
                                     continue
@@ -789,7 +607,8 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                 if product_price:
                                     print(f"💰 Price: {product_price}")
                             except Exception as e:
-                                print(f"⏭️ Skipping ad - product extraction error: {e}")
+                                print(f"⚠️ Product extraction failed for {ad.get('landing_url')}: {e}")
+                                print(f"⏭️ Skipping ad - product extraction error")
                                 continue
                         else:
                             # Skip ads without landing URLs
@@ -898,16 +717,9 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         # Detect platform type (skip for Instagram Spark Ads)
                         if ad["is_spark_ad"]:
                             ad["platform_type"] = "instagram"
-                        elif ad.get("landing_url"):
+                        elif landing_html:
                             try:
-                                # Try with HTML first if available, otherwise just URL
-                                if landing_html:
-                                    platform = detect_platform_from_html_only(landing_html)
-                                else:
-                                    # Fallback: detect platform from URL only (no HTTP request)
-                                    from app.workers.platform_detector import detect_platform_from_url_only
-                                    platform = detect_platform_from_url_only(ad["landing_url"])
-                                
+                                platform = detect_platform_from_html_only(landing_html)
                                 ad["platform_type"] = platform
                                 if platform and platform != "custom":
                                     print(f"🛒 Platform: {platform.title()}")
