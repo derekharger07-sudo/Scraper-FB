@@ -1,0 +1,139 @@
+🌍 Scraping 'collagen gummies' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=collagen gummies
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+🏷️ Product: Target's Hottest Beauty Gift is Flying Off Shelves – Customers Say It's "Life-Changing"
+🏷️ Product: Remarried After I Secretly Divorced the CEO
+🚫 Spam detected (advertiser: Happyday) - skipping
+⚠️ Extraction error for https://elliosa.com/collections/all-grip-socks: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://elliosa.com/collections/all
+⚠️ Extraction error for https://beokn.com/market/goodnovel/1?lpid=21308&adset_name=%7B%7Badset.name%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D&ad_name=%7B%7Bad.name%7D%7D&placement=%7B%7Bplacement%7D%7D: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://beokn.com/market/goodnovel/
+⏭️ Skipping ad - no product name found for https://elliosa.com/collections/all-grip-socks
+⏭️ Skipping ad - no product name found for https://beokn.com/market/goodnovel/1?lpid=21308&adset_name=%7B%7Badset.name%7D%7D&adset_id=%7B%7Badset.id%7D%7D&ad_id=%7B%7Bad.id%7D%7D&ad_name=%7B%7Bad.name%7D%7D&placement=%7B%7Bplacement%7D%7D
+✅ Images loaded, ads should be visible
+⚠️ Extraction error for https://www.theglowcompany.co/products/glowco-adults-sleep-gummies: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://www.theglowcompany.co/produ
+⏭️ Skipping ad - no product name found for https://www.theglowcompany.co/products/glowco-adults-sleep-gummies
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+[Debug] Added Basic Auth header
+⚠️ No images found, continuing...
+✅ Images loaded, ads should be visible
+[Debug] SpyFu API for latest.blissy.com: Status 200
+[Debug] Raw response: {"resultCount":1,"domain":"blissy.com","results":[{"searchMonth":4,"searchYear":2019,"averageOrganicRank":42.0,"monthlyPaidClicks":0,"averageAdRank":0,"totalOrganicResults":9,"monthlyBudget":0,"monthlyOrganicValue":0,"totalAdsPurchased":0,"monthlyOrganicClicks":0,"strength":0,"totalInverseRank":9},{"searchMonth":5,"searchYear":2019,"averageOrganicRank":0,"monthlyPaidClicks":1427.0223443223443223443223443,"averageAdRank":3.3,"totalOrganicResults":0,"monthlyBudget":2445.9073044190597551540527010,"...
+📊 SpyFu: latest.blissy.com → 49,300 SEO clicks (mid tier) → 2,317,100 est. visits
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+⏭️ Skipping ad - no landing URL
+⚠️ No images found, continuing...
+⏭️ Skipping ad - no landing URL
+⚠️ No images found, continuing...
+✅ Images loaded, ads should be visible
+🏷️ Product: Contact
+🛒 Platform: Wix
+🏷️ Product: The Heartbreak Prescription
+🚫 Spam detected (advertiser: Novels Lover) - skipping
+⚠️ Extraction error for https://adorellaboutique.com/products/viral-bbl-mid-low-rise-jeans-copy: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://adorellaboutique.com/produc
+⏭️ Skipping ad - no product name found for https://adorellaboutique.com/products/viral-bbl-mid-low-rise-jeans-copy
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+[Debug] Added Basic Auth header
+✅ Images loaded, ads should be visible
+🏷️ Product: Save 25% or morethis summer
+🛒 Platform: Shopify
+✅ Images loaded, ads should be visible
+⚠️ Extraction error for https://elliosa.com/collections/all-grip-socks: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://elliosa.com/collections/all
+⚠️ Extraction error for https://www.popilush.com/products/seamless-square-neck-one-piece-sport-jumpsuit?variant=42678909010096: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://www.popilush.com/products/s
+⏭️ Skipping ad - no product name found for https://www.popilush.com/products/seamless-square-neck-one-piece-sport-jumpsuit?variant=42678909010096
+[Debug] Added Basic Auth header
+⚠️ Extraction error for https://vertesupport.com/products/universal-hunchback-corrector: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://vertesupport.com/products/u
+⏭️ Skipping ad - no product name found for https://vertesupport.com/products/universal-hunchback-corrector
+⚠️ Extraction error for https://coastalbloom.com/collections/split-personality: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://coastalbloom.com/collection
+⏭️ Skipping ad - no product name found for https://coastalbloom.com/collections/split-personality
+⏭️ Skipping ad - no product name found for https://elliosa.com/collections/all-grip-socks
+2025-10-14 17:50:51,754 - worker_1 - ERROR - ??? Error processing 'heated vest': Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=heated%20vest", waiting until "domcontentloaded"
+
+2025-10-14 17:50:51,833 - worker_1 - INFO - Processing keyword: 'retinol serum'
+⚠️ No images found, continuing...
+🏷️ Product: The Heartbreak Prescription
+🚫 Spam detected (advertiser: Novels Lover) - skipping
+🏷️ Product: The Heartbreak Prescription
+🚫 Spam detected (advertiser: Novels Lover) - skipping
+⚠️ Extraction error for https://walking.yoga/start?qz=wy1&locale=EN_US: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://walking.yoga/start?qz=wy1&l
+⏭️ Skipping ad - no product name found for https://walking.yoga/start?qz=wy1&locale=EN_US
+🚀 Running TEST scrape (max 10000 ads)
+
+🌍 Scraping 'retinol serum' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=retinol serum
+2025-10-14 17:50:54,583 - worker_1 - ERROR - ??? Error processing 'cargo pants': Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=cargo%20pants", waiting until "domcontentloaded"
+
+2025-10-14 17:50:54,587 - worker_1 - INFO - Processing keyword: 'vitamin c serum'
+2025-10-14 17:50:54,794 - worker_3 - ERROR - ??? Error processing 'baby carrier': Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=baby%20carrier", waiting until "domcontentloaded"
+
+2025-10-14 17:50:54,795 - worker_3 - INFO - Processing keyword: 'silicone bibs'
+2025-10-14 17:50:55,195 - worker_1 - ERROR - ??? Error processing 'hoodie': Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=hoodie", waiting until "domcontentloaded"
+
+2025-10-14 17:50:55,199 - worker_1 - INFO - Processing keyword: 'sunscreen spf 50'
+2025-10-14 17:50:55,339 - worker_2 - ERROR - ??? Error processing 'massage gun': Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=massage%20gun", waiting until "domcontentloaded"
+
+2025-10-14 17:50:55,344 - worker_2 - INFO - Processing keyword: 'yoga mat'
+⚠️ Extraction error for https://crowan.store/products/translucent-fleece-lined-tights: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://crowan.store/products/trans
+⏭️ Skipping ad - no product name found for https://crowan.store/products/translucent-fleece-lined-tights
+⚠️ Extraction error for https://simplycolostrum.com/products/simply-colostrum: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://simplycolostrum.com/product
+🏷️ Product: The Heartbreak Prescription
+⏭️ Skipping ad - no product name found for https://simplycolostrum.com/products/simply-colostrum
+🚫 Spam detected (advertiser: Novels Lover) - skipping
+🏷️ Product: Remarried After I Secretly Divorced the CEO
+🚫 Spam detected (advertiser: Happyday) - skipping
+⚠️ Extraction error for https://www.popilush.com/collections/new?handles=shapewear-off-shoulder-shine-ruched-sculpting-maxi-dress%2Cbuilt-in-shapewear-deep-v-neck-twisted-shine-maxi-dress%2Cbuilt-in-shapewear-slip-shine-maxi-dress%2Cshapewear-convertible-shine-sculpting-mermaid-dress: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://www.popilush.com/collection
+⏭️ Skipping ad - no product name found for https://www.popilush.com/collections/new?handles=shapewear-off-shoulder-shine-ruched-sculpting-maxi-dress%2Cbuilt-in-shapewear-deep-v-neck-twisted-shine-maxi-dress%2Cbuilt-in-shapewear-slip-shine-maxi-dress%2Cshapewear-convertible-shine-sculpting-mermaid-dress
+⚠️ Extraction error for https://binkybro.com/collections/snow: Page.goto: Timeout 8000ms exceeded.
+Call log:
+  - navigating to "https://binkybro.com/collections/sn
+⏭️ Skipping ad - no product name found for https://binkybro.com/collections/snow
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+🏷️ Product: The Heartbreak Prescription
+🚫 Spam keyword in advertiser name: Indulge in story - skipping

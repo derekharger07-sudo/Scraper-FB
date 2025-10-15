@@ -215,15 +215,6 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
             except:
                 continue
 
-        # Try Shopify-specific JavaScript (only if needed)
-        if not product_name:
-            try:
-                product_name = await new_page.evaluate(
-                    "() => window.ShopifyAnalytics?.meta?.product?.title || null"
-                )
-            except:
-                pass
-
         # Last resort: page title
         if not product_name:
             title_el = await new_page.query_selector("title")
