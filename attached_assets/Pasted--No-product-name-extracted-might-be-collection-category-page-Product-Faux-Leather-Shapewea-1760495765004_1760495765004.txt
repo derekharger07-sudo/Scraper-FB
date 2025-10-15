@@ -1,0 +1,144 @@
+⚠️ No product name extracted (might be collection/category page)
+🏷️ Product: Faux Leather Shapewear  Edgy Style Meets Smooth Support
+💰 Price: $29.99
+🛒 Platform: Shopify
+🏷️ Product: Walking Yoga
+[Debug] Added Basic Auth header
+🏷️ Product: Vixxa
+🚫 Spam detected (domain: novel/story platform) - skipping
+🏷️ Product: (her.purefuze)  Instagram photos and videos
+✨ Spark Ad detected (Instagram) - skipping traffic lookup
+[Debug] SpyFu API for sea-mkt.yueyouxs.com: Status 200
+[Debug] Raw response: {"resultCount":1,"domain":"yueyouxs.com","results":[{"searchMonth":10,"searchYear":2021,"averageOrganicRank":76.0,"monthlyPaidClicks":0,"averageAdRank":0,"totalOrganicResults":1,"monthlyBudget":0,"monthlyOrganicValue":0.0,"totalAdsPurchased":0,"monthlyOrganicClicks":0.0,"strength":0,"totalInverseRank":0},{"searchMonth":11,"searchYear":2021,"averageOrganicRank":0,"monthlyPaidClicks":0,"averageAdRank":0,"totalOrganicResults":0,"monthlyBudget":0,"monthlyOrganicValue":0,"totalAdsPurchased":0,"monthl...
+⚠️ SpyFu: No SEO data for sea-mkt.yueyouxs.com
+🏷️ Product: Gaby Quintero (gabyquintero17)  Instagram photos and videos
+✨ Spark Ad detected (Instagram) - skipping traffic lookup
+✅ Images loaded, ads should be visible
+[Debug] Added Basic Auth header
+🏷️ Product: I was the one he left behind. Now I'm the one holding all the cards.
+🚫 Spam keyword in advertiser name: The Novel of Forever-1 - skipping
+🏷️ Product: PowerRelief Deep Tissue Massage Gun
+💰 Price: $149.00
+🛒 Platform: Shopify
+🏷️ Product: Yuma Bins
+💰 Price: $100.00
+🛒 Platform: Shopify
+🏷️ Product: Robot or human
+[Debug] Added Basic Auth header
+  ⚠️ Extraction error (attempt 1/2, 47.4s): Page.goto: Timeout 20000ms exceeded.
+Call log:
+  -
+[Debug] Added Basic Auth header
+[Debug] SpyFu API for yumabins.com: Status 200
+[Debug] Raw response: {"resultCount":1,"domain":"yumabins.com","results":[{"searchMonth":7,"searchYear":2024,"averageOrganicRank":16,"monthlyPaidClicks":0,"averageAdRank":0,"totalOrganicResults":1,"monthlyBudget":0,"monthlyOrganicValue":0,"totalAdsPurchased":0,"monthlyOrganicClicks":0,"strength":0,"totalInverseRank":35},{"searchMonth":8,"searchYear":2024,"averageOrganicRank":30.5,"monthlyPaidClicks":0,"averageAdRank":0,"totalOrganicResults":4,"monthlyBudget":0,"monthlyOrganicValue":0,"totalAdsPurchased":0,"monthlyOrg...
+📊 SpyFu: yumabins.com → 1 SEO clicks (low tier) → 85 est. visits
+🏷️ Product: Hair Growth Serum Roll
+💰 Price: $19.99
+🛒 Platform: Shopify
+[Debug] Added Basic Auth header
+[Debug] SpyFu API for walmart.com: Status 200
+[Debug] Raw response: {"resultCount":1,"domain":"walmart.com","results":[{"searchMonth":6,"searchYear":2006,"averageOrganicRank":28.3,"monthlyPaidClicks":22451382.796693222053616590795,"averageAdRank":16.3,"totalOrganicResults":167152,"monthlyBudget":10411702.050238342947426283991,"monthlyOrganicValue":734196.75161019322318678241401,"totalAdsPurchased":1445743,"monthlyOrganicClicks":2045479.6192335855504027337075,"strength":53,"totalInverseRank":0},{"searchMonth":7,"searchYear":2006,"averageOrganicRank":0,"monthlyPai...
+📊 SpyFu: walmart.com (redirect: goto.walmart.com → walmart.com) → 76,230,000 SEO clicks (high tier) → 5,031,180,000 est. visits
+🏷️ Product: Target's Hottest Beauty Gift is Flying Off Shelves  Customers Say It's "Life-Changing"
+🏷️ Product: 1H1 - Vet Exposes the Shocking Truth
+🚫 Spam detected in caption (found: heir) - skipping
+🏷️ Product: I was the one he left behind. Now I'm the one holding all the cards.
+🚫 Spam keyword in advertiser name: The Novel Between Us-1 - skipping
+  ⚠️ Extraction error (attempt 1/2, 26.0s): Page.goto: Timeout 20000ms exceeded.
+Call log:
+  -
+[SpyFu Error] popilush.com: ('Connection aborted.', ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None))
+⚠️ SpyFu: No SEO data for popilush.com
+🏷️ Product: The Heartbreak Prescription
+🚫 Spam keyword in advertiser name: Indulge in story - skipping
+[Debug] Added Basic Auth header
+🏷️ Product: The Heartbreak Prescription
+🚫 Spam detected (advertiser: Novels Lover) - skipping
+[Debug] SpyFu API for rootcozy.com: Status 200
+[Debug] Raw response: {"resultCount":0,"domain":"","results":[]}...
+[Debug] No valid results: {'resultCount': 0, 'domain': '', 'results': []}
+⚠️ SpyFu: No SEO data for rootcozy.com
+🏷️ Product: Home -
+🛒 Platform: Woocommerce
+🏷️ Product:  Better Sleep Starts Tonight. Delicious Gummies. Restful Nights.
+💰 Price: $24.90
+🛒 Platform: Shopify
+🏷️ Product: Set Essence Power Sara Turquesa
+💰 Price: $69.90
+🛒 Platform: Shopify
+🏷️ Product: Breed Me. Daddy Alpha
+🚫 Spam detected (product: Breed Me. Daddy Alpha) - skipping
+🏷️ Product: Tempo Home Gyms
+🛒 Platform: Shopify
+🏷️ Product: Before we continue...
+[Debug] Added Basic Auth header
+🏷️ Product: Vixxa
+🚫 Spam detected (domain: novel/story platform) - skipping
+[Debug] Added Basic Auth header
+🏷️ Product: Modern Mechanical
+[Debug] SpyFu API for tempo.fit: Status 200
+[Debug] Raw response: {"resultCount":1,"domain":"tempo.fit","results":[{"searchMonth":3,"searchYear":2020,"averageOrganicRank":30.5,"monthlyPaidClicks":5934.0278205162214499827572485,"averageAdRank":3.7,"totalOrganicResults":20,"monthlyBudget":10440.219894826612226024633518,"monthlyOrganicValue":292.36683417085427135678391929,"totalAdsPurchased":3473,"monthlyOrganicClicks":177.40907791279485346676197289,"strength":0,"totalInverseRank":41},{"searchMonth":4,"searchYear":2020,"averageOrganicRank":16.2,"monthlyPaidClicks...
+📊 SpyFu: tempo.fit → 20,290 SEO clicks (mid tier) → 953,630 est. visits
+🏷️ Product: The Heartbreak Prescription
+🚫 Spam detected (advertiser: Novels Lover) - skipping
+🏷️ Product: STRIKER Military-Grade Tactical No-Pull Harness V4
+🚫 Spam detected in caption (found: breed) - skipping
+⚠️ No product name extracted (might be collection/category page)
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+  ⚠️ Extraction error (attempt 1/2, 39.3s): Page.goto: Timeout 20000ms exceeded.
+Call log:
+  -
+[Debug] Added Basic Auth header
+[Debug] Added Basic Auth header
+🏷️ Product: I was the one he left behind. Now I'm the one holding all the cards.
+🚫 Spam keyword in advertiser name: The Novel Between Us-1 - skipping
+[Debug] SpyFu API for fabletics.com: Status 200
+[Debug] Raw response: {"resultCount":1,"domain":"fabletics.com","results":[{"searchMonth":9,"searchYear":2013,"averageOrganicRank":35.7,"monthlyPaidClicks":4767.0093712763826059710440968,"averageAdRank":4.4,"totalOrganicResults":83,"monthlyBudget":2672.4819448388205580380494074,"monthlyOrganicValue":0.0088225933051173538884186225,"totalAdsPurchased":23630,"monthlyOrganicClicks":0.0055043610322262024953697987,"strength":0,"totalInverseRank":0},{"searchMonth":10,"searchYear":2013,"averageOrganicRank":36.3,"monthlyPaidC...
+📊 SpyFu: fabletics.com (redirect: style.fabletics.com → fabletics.com) → 263,400 SEO clicks (mid tier) → 12,379,800 est. visits
+[Debug] SpyFu API for analeggings.com: Status 200
+[Debug] Raw response: {"resultCount":1,"domain":"analeggings.com","results":[{"searchMonth":1,"searchYear":2023,"averageOrganicRank":83,"monthlyPaidClicks":0,"averageAdRank":0,"totalOrganicResults":1,"monthlyBudget":0,"monthlyOrganicValue":0,"totalAdsPurchased":0,"monthlyOrganicClicks":0,"strength":0,"totalInverseRank":0},{"searchMonth":2,"searchYear":2023,"averageOrganicRank":86,"monthlyPaidClicks":0,"averageAdRank":0,"totalOrganicResults":4,"monthlyBudget":0,"monthlyOrganicValue":7.65,"totalAdsPurchased":0,"monthly...
+📊 SpyFu: analeggings.com → 33 SEO clicks (low tier) → 2,805 est. visits
+[SpyFu Error] walking.yoga: ('Connection aborted.', ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None))
+⚠️ SpyFu: No SEO data for walking.yoga
+⏭️ Skipping ad - no landing URL
+🏷️ Product: Luhxe Travel Bag 2.0
+💰 Price: $129
+🛒 Platform: Shopify
+🏷️ Product: The Heartbreak Prescription
+🚫 Spam keyword in advertiser name: Indulge in story - skipping
+2025-10-14 19:32:30,294 - worker_2 - ERROR - ??? Error processing 'protein powder': Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=protein%20powder", waiting until "domcontentloaded"
+
+2025-10-14 19:32:30,296 - worker_2 - INFO - Processing keyword: 'yoga mat'
+🏷️ Product: 1H1 - Vet Exposes the Shocking Truth
+🚫 Spam detected in caption (found: heir) - skipping
+🏷️ Product: I was the one he left behind. Now I'm the one holding all the cards.
+🚫 Spam keyword in advertiser name: The Novel of Forever-1 - skipping
+  ✓ Loaded in 17.2s (retry 2/2)
+[Debug] Added Basic Auth header
+🏷️ Product: the VIRAL magic fleece lined leggings
+💰 Price: $18.00
+🚫 Spam detected in caption (found: mate) - skipping
+⚠️ No product name extracted (might be collection/category page)
+🏷️ Product: Breed Me. Daddy Alpha
+🚫 Spam detected (product: Breed Me. Daddy Alpha) - skipping
+🏷️ Product: Beard Growth Kits
+🛒 Platform: Shopify
+🏷️ Product: The Heartbreak Prescription
+🚫 Spam keyword in advertiser name: Indulge in story - skipping
+[Debug] Added Basic Auth header
+
+🎯 TEST complete — scraped 0 ads total!
+[Debug] Added Basic Auth header
+📊 Ads now stored in DB: 13
+🏷️ Product: Metallic Jersey Shapewear  Gothic Party Dresses & Bodysuits
+💰 Price: $29.99
+🛒 Platform: Shopify
+[SpyFu Error] zorelie.co: ('Connection aborted.', ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None))
+⚠️ SpyFu: No SEO data for zorelie.co
+[Debug] Added Basic Auth header
+🏷️ Product: Walking Yoga
+[Debug] SpyFu API for thebeardclub.com: Status 200
+[Debug] Raw response: {"resultCount":1,
