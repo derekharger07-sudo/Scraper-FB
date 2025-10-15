@@ -287,86 +287,36 @@ class ProductNameExtractor:
         if not html_text and not url:
             return False
         
-        # Initialize confidence score
-        confidence_score = 0
-        
-        # Survey/quiz keywords
+        # Survey/quiz keywords - expanded list
         survey_keywords = [
-            "quiz", "survey", "questionnaire", "your results", "answer these",
-            "start quiz", "take our quiz", "calculate your", "find your type",
-            "what kind of", "personalized plan", "result page", "onboarding step",
-            "choose your answers", "take the quiz", "quiz results", "find out your",
-            "discover your", "which type are you", "personality quiz", "assessment",
-            "answer questions", "step 1 of", "question 1", "next question"
+            "quiz", "survey", "assessment", "questionnaire", "test", "onboarding",
+            "find your plan", "find your type", "find your match", "personalized plan",
+            "your results", "result page", "discover your", "take the quiz",
+            "take our quiz", "start quiz", "start assessment", "calculate your",
+            "step 1 of", "next question", "choose your answers", "answer questions",
+            "get your results", "which type are you", "get matched", "recommendation",
+            "calculate now", "custom plan", "what kind of", "compatibility test",
+            "body type test", "evaluation"
         ]
         
-        # Check URL for quiz/survey indicators
+        # Check URL for ANY keyword
         url_lower = url.lower() if url else ""
-        if "quiz" in url_lower or "survey" in url_lower:
-            return True
+        for keyword in survey_keywords:
+            if keyword in url_lower:
+                return True  # ANY keyword in URL triggers survey_page
         
-        # Check HTML text content
+        # Check HTML text content for keyword occurrences
         html_lower = html_text.lower() if html_text else ""
         
-        # 1. Full HTML Scan - search entire HTML (including scripts, imports, filenames)
-        if "quiz" in html_lower or "survey" in html_lower:
-            confidence_score += 2
-        
-        # 2. Script & Component Detection - detect quiz-like JS modules or filenames
-        script_indicators = [
-            "component---src-pages-start-quiz",
-            "quiz_step",
-            "quiz-step",
-            "calculateresult",
-            "calculate-result",
-            "results-index",
-            "onboarding-step",
-            "onboarding_step",
-            "quiz-component",
-            "survey-component",
-            "quiz.js",
-            "survey.js"
-        ]
-        
-        for indicator in script_indicators:
-            if indicator in html_lower:
-                confidence_score += 2
-                break  # Only count once
-        
-        # 3. Form or Progress Indicators
-        form_indicators = [
-            "<form", 
-            "type='radio'", 
-            'type="radio"',
-            "type='checkbox'", 
-            'type="checkbox"',
-            "progress-bar",
-            "progress_bar",
-            "step 1 of",
-            "step 2 of",
-            "step 3 of",
-            "continue",
-            "next step",
-            "submit answers"
-        ]
-        
-        form_indicator_found = False
-        for indicator in form_indicators:
-            if indicator in html_lower:
-                form_indicator_found = True
-                break
-        
-        if form_indicator_found:
-            confidence_score += 1
-        
-        # 4. Check for traditional survey keywords (visible text)
+        # Count total occurrences of ALL keywords in HTML
+        total_occurrences = 0
         for keyword in survey_keywords:
-            if keyword in html_lower:
-                confidence_score += 1
-                break  # Only count once for keyword match
+            # Count how many times this keyword appears
+            occurrences = html_lower.count(keyword)
+            total_occurrences += occurrences
         
-        # Return True if confidence score >= 3
-        if confidence_score >= 3:
+        # If 2 or more total occurrences (even same keyword repeated), mark as survey
+        if total_occurrences >= 2:
             return True
         
         return False
