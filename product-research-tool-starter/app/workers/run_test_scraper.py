@@ -389,10 +389,15 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                     }
                 }
 
-                const allImages = Array.from(adCard.querySelectorAll('img[src*="scontent"]'));
+                // Extract images - look for any image, not just scontent
+                const allImages = Array.from(adCard.querySelectorAll('img[src]'));
                 const adImages = allImages.filter(img => {
-                    const width = img.naturalWidth || parseInt(img.getAttribute('width')) || 0;
-                    return width > 100;
+                    const src = img.getAttribute('src') || '';
+                    // Exclude tiny icons and profile pictures already captured
+                    const width = img.naturalWidth || parseInt(img.getAttribute('width')) || 999; // Default to large if unknown
+                    const height = img.naturalHeight || parseInt(img.getAttribute('height')) || 999;
+                    // Skip very small images (icons, buttons) and images already used as favicon
+                    return width > 50 && height > 50 && src !== data.advertiser_favicon;
                 });
                 if (adImages.length > 0) data.image_url = adImages[0].getAttribute('src');
 
