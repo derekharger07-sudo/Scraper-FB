@@ -1,0 +1,36 @@
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no landing URL
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no landing URL
+✅ Images loaded, ads should be visible
+⚠️ No images found, continuing...
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+⚠️ No images found, continuing...
+✅ Images loaded, ads should be visible
+⚠️ Extraction error for https://goto.walmart.com/c/3006986/3283589/9383?sharedid=WMT_FY26_Q3Q4_GHK_Holiday_M_Cargo_Pants_01&u=https%3A%2F%2Fwww.walmart.com%2Fip%2FFA-CARGO-PANT%2F15401457918: No module named 'bs4'
+⏭️ Skipping ad - no product name found for https://goto.walmart.com/c/3006986/3283589/9383?sharedid=WMT_FY26_Q3Q4_GHK_Holiday_M_Cargo_Pants_01&u=https%3A%2F%2Fwww.walmart.com%2Fip%2FFA-CARGO-PANT%2F15401457918
+⚠️ No images found, continuing...
+⚠️ Extraction error for https://www.popilush.com/collections/new?handles=shapewear-off-shoulder-shine-ruched-sculpting-maxi-dress%2Cbuilt-in-shapewear-deep-v-neck-twisted-shine-maxi-dress%2Cbuilt-in-shapewear-slip-shine-maxi-dress%2Cshapewear-convertible-shine-sculpting-mermaid-dress: Page.goto: Timeout 20000ms exceeded.
+Call log:
+  - navigating to "https://www.popilush.com/collectio
+⚠️ Extraction error for https://walking.yoga/start?qz=wy1&locale=EN_US: Page.goto: Timeout 20000ms exceeded.
+Call log:
+  - navigating to "https://walking.yoga/start?qz=wy1&
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no product name found for https://walking.yoga/start?qz=wy1&locale=EN_US
+⚠️ Extraction error for https://yamaheat.com/products/yamaheat%E2%84%A2-heated-relaxation-blanket: Page.goto: Timeout 20000ms exceeded.
+Call log:
+  - navigating to "https://yamaheat.com/products/yama
+⏭️ Skipping ad - no product name found for https://www.popilush.com/collections/new?handles=shapewear-off-shoulder-shine-ruched-sculpting-maxi-dress%2Cbuilt-in-shapewear-deep-v-neck-twisted-shine-maxi-dress%2Cbuilt-in-shapewear-slip-shine-maxi-dress%2Cshapewear-convertible-shine-sculpting-mermaid-dress
+⚠️ Extraction error for https://www.popilush.com/products/seamless-square-neck-one-piece-sport-jumpsuit?variant=42678909010096: Page.goto: Timeout 20000ms exceeded.
+Call log:
+  - navigating to "https://www.popilush.com/products/
+⚠️ No images found, continuing...
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no product name found for https://yamaheat.com/products/yamaheat%E2%84%A2-heated-relaxation-blanket

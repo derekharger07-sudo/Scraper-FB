@@ -172,8 +172,8 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
     try:
         new_page = await page.context.new_page()
         
-        # Increased timeout for slow pages (was 8s, now 20s)
-        await new_page.goto(url, wait_until="domcontentloaded", timeout=20000)
+        # Generous timeout for slow/protected pages (30s to handle anti-bot delays)
+        await new_page.goto(url, wait_until="domcontentloaded", timeout=30000)
         
         # Wait for page to fully load (including async content like React/Shopify)
         try:
