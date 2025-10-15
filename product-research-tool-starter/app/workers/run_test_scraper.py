@@ -377,10 +377,8 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                     data.advertiser_url = adCard.querySelector('a[href*="facebook.com/"]').getAttribute('href');
                     
                     // Extract advertiser profile picture (favicon)
-                    // Look for profile image near the advertiser link
                     let profileImg = advertiserLink.querySelector('img');
                     if (!profileImg) {
-                        // Try looking in parent containers
                         const container = advertiserLink.closest('div');
                         if (container) {
                             profileImg = container.querySelector('img[src*="scontent"]');
@@ -390,27 +388,62 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                         data.advertiser_favicon = profileImg.getAttribute('src');
                     }
                     
-                    // Mark the advertiser header container to exclude its images from ad creatives
                     advertiserHeaderContainer = advertiserLink.closest('div');
                 }
 
-                // Extract ad creative images - EXCLUDE images from advertiser header
+                // NEW: Direct Facebook ad creative image detection
                 const allImages = Array.from(adCard.querySelectorAll('img[src]'));
-                const adImages = allImages.filter(img => {
+                const adCreativeImages = allImages.filter(img => {
                     const src = img.getAttribute('src') || '';
+                    const className = img.getAttribute('class') || '';
                     
-                    // Skip if image is inside advertiser header (profile picture area)
+                    // Skip images in advertiser header (profile pictures)
                     if (advertiserHeaderContainer && advertiserHeaderContainer.contains(img)) {
                         return false;
                     }
                     
-                    // Exclude tiny icons and buttons
-                    const width = img.naturalWidth || parseInt(img.getAttribute('width')) || 999; // Default to large if unknown
-                    const height = img.naturalHeight || parseInt(img.getAttribute('height')) || 999;
+                    // ✅ Include: Real Facebook ad creatives
+                    const isAdCreative = (
+                        src.includes('fbcdn.net') || 
+                        src.includes('creative') || 
+                        src.includes('/v/t39.')
+                    ) && (
+                        src.endsWith('.jpg') || 
+                        src.endsWith('.jpeg') || 
+                        src.endsWith('.png') || 
+                        src.endsWith('.webp') ||
+                        src.includes('.jpg?') ||
+                        src.includes('.jpeg?') ||
+                        src.includes('.png?') ||
+                        src.includes('.webp?')
+                    ) && (
+                        className.startsWith('x') || 
+                        className.includes('x15mokao')
+                    );
                     
-                    return width > 50 && height > 50;
+                    // ❌ Exclude: Favicons, logos, profile pics, icons
+                    const isExcluded = 
+                        src.includes('favicon') || 
+                        src.includes('logo') || 
+                        src.includes('profile') || 
+                        src.includes('icon') || 
+                        src.includes('static.xx.fbcdn') ||
+                        className.includes('favicon') ||
+                        className.includes('logo') ||
+                        className.includes('profile') ||
+                        className.includes('icon');
+                    
+                    // Check size (exclude tiny images under 50x50)
+                    const width = img.naturalWidth || parseInt(img.getAttribute('width')) || 999;
+                    const height = img.naturalHeight || parseInt(img.getAttribute('height')) || 999;
+                    const isTooSmall = width < 50 && height < 50;
+                    
+                    return isAdCreative && !isExcluded && !isTooSmall;
                 });
-                if (adImages.length > 0) data.image_url = adImages[0].getAttribute('src');
+                
+                if (adCreativeImages.length > 0) {
+                    data.image_url = adCreativeImages[0].getAttribute('src');
+                }
 
                 const video = adCard.querySelector('video');
                 if (video) {

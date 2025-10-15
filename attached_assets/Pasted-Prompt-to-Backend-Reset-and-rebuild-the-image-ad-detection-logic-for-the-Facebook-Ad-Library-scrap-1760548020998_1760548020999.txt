@@ -1,0 +1,68 @@
+Prompt to Backend:
+
+Reset and rebuild the image ad detection logic for the Facebook Ad Library scraper.
+
+Currently, it’s pulling the favicon or logo instead of the real ad image.
+Do not touch or modify the video ad logic — that part is working correctly.
+
+Implementation steps
+
+Remove the old image detection system
+
+Delete any previous logic that extracts images from meta tags (og:image, favicon, etc.).
+
+This reset should only affect static image ads, not video detection.
+
+Add a new simple and direct image extraction method
+
+When scraping a Facebook Ad Library page, look for <img> tags with classes or structures typical of ad creatives.
+
+Most image ads include tags like:
+
+<img class="x15mokao x1ga7v0g x16uus16 xbiv7yw x1115gia x19kjcj4 xh8yej3" 
+     referrerpolicy="origin-when-cross-origin"
+     src="https://scontent-...fbcdn.net/v/t39.35426-6/...">
+
+
+Detection rules
+
+✅ Include images if:
+
+The src URL contains fbcdn.net, creative, or /v/t39. (these are real ad creatives).
+
+The image src ends in .jpg, .jpeg, .png, or .webp.
+
+The class attribute starts with "x" or includes "x15mokao" — common for Facebook Ad Library images.
+
+❌ Exclude images if:
+
+The src or class includes "favicon", "logo", "profile", "icon", or "static.xx.fbcdn".
+
+The image file is under 50×50 pixels (if detectable).
+
+Extraction logic
+
+Parse all <img> tags in the HTML using BeautifulSoup or regex.
+
+Filter them using the rules above.
+
+Take the first matching image as the main ad image (since Facebook ads usually show one creative).
+
+Integration
+
+If a video is detected, skip image logic entirely (as it’s already handled).
+
+If no video is found → run the image detector and store the result as image_url.
+
+If no valid image is found after filtering, mark the ad as “no image creative found.”
+
+Performance rules
+
+Use only the loaded HTML (no new network requests).
+
+Extraction should happen instantly (<10 ms).
+
+No JavaScript evaluation or additional waits.
+
+✅ Result:
+The scraper will now cleanly detect real image creatives (from fbcdn.net), ignore favicons and logos, and store each ad’s correct image or video separately
