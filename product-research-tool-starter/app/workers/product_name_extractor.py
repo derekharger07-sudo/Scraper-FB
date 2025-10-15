@@ -301,9 +301,7 @@ class ProductNameExtractor:
             "take our quiz", "personalized plan",
             "start quiz", "calculate your", "step 1 of",
             "next question", "take the quiz",
-            "start assessment", "which type are you",
-            "answer questions", "custom plan", "find your match",
-            "start the quiz", "quiz results", "assessment results"
+            "start assessment", "start the quiz"
         ]
         
         for phrase in visible_phrases:
@@ -334,7 +332,7 @@ class ProductNameExtractor:
         
         # Layer 3: Dynamic Flow Detection (Support Layer)
         url_lower = url.lower() if url else ""
-        flow_keywords = ["quiz", "results", "assessment", "onboarding"]
+        flow_keywords = ["quiz", "assessment", "onboarding"]
         
         # Check URL
         for keyword in flow_keywords:
