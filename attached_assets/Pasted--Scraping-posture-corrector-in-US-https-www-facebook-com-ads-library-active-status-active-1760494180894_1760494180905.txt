@@ -1,0 +1,57 @@
+
+🌍 Scraping 'posture corrector' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=posture corrector
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+⚠️ No images found, continuing...
+  ⚠️ Extraction error (attempt 1/2, 30.0s): No module named 'bs4'
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no landing URL
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no landing URL
+✅ Images loaded, ads should be visible
+  ⚠️ Extraction error (attempt 1/2, 17.9s): No module named 'bs4'
+  ⚠️ Extraction error (attempt 1/2, 41.2s): No module named 'bs4'
+  ⚠️ Extraction error (attempt 1/2, 35.7s): No module named 'bs4'
+✅ Images loaded, ads should be visible
+  ⚠️ Extraction error (attempt 1/2, 37.7s): Page.goto: Timeout 20000ms exceeded.
+Call log:
+  -
+  ⚠️ Extraction error (attempt 1/2, 38.9s): Page.goto: Timeout 20000ms exceeded.
+Call log:
+  -
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no landing URL
+  ✓ Loaded in 4.8s (retry 2/2)
+  ✓ Loaded in 5.8s (retry 2/2)
+  ❌ Extraction failed after 2 attempts (5.7s)
+⚠️ No product name extracted (might be collection/category page)
+🚫 Spam detected in caption (found: alpha, dreame) - skipping
+  ⚠️ Extraction error (attempt 1/2, 44.0s): No module named 'bs4'
+⏭️ Skipping ad - no landing URL
+  ❌ Extraction failed after 2 attempts (7.0s)
+⚠️ No product name extracted (might be collection/category page)
+🚫 Spam keyword in advertiser name: Indulge in story - skipping
+  ⚠️ Extraction error (attempt 1/2, 22.4s): No module named 'bs4'
+  ✓ Loaded in 6.2s (retry 2/2)
+  ⚠️ Extraction error (attempt 1/2, 51.0s): No module named 'bs4'
+  ✓ Loaded in 27.2s (retry 2/2)
+  ⚠️ Extraction error (attempt 1/2, 57.2s): No module named 'bs4'
+  ⚠️ Extraction error (attempt 1/2, 39.5s): No module named 'bs4'
+  ✓ Loaded in 10.2s (retry 2/2)
+  ❌ Extraction failed after 2 attempts (28.8s)
+⚠️ No product name extracted (might be collection/category page)
+  ❌ Extraction failed after 2 attempts (10.7s)
+⚠️ No product name extracted (might be collection/category page)
+✨ Spark Ad detected (Instagram) - skipping traffic lookup
+  ⚠️ Extraction error (attempt 1/2, 27.3s): Page.goto: Timeout 20000ms exceeded.
+Call log:
+  -
+  ✓ Loaded in 6.7s (retry 2/2)
+  ⚠️ Extraction error (attempt 1/2, 40.6s): No module named 'bs4'
+  ❌ Extraction failed after 2 attempts (15.7s)
+[Debug] Added Basic Auth header
+⚠️ No product name extracted (might be collection/category page)
+🚫 Spam detected (advertiser: Novels Lover) - skipping
+  ⚠️ Extraction error (attempt 1/2, 33.0s): Page.goto: Timeout 20000ms exceeded.
+Call log:
+  -

@@ -5,6 +5,7 @@ description = ""
 authors = ["Your Name <you@example.com>"]
 requires-python = ">=3.11"
 dependencies = [
+    "beautifulsoup4>=4.14.2",
     "openai>=2.3.0",
     "opencv-python>=4.12.0.88",
     "pillow>=11.3.0",
