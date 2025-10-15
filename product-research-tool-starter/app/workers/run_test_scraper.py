@@ -659,7 +659,8 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             "dreame.com", "goodnovel.com", "webnovel.com", "ficfun.com",
                             "moboreader.com", "bravonovel.com", "anystories.com",
                             "play.google.com", "apps.apple.com", "app.google.com",
-                            "itunes.apple.com"  # Apple App Store (legacy URLs)
+                            "itunes.apple.com",  # Apple App Store (legacy URLs)
+                            "walmart.com", "temu.com"  # Large marketplace filters
                         ]
                         
                         # Check advertiser name - check both advertiser list AND keywords
@@ -699,6 +700,8 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             # More descriptive message based on domain type
                             if "apple.com" in landing_url_lower or "google.com" in landing_url_lower:
                                 print(f"🚫 App Store link detected - skipping")
+                            elif "walmart.com" in landing_url_lower or "temu.com" in landing_url_lower:
+                                print(f"🚫 Large marketplace detected (Walmart/Temu) - skipping")
                             else:
                                 print(f"🚫 Spam detected (domain: novel/story platform) - skipping")
                             continue
@@ -710,10 +713,28 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             continue
                         # ========== END SPAM FILTER ==========
 
-                        # Detect Spark Ads (Instagram URLs) and skip traffic lookup + platform detection
-                        landing_url = ad.get("landing_url", "").lower()
-                        ad["is_spark_ad"] = "instagram.com" in landing_url
+                        # Detect Spark Ads (Instagram URLs) and extract profile name
+                        landing_url = ad.get("landing_url", "")
+                        landing_url_lower = landing_url.lower()
+                        ad["is_spark_ad"] = "instagram.com" in landing_url_lower
                         ad["monthly_visits"] = None
+                        
+                        # For Instagram Spark Ads, extract profile name from URL
+                        if ad["is_spark_ad"]:
+                            try:
+                                parsed = urlparse(landing_url)
+                                # Extract path like /bearathleticaus or /bearathleticaus/
+                                path_parts = [p for p in parsed.path.split('/') if p]
+                                if path_parts:
+                                    instagram_profile = path_parts[0]
+                                    ad["product_name"] = instagram_profile
+                                    print(f"📸 Instagram Spark Ad - Profile: @{instagram_profile}")
+                                else:
+                                    ad["product_name"] = "Instagram Profile"
+                                    print(f"📸 Instagram Spark Ad - Could not extract profile name")
+                            except Exception as e:
+                                print(f"⚠️ Instagram profile extraction failed: {e}")
+                                ad["product_name"] = "Instagram Profile"
                         
                         # Detect platform type (skip for Instagram Spark Ads)
                         if ad["is_spark_ad"]:
