@@ -454,7 +454,36 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                 await new_page.close()
             except:
                 pass
-        return None, None, None, None
+        
+        # FALLBACK: Extract product name from URL even if page fails to load
+        product_name = None
+        from urllib.parse import urlparse
+        import re
+        
+        try:
+            parsed = urlparse(url)
+            path_parts = [p for p in parsed.path.split('/') if p]
+            
+            # Try common URL patterns
+            if len(path_parts) >= 2 and path_parts[0] in ['products', 'product', 'p', 'item', 'items']:
+                product_slug = path_parts[-1].split('?')[0].split('&')[0]
+                product_name = product_slug.replace('-', ' ').replace('_', ' ').title()
+                print(f"🔄 URL Fallback (after timeout): '{product_name}'")
+            elif len(path_parts) >= 1:
+                product_slug = path_parts[-1].split('?')[0].split('&')[0]
+                if product_slug and len(product_slug) > 2:
+                    product_name = product_slug.replace('-', ' ').replace('_', ' ').title()
+                    print(f"🔄 Path Fallback (after timeout): '{product_name}'")
+            
+            # Last resort: domain name
+            if not product_name:
+                domain = parsed.netloc.replace('www.', '').split('.')[0].title()
+                product_name = f"{domain} Product"
+                print(f"🔄 Domain Fallback (after timeout): '{product_name}'")
+        except:
+            product_name = "Unknown Product"
+        
+        return product_name, None, None, "product_page"
 
 # ---------- extraction ----------
 async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
