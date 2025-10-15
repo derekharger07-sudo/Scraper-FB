@@ -376,16 +376,49 @@ async def extract_ads_from_page(page: Page) -> List[Dict[str, Any]]:
                     data.advertiser_name = advertiserLink.textContent?.trim();
                     data.advertiser_url = adCard.querySelector('a[href*="facebook.com/"]').getAttribute('href');
                     
-                    // Extract advertiser profile picture (favicon)  
-                    let profileImg = advertiserLink.querySelector('img');
+                    // Extract advertiser profile picture (favicon) - MULTIPLE STRATEGIES
+                    let profileImg = null;
+                    let faviconUrl = null;
+                    
+                    // Strategy 1: Look for img within the advertiser link
+                    profileImg = advertiserLink.querySelector('img');
+                    
+                    // Strategy 2: Look in parent/sibling containers
                     if (!profileImg) {
                         const container = advertiserLink.closest('div');
                         if (container) {
+                            // Try to find any img in the container
                             profileImg = container.querySelector('img');
                         }
                     }
+                    
+                    // Strategy 3: Look for the first small image near the advertiser name (likely profile pic)
+                    if (!profileImg) {
+                        const allImagesNearAdvertiser = Array.from(adCard.querySelectorAll('img'));
+                        // Profile pics are typically small and appear early in the DOM
+                        profileImg = allImagesNearAdvertiser.find(img => {
+                            const rect = img.getBoundingClientRect();
+                            const src = img.getAttribute('src') || '';
+                            // Profile pics are usually round/small (under 100px) and contain scontent (Facebook CDN)
+                            return (rect.width > 0 && rect.width <= 100 && src.includes('scontent'));
+                        });
+                    }
+                    
+                    // Extract URL from various possible attributes
                     if (profileImg) {
-                        data.advertiser_favicon = profileImg.getAttribute('src');
+                        faviconUrl = profileImg.getAttribute('src') || 
+                                    profileImg.getAttribute('data-src') || 
+                                    profileImg.currentSrc || 
+                                    null;
+                        
+                        if (faviconUrl) {
+                            data.advertiser_favicon = faviconUrl;
+                            console.log('✅ Favicon extracted:', faviconUrl.substring(0, 60) + '...');
+                        } else {
+                            console.log('⚠️ Profile img found but no src attribute');
+                        }
+                    } else {
+                        console.log('⚠️ No profile img found for:', data.advertiser_name);
                     }
                     
                     advertiserHeaderContainer = advertiserLink.closest('div');
