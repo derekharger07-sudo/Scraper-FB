@@ -1,0 +1,86 @@
+Implementation steps
+
+Keep the current flow order
+
+Step 1: Extract product name (unchanged).
+
+Step 2: Run survey detection (unchanged).
+
+Step 3: If the page is not classified as "survey_page", then run product-page detection.
+
+2. Add a new helper function
+
+Create a function called:
+
+def detect_product_page(html_text: str) -> bool:
+
+
+This will return True if the HTML clearly shows signs of a single-product e-commerce page.
+
+3. Detection logic (lightweight, text-based only)
+
+Inside detect_product_page, convert all text to lowercase and scan for these indicators:
+
+A. Purchase Intent Keywords
+
+If the HTML contains any of these phrases, it’s likely a product page:
+
+add to cart, buy now, select size, choose color, quantity, price, in stock, 
+sold out, add to bag, checkout, pay now, shop now
+
+B. Product Details / Specs Keywords
+
+Optionally check for descriptive fields that often appear on product pages:
+
+description, specifications, materials, ingredients, how to use, 
+shipping info, return policy
+
+
+If these are near purchase terms (within the same chunk of HTML), increase confidence.
+
+C. Single Product Signal
+
+Check for singular mentions like:
+
+this product, our product, the product, the item, your order
+
+
+If these appear and plural product indicators like “products” or “shop all” don’t dominate, assume it’s a single-product page.
+
+4. Classification logic
+
+After running detection:
+
+if page_type != "survey_page":
+    if detect_product_page(html_text):
+        page_type = "product_page"
+
+
+If no strong signals are found, leave the page unclassified for now (so future detectors like advertorial or collection can check it).
+
+5. Save behavior
+
+Always save both fields:
+
+{
+  "product_name": <already extracted>,
+  "page_type": "product_page" or previous classification
+}
+
+
+Never skip or delete records.
+
+6. Performance rules
+
+This detector must use simple string matching only — no DOM queries or JS execution.
+
+It should run instantly (<100ms).
+
+It only triggers when page_type is still unset or "unknown".
+
+✅ Result:
+The scraper now:
+1️⃣ Extracts the product name,
+2️⃣ Detects if it’s a survey page,
+3️⃣ If not, gently checks the HTML for e-commerce elements like “add to cart” or “buy now”,
+4️⃣ Then classifies it as a product_page — without ever breaking product-name extraction or slowing the scraper.

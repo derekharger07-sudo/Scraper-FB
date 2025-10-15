@@ -311,3 +311,65 @@ class ProductNameExtractor:
                 return True
         
         return False
+    
+    @staticmethod
+    def detect_product_page(html_text: str) -> bool:
+        """
+        Detect if a page is a product page based on e-commerce indicators.
+        This runs AFTER survey detection and uses lightweight text-based matching only.
+        
+        Args:
+            html_text: The HTML content of the page
+            
+        Returns:
+            True if the page shows clear signs of a single-product e-commerce page
+        """
+        if not html_text:
+            return False
+        
+        html_lower = html_text.lower()
+        
+        # A. Purchase Intent Keywords - strong signals for product pages
+        purchase_keywords = [
+            "add to cart", "buy now", "select size", "choose color", 
+            "quantity", "in stock", "sold out", "add to bag", 
+            "checkout", "pay now", "shop now", "add to basket",
+            "purchase", "order now", "get it now", "buy it now"
+        ]
+        
+        # B. Product Details / Specs Keywords - supporting signals
+        product_detail_keywords = [
+            "description", "specifications", "materials", "ingredients", 
+            "how to use", "shipping info", "return policy", "product details",
+            "features", "dimensions", "care instructions"
+        ]
+        
+        # C. Single Product Signal - indicates single product focus
+        single_product_signals = [
+            "this product", "our product", "the product", "the item", 
+            "your order", "this item"
+        ]
+        
+        # Check for purchase intent (highest confidence)
+        purchase_found = any(keyword in html_lower for keyword in purchase_keywords)
+        
+        # Check for product details
+        details_found = any(keyword in html_lower for keyword in product_detail_keywords)
+        
+        # Check for single product signals
+        single_product_found = any(signal in html_lower for signal in single_product_signals)
+        
+        # Check if plural indicators dominate (collection/catalog pages)
+        plural_indicators = ["products", "shop all", "view all", "browse", "category"]
+        plural_count = sum(1 for indicator in plural_indicators if indicator in html_lower)
+        
+        # Classification logic:
+        # If we find purchase keywords OR (details + single product signals)
+        # AND plural indicators don't dominate, it's a product page
+        if purchase_found:
+            return True
+        
+        if details_found and single_product_found and plural_count < 3:
+            return True
+        
+        return False

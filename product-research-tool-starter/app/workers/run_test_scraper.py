@@ -296,10 +296,19 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                     except:
                         continue
 
-            # Detect survey/quiz pages AFTER product extraction (doesn't interfere with extraction)
+            # Step 2: Detect survey/quiz pages AFTER product extraction (doesn't interfere with extraction)
             from app.workers.product_name_extractor import ProductNameExtractor
             is_survey = ProductNameExtractor.detect_survey_page(html_content, url)
-            page_type = "survey_page" if is_survey else "product_page"
+            page_type = "survey_page" if is_survey else None
+            
+            # Step 3: If NOT a survey page, check if it's a product page
+            if page_type != "survey_page":
+                is_product_page = ProductNameExtractor.detect_product_page(html_content)
+                if is_product_page:
+                    page_type = "product_page"
+                else:
+                    # Default to product_page if no strong signals (backward compatible)
+                    page_type = "product_page"
             
             await new_page.close()
             return product_name, html_content, product_price, page_type
