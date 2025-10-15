@@ -561,7 +561,7 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
 
                         ad["creative_hash"] = creative_fingerprint(ad)
 
-                        # Extract product name, price, platform, and page type from landing page
+                        # Extract product name from URL (PRIMARY method - fast & reliable!)
                         ad["product_name"] = None
                         ad["product_price"] = None
                         ad["platform_type"] = None
@@ -569,35 +569,28 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         landing_html = None
                         
                         if ad.get("landing_url"):
+                            # Extract product name from URL directly (no page load needed!)
+                            from app.workers.url_product_extractor import extract_product_name_from_url_path
+                            url_extracted_name = extract_product_name_from_url_path(ad["landing_url"])
+                            
+                            if url_extracted_name:
+                                ad["product_name"] = url_extracted_name
+                                print(f"🔗 Product (from URL): {url_extracted_name}")
+                            else:
+                                ad["product_name"] = "Unknown Product"
+                                print(f"⚠️ Could not extract product name from URL")
+                            
+                            # Still load page for price, platform, and page type detection
                             try:
-                                product_name, landing_html, product_price, page_type = await extract_product_name_from_url(page, ad["landing_url"])
-                                ad["product_name"] = product_name
+                                _, landing_html, product_price, page_type = await extract_product_name_from_url(page, ad["landing_url"])
                                 ad["product_price"] = product_price
-                                ad["page_type"] = "product_page"
-                                
-                                # If page scraping failed, try URL-based extraction as fallback
-                                if not product_name:
-                                    from app.workers.url_product_extractor import extract_product_name_from_url_path
-                                    url_extracted_name = extract_product_name_from_url_path(ad["landing_url"])
-                                    if url_extracted_name:
-                                        ad["product_name"] = url_extracted_name
-                                        print(f"🔗 Product (from URL): {url_extracted_name}")
-                                    else:
-                                        ad["product_name"] = "Unknown Product"
-                                        print(f"⚠️ No product name extracted from page or URL")
-                                else:
-                                    print(f"🏷️ Product: {product_name}")
+                                ad["page_type"] = page_type
                                 
                                 if product_price:
                                     print(f"💰 Price: {product_price}")
                                     
                             except Exception as e:
-                                print(f"⚠️ Product extraction failed for {ad.get('landing_url')}: {e}")
-                                # Try URL extraction as last resort
-                                from app.workers.url_product_extractor import extract_product_name_from_url_path
-                                landing_url = ad.get("landing_url") or ""
-                                url_extracted_name = extract_product_name_from_url_path(landing_url) if landing_url else None
-                                ad["product_name"] = url_extracted_name if url_extracted_name else "Extraction Error"
+                                print(f"⚠️ Price extraction failed: {e}")
                                 ad["page_type"] = "product_page"
                         else:
                             # Skip ads without landing URLs
