@@ -132,6 +132,7 @@ def save_ads(ad_list: list[dict]) -> int:
                 platform=platform,
                 external_id=None,
                 account_name=ad.get("advertiser_name"),
+                advertiser_favicon=ad.get("advertiser_favicon"),  # 👤 Profile picture
                 caption=ad.get("caption"),
                 landing_url=landing_url,
                 video_url=video_url,
