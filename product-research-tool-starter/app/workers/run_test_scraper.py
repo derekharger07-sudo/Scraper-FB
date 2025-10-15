@@ -720,7 +720,7 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         
                         # FILTER 1: Skip ads with Facebook landing pages (e.g., fitness classes, local services)
                         landing_url_lower = ad.get("landing_url", "").lower()
-                        if "facebook.com" in landing_url_lower:
+                        if "facebook.com" in landing_url_lower or "fb.me" in landing_url_lower:
                             print(f"🚫 Facebook landing page detected (advertiser: {ad.get('advertiser_name')}) - skipping")
                             continue
                         
