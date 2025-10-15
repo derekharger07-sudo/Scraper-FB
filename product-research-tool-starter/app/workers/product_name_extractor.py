@@ -287,16 +287,16 @@ class ProductNameExtractor:
         if not html_text and not url:
             return False
         
-        # Survey/quiz keywords - expanded list
+        # Survey/quiz keywords - focused list (removed broad keywords like "test", "recommendation", "onboarding", "evaluation")
         survey_keywords = [
-            "quiz", "survey", "assessment", "questionnaire", "test", "onboarding",
+            "quiz", "survey", "assessment", "questionnaire",
             "find your plan", "find your type", "find your match", "personalized plan",
             "your results", "result page", "discover your", "take the quiz",
             "take our quiz", "start quiz", "start assessment", "calculate your",
             "step 1 of", "next question", "choose your answers", "answer questions",
-            "get your results", "which type are you", "get matched", "recommendation",
+            "get your results", "which type are you", "get matched",
             "calculate now", "custom plan", "what kind of", "compatibility test",
-            "body type test", "evaluation"
+            "body type test"
         ]
         
         # Check URL for ANY keyword
