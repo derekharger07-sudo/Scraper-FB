@@ -575,21 +575,29 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                 ad["product_price"] = product_price
                                 ad["page_type"] = "product_page"
                                 
-                                # Skip ONLY if it's a definitive invalid page (login/error)
-                                # Allow ads even without product names (they might be collection pages, etc.)
-                                if product_name:
-                                    print(f"🏷️ Product: {product_name}")
-                                    if product_price:
-                                        print(f"💰 Price: {product_price}")
+                                # If page scraping failed, try URL-based extraction as fallback
+                                if not product_name:
+                                    from app.workers.url_product_extractor import extract_product_name_from_url_path
+                                    url_extracted_name = extract_product_name_from_url_path(ad["landing_url"])
+                                    if url_extracted_name:
+                                        ad["product_name"] = url_extracted_name
+                                        print(f"🔗 Product (from URL): {url_extracted_name}")
+                                    else:
+                                        ad["product_name"] = "Unknown Product"
+                                        print(f"⚠️ No product name extracted from page or URL")
                                 else:
-                                    # No product name, but don't skip - just log it
-                                    print(f"⚠️ No product name extracted (might be collection/category page)")
-                                    ad["product_name"] = "Unknown Product"  # Placeholder instead of skipping
+                                    print(f"🏷️ Product: {product_name}")
+                                
+                                if product_price:
+                                    print(f"💰 Price: {product_price}")
                                     
                             except Exception as e:
                                 print(f"⚠️ Product extraction failed for {ad.get('landing_url')}: {e}")
-                                # Don't skip - use placeholder
-                                ad["product_name"] = "Extraction Error"
+                                # Try URL extraction as last resort
+                                from app.workers.url_product_extractor import extract_product_name_from_url_path
+                                landing_url = ad.get("landing_url") or ""
+                                url_extracted_name = extract_product_name_from_url_path(landing_url) if landing_url else None
+                                ad["product_name"] = url_extracted_name if url_extracted_name else "Extraction Error"
                                 ad["page_type"] = "product_page"
                         else:
                             # Skip ads without landing URLs
