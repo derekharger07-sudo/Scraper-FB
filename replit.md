@@ -33,7 +33,12 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
     8. **Backup headings** (50% confidence - h2, h3)
     
     Automatic cleanup removes branding suffixes ("| Official Site", "– Shop", brand names). Multi-level fallback ensures extraction: URL path → path segment → domain name. Never returns None - guarantees product name for every ad.
--   **Playwright Configuration**: Uses a system-wide Chromium installation for scraping, ensuring compatibility and stability.
+-   **Playwright Configuration**: Uses a system-wide Chromium installation for scraping, ensuring compatibility and stability. Implements performance optimizations:
+    - **20-second timeout** (configurable via PAGE_TIMEOUT env var)
+    - **Automatic retry logic** (2 attempts with 1s delay between retries)
+    - **Resource blocking** (blocks images, fonts, media, stylesheets to speed up loading)
+    - **DOMContentLoaded wait mode** (scrapes as soon as HTML is ready, without waiting for ads/trackers)
+    - **URL-based fallback extraction** (extracts product names from URL even if page fails to load)
 
 ### Feature Specifications
 -   API endpoints for health checks and product opportunity cards.

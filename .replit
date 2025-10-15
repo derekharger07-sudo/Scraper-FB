@@ -58,7 +58,3 @@ args = "Server"
 [[ports]]
 localPort = 5000
 externalPort = 80
-
-[[ports]]
-localPort = 44655
-externalPort = 3000

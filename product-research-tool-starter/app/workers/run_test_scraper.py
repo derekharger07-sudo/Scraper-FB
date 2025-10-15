@@ -172,7 +172,32 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
     try:
         new_page = await page.context.new_page()
         
-        await new_page.goto(url, wait_until="domcontentloaded", timeout=8000)
+        # Block heavy resources to speed up loading
+        async def block_resources(route):
+            if route.request.resource_type in ["image", "font", "media", "stylesheet"]:
+                await route.abort()
+            else:
+                await route.continue_()
+        
+        await new_page.route("**/*", block_resources)
+        
+        # Get timeout from environment or default to 20s
+        import os
+        page_timeout = int(os.getenv("PAGE_TIMEOUT", "20000"))
+        
+        # Retry logic: 2 attempts with 1s delay
+        last_error = None
+        for attempt in range(2):
+            try:
+                await new_page.goto(url, wait_until="domcontentloaded", timeout=page_timeout)
+                break  # Success, exit retry loop
+            except Exception as e:
+                last_error = e
+                if attempt == 0:  # First attempt failed, retry
+                    print(f"⚠️ Attempt {attempt + 1} failed, retrying in 1s...")
+                    await new_page.wait_for_timeout(1000)
+                else:  # Second attempt failed
+                    raise last_error
         
         # Get HTML content for platform detection
         html_content = await new_page.content()
@@ -448,7 +473,13 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
         return product_name, html_content, product_price, page_type
 
     except Exception as e:
-        print(f"⚠️ Extraction error for {url}: {str(e)[:100]}")
+        # Log with attempt info
+        error_msg = str(e)[:100]
+        if "Timeout" in str(e):
+            print(f"⚠️ Extraction error (timeout after 2 attempts) for {url}: {error_msg}")
+        else:
+            print(f"⚠️ Extraction error for {url}: {error_msg}")
+        
         if new_page:
             try:
                 await new_page.close()
