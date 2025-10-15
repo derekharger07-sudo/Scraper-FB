@@ -198,6 +198,9 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
             # Navigate with DOMContentLoaded (faster than 'load')
             await new_page.goto(url, wait_until="domcontentloaded", timeout=PAGE_TIMEOUT)
             
+            # Wait 1 second for JavaScript to render dynamic content (for survey detection)
+            await new_page.wait_for_timeout(1000)
+            
             elapsed = time.time() - start_time
             if attempt > 1:
                 print(f"  ✓ Loaded in {elapsed:.1f}s (retry {attempt}/{max_attempts})")
