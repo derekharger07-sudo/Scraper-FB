@@ -99,6 +99,23 @@ PLATFORM_PATTERNS = {
 }
 
 
+def detect_platform_from_url_only(url: str) -> Optional[str]:
+    """Quick platform detection from URL patterns only (no HTTP request)."""
+    url_lower = url.lower()
+    
+    # Check for obvious platform indicators in URL/domain
+    if any(x in url_lower for x in ['myshopify.com', 'shopify.com']):
+        return 'shopify'
+    if any(x in url_lower for x in ['wixsite.com', 'wix.com']):
+        return 'wix'
+    if 'squarespace.com' in url_lower:
+        return 'squarespace'
+    if 'bigcommerce.com' in url_lower:
+        return 'bigcommerce'
+    
+    return 'custom'
+
+
 def detect_platform(url: str, html: str = None, headers: dict = None) -> Optional[str]:
     """
     Detect the e-commerce/website platform from URL, HTML content, and headers.
@@ -124,7 +141,8 @@ def detect_platform(url: str, html: str = None, headers: dict = None) -> Optiona
                 headers = {k.lower(): v for k, v in response.headers.items()}
         except Exception as e:
             print(f"⚠️ Platform detection failed to fetch {url}: {e}")
-            return "unknown"
+            # Fallback to URL-only detection
+            return detect_platform_from_url_only(url)
     
     # Normalize headers to lowercase
     if headers:

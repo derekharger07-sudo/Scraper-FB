@@ -898,9 +898,16 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         # Detect platform type (skip for Instagram Spark Ads)
                         if ad["is_spark_ad"]:
                             ad["platform_type"] = "instagram"
-                        elif landing_html:
+                        elif ad.get("landing_url"):
                             try:
-                                platform = detect_platform_from_html_only(landing_html)
+                                # Try with HTML first if available, otherwise just URL
+                                if landing_html:
+                                    platform = detect_platform_from_html_only(landing_html)
+                                else:
+                                    # Fallback: detect platform from URL only (no HTTP request)
+                                    from app.workers.platform_detector import detect_platform_from_url_only
+                                    platform = detect_platform_from_url_only(ad["landing_url"])
+                                
                                 ad["platform_type"] = platform
                                 if platform and platform != "custom":
                                     print(f"🛒 Platform: {platform.title()}")
