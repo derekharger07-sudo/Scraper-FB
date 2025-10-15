@@ -706,7 +706,8 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             "wolf", "fantasy", "novel", "dreame", "goodnovel", "webnovel",
                             "royals", "heir", "crown", "throne", "prophecy", "curse",
                             "immortal", "fated", "soulbound", "dark romance", "paranormal",
-                            "love stories"  # Romance story ads
+                            "love stories",  # Romance story ads
+                            "reader"  # Novel reader apps (LeReader, MoboReader, etc.)
                         ]
                         spam_domains = [
                             "dreame.com", "goodnovel.com", "webnovel.com", "ficfun.com",
@@ -714,7 +715,11 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             "play.google.com", "apps.apple.com", "app.google.com",
                             "itunes.apple.com",  # Apple App Store (legacy URLs)
                             "walmart.com", "temu.com",  # Large marketplace filters
-                            "app.adjust.com"  # Tracking/spam redirect URLs
+                            "app.adjust.com",  # Tracking/spam redirect URLs
+                            "apple.com/us/app/",  # Apple App Store URL patterns
+                            "/id15",  # Apple app store IDs (e.g., /id1564066347)
+                            "/id16",  # Apple app store IDs
+                            "mt=8",   # Apple App Store parameter
                         ]
                         
                         # Check advertiser name - check both advertiser list AND keywords
