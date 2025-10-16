@@ -69,12 +69,16 @@ echo ----------------------------------------
 echo Choose your keyword file:
 echo 1) keywords.txt (50 test keywords - ~30 min)
 echo 2) keywords_246_full.txt (246 keywords - ~2-4 hours)
+echo 3) keywords_leggings_only.txt (1 keyword - quick test for advertiser scraping)
 echo.
-set /p keyword_choice="Enter choice (1 or 2): "
+set /p keyword_choice="Enter choice (1, 2, or 3): "
 
 if "!keyword_choice!"=="2" (
     set keyword_file=keywords_246_full.txt
     echo ✅ Selected: 246 keywords (comprehensive scan)
+) else if "!keyword_choice!"=="3" (
+    set keyword_file=keywords_leggings_only.txt
+    echo ✅ Selected: 1 keyword "leggings" (test advertiser scraping)
 ) else (
     set keyword_file=keywords.txt
     echo ✅ Selected: 50 keywords (quick test)

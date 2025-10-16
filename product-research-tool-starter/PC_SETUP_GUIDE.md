@@ -19,7 +19,7 @@ You're using the **Distributed Scraper** with the auto-installer batch script.
 ### 2. **Keyword Files Available**
 - `keywords.txt` - 50 test keywords (~30 min)
 - `keywords_246_full.txt` - 246 keywords (~2-4 hours)
-- `keywords_leggings_only.txt` - Just "leggings" (~2 min)
+- `keywords_leggings_only.txt` - Just "leggings" (quick test for advertiser scraping)
 
 ### 3. **New Features Included**
 - ✅ Survey/Quiz page detection (fixed)
