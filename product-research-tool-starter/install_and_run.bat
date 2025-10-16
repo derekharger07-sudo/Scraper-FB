@@ -120,10 +120,18 @@ if "!perf_choice!"=="1" (
 echo.
 
 REM Update distributed_scraper.py
-powershell -Command "(gc distributed_scraper.py) -replace 'NUM_WORKERS = .*', 'NUM_WORKERS = !workers!' | Out-File -encoding ASCII distributed_scraper_temp.py"
-powershell -Command "(gc distributed_scraper_temp.py) -replace 'THREADS_PER_WORKER = .*', 'THREADS_PER_WORKER = !threads!' | Out-File -encoding ASCII distributed_scraper_temp2.py"
-powershell -Command "(gc distributed_scraper_temp2.py) -replace 'KEYWORDS_FILE = .*', 'KEYWORDS_FILE = \"!keyword_file!\"' | Out-File -encoding ASCII distributed_scraper.py"
+echo 🔧 Configuring scraper settings...
+powershell -Command "(Get-Content distributed_scraper.py) -replace 'NUM_WORKERS = \d+', 'NUM_WORKERS = !workers!' | Set-Content distributed_scraper_temp.py"
+powershell -Command "(Get-Content distributed_scraper_temp.py) -replace 'THREADS_PER_WORKER = \d+', 'THREADS_PER_WORKER = !threads!' | Set-Content distributed_scraper_temp2.py"
+powershell -Command "(Get-Content distributed_scraper_temp2.py) -replace 'KEYWORDS_FILE = \".*?\"', 'KEYWORDS_FILE = \"!keyword_file!\"' | Set-Content distributed_scraper.py"
 del distributed_scraper_temp.py distributed_scraper_temp2.py
+
+REM Verify the settings were applied
+echo.
+echo ✅ Scraper configured with:
+echo   Keyword file: !keyword_file!
+powershell -Command "gc distributed_scraper.py | Select-String 'KEYWORDS_FILE ='"
+echo.
 
 REM Initialize database (CRITICAL STEP!)
 echo 🔧 Initializing database...
@@ -144,12 +152,18 @@ echo   Workers: !workers!
 echo   Threads per worker: !threads!
 set /a total_browsers=!workers! * !threads!
 echo   Total browsers: !total_browsers!
-echo   Keywords: !keyword_file!
+echo   Keyword file: !keyword_file!
+echo.
+
+REM Show first few keywords to verify
+echo 📋 Keywords to scrape:
+type !keyword_file! | more /P
 echo.
 echo Press Ctrl+C to stop at any time
 echo Logs: scraper_main.log and logs\worker_*.log
 echo.
-timeout /t 2 /nobreak >nul
+echo Starting in 3 seconds...
+timeout /t 3 /nobreak >nul
 
 python distributed_scraper.py
 
