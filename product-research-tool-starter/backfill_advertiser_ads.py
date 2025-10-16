@@ -15,7 +15,7 @@ What it does:
 1. Queries all existing ads from database
 2. Extracts unique advertiser URLs
 3. Converts URLs to page_ids
-4. Scrapes ALL ads from each advertiser's Ad Library
+4. Scrapes ALL ads from each advertiser's Ad Library (in parallel)
 5. Saves new ads to database (skips duplicates)
 """
 
@@ -24,6 +24,8 @@ import sys
 from pathlib import Path
 from typing import List, Dict, Any, Set
 from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import time
 
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -35,7 +37,6 @@ from playwright.async_api import async_playwright
 from app.config import CHROMIUM_BIN
 from app.workers.run_test_scraper import (
     extract_page_id_from_url,
-    scrape_advertiser_all_ads,
     parse_ad_start_date,
     creative_fingerprint,
     extract_ads_from_page,
@@ -44,20 +45,176 @@ from app.workers.run_test_scraper import (
 from app.db.repo import save_ads
 from app.scoring.ad_scoring import score_ad
 
-# Configuration
+# ========== CONFIGURATION ==========
 MAX_ADVERTISERS = None  # Set to a number (e.g., 50) to limit for testing, None for all
+NUM_PARALLEL_BROWSERS = 5  # Number of browsers to run in parallel (5 = same as main scraper)
 VERBOSE = True  # Set to False to reduce output
+
+# Increased timeouts for better success rate
+PAGE_LOAD_TIMEOUT = 45000  # 45 seconds (was 30s)
+INITIAL_WAIT = 5000  # 5 seconds after page load (was 3s)
+COOKIE_WAIT = 3000  # 3 seconds after cookie acceptance (was 2s)
+AD_IMAGE_WAIT = 15000  # 15 seconds to wait for ad images (was 10s)
+SCROLL_WAIT = 4000  # 4 seconds between scrolls (was 3s)
+# ===================================
+
+
+async def scrape_advertiser_with_retries(page_id: str, info: Dict[str, Any], browser_id: int) -> tuple[int, int, str]:
+    """
+    Scrape all ads from a single advertiser with enhanced timeouts and debugging.
+    
+    Returns:
+        Tuple of (new_ads_count, duplicate_ads_count, advertiser_name)
+    """
+    advertiser_name = info["name"]
+    
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(
+            headless=True,
+            executable_path=CHROMIUM_BIN if CHROMIUM_BIN else None
+        )
+        context = await browser.new_context()
+        page = await context.new_page()
+        
+        new_count = 0
+        duplicate_count = 0
+        
+        try:
+            print(f"[Browser {browser_id}] 🏢 {advertiser_name} (page_id: {page_id})")
+            
+            # Build advertiser URL
+            advertiser_url = f"https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all&search_type=page&view_all_page_id={page_id}"
+            
+            # Navigate with extended timeout
+            await page.goto(advertiser_url, wait_until='domcontentloaded', timeout=PAGE_LOAD_TIMEOUT)
+            await page.wait_for_timeout(INITIAL_WAIT)
+            
+            # Accept cookies if present
+            await accept_cookies_if_present(page)
+            await page.wait_for_timeout(COOKIE_WAIT)
+            
+            # Wait for ads to appear with extended timeout
+            try:
+                await page.wait_for_selector('img[src*="scontent"]', timeout=AD_IMAGE_WAIT)
+                print(f"[Browser {browser_id}]   ✅ Ads loaded for {advertiser_name}")
+            except:
+                # Take screenshot for debugging (if ads don't load)
+                if VERBOSE:
+                    print(f"[Browser {browser_id}]   ⚠️ No ad images found for {advertiser_name}, checking page...")
+                    
+                    # Check what's on the page
+                    page_text = await page.text_content('body') or ""
+                    if "No results found" in page_text or "no ads" in page_text.lower():
+                        print(f"[Browser {browser_id}]   ℹ️ Advertiser has no active ads")
+                    elif "Sorry, this content isn't available" in page_text:
+                        print(f"[Browser {browser_id}]   ⚠️ Facebook blocked access or page doesn't exist")
+                    else:
+                        print(f"[Browser {browser_id}]   ⚠️ Unknown page state, trying to extract anyway...")
+            
+            advertiser_ads = []
+            scroll_attempts = 0
+            max_scrolls = 10
+            
+            while scroll_attempts < max_scrolls:
+                # Extract ads from current view
+                batch = await extract_ads_from_page(page)
+                
+                if not batch:
+                    if scroll_attempts == 0:
+                        if VERBOSE:
+                            print(f"[Browser {browser_id}]   ⏭️ No ads found on first try")
+                    break
+                
+                # Add metadata
+                for ad in batch:
+                    ad["search_query"] = info.get("search_query", "backfill")
+                    ad["country"] = info.get("country", "US")
+                    ad["from_advertiser_scrape"] = True
+                
+                advertiser_ads.extend(batch)
+                print(f"[Browser {browser_id}]   📥 Found {len(batch)} ads (total: {len(advertiser_ads)})")
+                
+                # Scroll for more with increased wait time
+                await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+                await page.wait_for_timeout(SCROLL_WAIT)
+                scroll_attempts += 1
+            
+            # Process and save ads
+            for ad in advertiser_ads:
+                # Add date parsing and hash
+                if ad.get("started_running_on"):
+                    start_date, days_running = parse_ad_start_date(ad["started_running_on"])
+                    ad["started_running_on"] = start_date
+                    ad["days_running"] = days_running
+                
+                ad["creative_hash"] = creative_fingerprint(ad)
+                ad["page_id"] = page_id
+                
+                # Score the ad
+                ad_scored = score_ad(ad)
+                
+                # Check if it's a duplicate
+                if ad_scored.get("creative_hash"):
+                    with Session(engine) as session:
+                        existing = session.exec(
+                            select(AdCreative).where(
+                                AdCreative.creative_hash == ad_scored["creative_hash"]
+                            )
+                        ).first()
+                        
+                        if existing:
+                            duplicate_count += 1
+                            continue
+                
+                # Save new ad
+                save_ads([ad_scored])
+                new_count += 1
+            
+            if new_count > 0 or duplicate_count > 0:
+                print(f"[Browser {browser_id}]   ✅ {advertiser_name}: {new_count} new, {duplicate_count} duplicates")
+            
+        except Exception as e:
+            print(f"[Browser {browser_id}]   ❌ Error: {str(e)[:100]}")
+        
+        finally:
+            await browser.close()
+        
+        return new_count, duplicate_count, advertiser_name
+
+
+def process_advertiser_batch(advertisers_batch: List[tuple], browser_id: int) -> Dict[str, int]:
+    """Process a batch of advertisers synchronously in one thread."""
+    total_new = 0
+    total_duplicates = 0
+    
+    for page_id, info in advertisers_batch:
+        try:
+            new_count, dup_count, name = asyncio.run(
+                scrape_advertiser_with_retries(page_id, info, browser_id)
+            )
+            total_new += new_count
+            total_duplicates += dup_count
+        except Exception as e:
+            print(f"[Browser {browser_id}] ❌ Fatal error: {e}")
+            continue
+    
+    return {"new": total_new, "duplicates": total_duplicates}
 
 
 async def main():
     """Main backfill process."""
     
     print("=" * 80)
-    print("🔄 ADVERTISER AD PORTFOLIO BACKFILL SCRIPT")
+    print("🔄 ADVERTISER AD PORTFOLIO BACKFILL SCRIPT (PARALLEL)")
     print("=" * 80)
     print()
     print("⚠️  This is a ONE-TIME backfill script")
     print("⚠️  It will scrape ALL ads from advertisers in your database")
+    print()
+    print(f"⚙️  Configuration:")
+    print(f"   - Parallel browsers: {NUM_PARALLEL_BROWSERS}")
+    print(f"   - Page load timeout: {PAGE_LOAD_TIMEOUT/1000}s")
+    print(f"   - Ad image wait: {AD_IMAGE_WAIT/1000}s")
     print()
     
     # Step 1: Extract unique advertiser URLs from database
@@ -103,99 +260,48 @@ async def main():
         print(f"🔧 Limiting to first {MAX_ADVERTISERS} advertisers for testing")
         print()
     
-    # Step 2: Scrape ads from each advertiser
+    # Step 2: Scrape ads from each advertiser in parallel
     print(f"🎯 Step 2: Scraping ads from {len(advertisers_to_scrape)} advertisers...")
-    print(f"   (This may take 10-30 minutes)")
+    print(f"   Using {NUM_PARALLEL_BROWSERS} parallel browsers")
+    print(f"   (This may take 10-60 minutes)")
     print()
     
-    async with async_playwright() as p:
-        browser = await p.chromium.launch(
-            headless=True,
-            executable_path=CHROMIUM_BIN if CHROMIUM_BIN else None
-        )
-        context = await browser.new_context()
-        page = await context.new_page()
+    start_time = time.time()
+    
+    # Split advertisers into batches for parallel processing
+    batch_size = max(1, len(advertisers_to_scrape) // NUM_PARALLEL_BROWSERS)
+    batches = [
+        advertisers_to_scrape[i:i + batch_size]
+        for i in range(0, len(advertisers_to_scrape), batch_size)
+    ]
+    
+    total_new_ads = 0
+    total_duplicate_ads = 0
+    
+    # Process batches in parallel using ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=NUM_PARALLEL_BROWSERS) as executor:
+        futures = {
+            executor.submit(process_advertiser_batch, batch, i + 1): i
+            for i, batch in enumerate(batches)
+        }
         
-        total_new_ads = 0
-        total_duplicate_ads = 0
-        processed_count = 0
-        
-        for page_id, info in advertisers_to_scrape:
-            processed_count += 1
-            advertiser_name = info["name"]
-            
-            print(f"\n[{processed_count}/{len(advertisers_to_scrape)}] 🏢 {advertiser_name} (page_id: {page_id})")
-            
-            # Create original_ad dict for metadata
-            original_ad = {
-                "search_query": info["search_query"],
-                "country": info["country"]
-            }
-            
+        for future in as_completed(futures):
             try:
-                # Scrape all ads from this advertiser
-                advertiser_ads = await scrape_advertiser_all_ads(
-                    page, 
-                    page_id, 
-                    advertiser_name, 
-                    original_ad
-                )
-                
-                if not advertiser_ads:
-                    print(f"   ⏭️  No ads found, skipping...")
-                    continue
-                
-                # Process and save ads
-                new_count = 0
-                duplicate_count = 0
-                
-                for ad in advertiser_ads:
-                    # Add date parsing and hash
-                    if ad.get("started_running_on"):
-                        start_date, days_running = parse_ad_start_date(ad["started_running_on"])
-                        ad["started_running_on"] = start_date
-                        ad["days_running"] = days_running
-                    
-                    ad["creative_hash"] = creative_fingerprint(ad)
-                    ad["page_id"] = page_id
-                    
-                    # Score the ad
-                    ad_scored = score_ad(ad)
-                    
-                    # Check if it's a duplicate (already in database)
-                    if ad_scored.get("creative_hash"):
-                        with Session(engine) as session:
-                            existing = session.exec(
-                                select(AdCreative).where(
-                                    AdCreative.creative_hash == ad_scored["creative_hash"]
-                                )
-                            ).first()
-                            
-                            if existing:
-                                duplicate_count += 1
-                                continue
-                    
-                    # Save new ad
-                    save_ads([ad_scored])
-                    new_count += 1
-                
-                total_new_ads += new_count
-                total_duplicate_ads += duplicate_count
-                
-                print(f"   ✅ Saved {new_count} new ads ({duplicate_count} duplicates skipped)")
-                
+                result = future.result()
+                total_new_ads += result["new"]
+                total_duplicate_ads += result["duplicates"]
             except Exception as e:
-                print(f"   ❌ Error: {e}")
-                continue
-        
-        await browser.close()
+                print(f"❌ Batch error: {e}")
+    
+    elapsed = time.time() - start_time
     
     # Final summary
     print()
     print("=" * 80)
     print("✅ BACKFILL COMPLETE")
     print("=" * 80)
-    print(f"   Advertisers processed: {processed_count}/{len(advertisers_to_scrape)}")
+    print(f"   Time elapsed: {elapsed/60:.1f} minutes")
+    print(f"   Advertisers processed: {len(advertisers_to_scrape)}")
     print(f"   New ads added: {total_new_ads}")
     print(f"   Duplicates skipped: {total_duplicate_ads}")
     print()
