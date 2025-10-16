@@ -1022,10 +1022,13 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                     
                                     print(f"  💾 Saved {len(advertiser_ads)} ads from {advertiser_name}")
                                 
-                                # Navigate back to original search page
+                                # Navigate back to original search page (re-navigate instead of go_back to avoid timeout)
                                 print(f"\n🔙 Returning to search results...")
-                                await page.go_back(wait_until='domcontentloaded', timeout=15000)
-                                await page.wait_for_timeout(2000)
+                                try:
+                                    await page.goto(url, wait_until="domcontentloaded", timeout=30000)
+                                    await page.wait_for_timeout(2000)
+                                except Exception as e:
+                                    print(f"  ⚠️ Error returning to search: {e}")
 
                         await asyncio.sleep(random.uniform(0.1, 0.3))
 

@@ -1,0 +1,264 @@
+🔙 Returning to search results...
+[Debug] Added Basic Auth header
+🛒 Platform: Wordpress
+📊 SpyFu: underarmour.com → 974,500 SEO clicks (mid tier) → 45,801,500 est. visits
+📄 Product (from page): GRO Advanced Hair Serum
+💰 Price: $78
+🛒 Platform: Shopify
+[Debug] Added Basic Auth header
+  ❌ Extraction failed after 2 attempts (34.0s)
+--- Logging error ---
+Traceback (most recent call last):
+  File "C:\Users\oppyb\Downloads\Python (23)\Python\product-research-tool-starter\distributed_scraper.py", line 89, in process_keyword
+    ads = run_test_scraper(keyword=keyword, limit=None)
+🔗 Product (from URL fallback): Pumpkin Spice Latte Protein Smoothie
+  File "C:\Users\oppyb\Downloads\Python (23)\Python\product-research-tool-starter\app\workers\run_test_scraper.py", line 1064, in main
+    return asyncio.run(run_test_scrape(keyword=keyword, limit=limit, country=country))
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\asyncio\base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\oppyb\Downloads\Python (23)\Python\product-research-tool-starter\app\workers\run_test_scraper.py", line 708, in run_test_scrape
+    await page.goto(url, wait_until="domcontentloaded")
+  File "C:\Users\oppyb\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\playwright\async_api\_generated.py", line 8992, in goto
+    await self._impl_obj.goto(
+        url=url, timeout=timeout, waitUntil=wait_until, referer=referer
+    )
+  File "C:\Users\oppyb\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\playwright\_impl\_page.py", line 556, in goto
+    return await self._main_frame.goto(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\oppyb\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\playwright\_impl\_frame.py", line 153, in goto
+    await self._channel.send(
+        "goto", self._navigation_timeout, locals_to_params(locals())
+    )
+  File "C:\Users\oppyb\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\playwright\_impl\_connection.py", line 69, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\oppyb\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\playwright\_impl\_connection.py", line 558, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=led%20face%20mask", waiting until "domcontentloaded"
+
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\logging\__init__.py", line 1154, in emit
+    stream.write(msg + self.terminator)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u274c' in position 45: character maps to <undefined>
+Call stack:
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\threading.py", line 1014, in _bootstrap
+    self._bootstrap_inner()
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\threading.py", line 1043, in _bootstrap_inner
+    self.run()
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\threading.py", line 994, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\concurrent\futures\thread.py", line 93, in _worker
+    work_item.run()
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "C:\Users\oppyb\Downloads\Python (23)\Python\product-research-tool-starter\distributed_scraper.py", line 149, in process_keyword
+    logger.error(f"❌ Error processing '{keyword}': {e}")
+Message: '❌ Error processing \'led face mask\': Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=led%20face%20mask", waiting until "domcontentloaded"\n'
+Arguments: ()
+2025-10-16 12:41:01,890 - worker_2 - ERROR - ❌ Error processing 'led face mask': Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=led%20face%20mask", waiting until "domcontentloaded"
+
+2025-10-16 12:41:01,911 - worker_2 - INFO - Processing keyword: 'yoga mat'
+
+🔍 Extracting page_id: UnderArmour from Under Armour
+
+🎯 Scraping ALL ads from advertiser: Under Armour (page_id: UnderArmour)
+[Debug] SpyFu API for thelullabites.com: Status 200
+[Debug] Raw response: {"resultCount":1,"domain":"thelullabites.com","results":[{"searchMonth":8,"searchYear":2025,"averageOrganicRank":46.2,"monthlyPaidClicks":0,"averageAdRank":0,"totalOrganicResults":9,"monthlyBudget":0,"monthlyOrganicValue":0,"totalAdsPurchased":0,"monthlyOrganicClicks":0,"strength":1,"totalInverseRank":84},{"searchMonth":9,"searchYear":2025,"averageOrganicRank":52,"monthlyPaidClicks":0,"averageAdRank":0,"totalOrganicResults":24,"monthlyBudget":0,"monthlyOrganicValue":0,"totalAdsPurchased":0,"mont...
+⚠️ SpyFu: No SEO data for thelullabites.com
+🔄 Duplicate ad found → updating last_seen for 'Lyphen'
+
+🔍 Extracting page_id: 61577808957548 from Lyphen
+
+🎯 Scraping ALL ads from advertiser: Lyphen (page_id: 61577808957548)
+[Debug] Added Basic Auth header
+--- Logging error ---
+Traceback (most recent call last):
+  File "C:\Users\oppyb\Downloads\Python (23)\Python\product-research-tool-starter\distributed_scraper.py", line 89, in process_keyword
+    ads = run_test_scraper(keyword=keyword, limit=None)
+  File "C:\Users\oppyb\Downloads\Python (23)\Python\product-research-tool-starter\app\workers\run_test_scraper.py", line 1064, in main
+    return asyncio.run(run_test_scrape(keyword=keyword, limit=limit, country=country))
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\asyncio\base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\oppyb\Downloads\Python (23)\Python\product-research-tool-starter\app\workers\run_test_scraper.py", line 708, in run_test_scrape
+    await page.goto(url, wait_until="domcontentloaded")
+  File "C:\Users\oppyb\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\playwright\async_api\_generated.py", line 8992, in goto
+    await self._impl_obj.goto(
+        url=url, timeout=timeout, waitUntil=wait_until, referer=referer
+    )
+  File "C:\Users\oppyb\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\playwright\_impl\_page.py", line 556, in goto
+    return await self._main_frame.goto(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\oppyb\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\playwright\_impl\_frame.py", line 153, in goto
+    await self._channel.send(
+        "goto", self._navigation_timeout, locals_to_params(locals())
+    )
+  File "C:\Users\oppyb\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\playwright\_impl\_connection.py", line 69, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\oppyb\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\playwright\_impl\_connection.py", line 558, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=baby%20carrier", waiting until "domcontentloaded"
+
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\logging\__init__.py", line 1154, in emit
+    stream.write(msg + self.terminator)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u274c' in position 45: character maps to <undefined>
+Call stack:
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\threading.py", line 1014, in _bootstrap
+    self._bootstrap_inner()
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\threading.py", line 1043, in _bootstrap_inner
+    self.run()
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\threading.py", line 994, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\concurrent\futures\thread.py", line 93, in _worker
+    work_item.run()
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "C:\Users\oppyb\Downloads\Python (23)\Python\product-research-tool-starter\distributed_scraper.py", line 149, in process_keyword
+    logger.error(f"❌ Error processing '{keyword}': {e}")
+Message: '❌ Error processing \'baby carrier\': Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=baby%20carrier", waiting until "domcontentloaded"\n'
+Arguments: ()
+2025-10-16 12:41:03,712 - worker_3 - ERROR - ❌ Error processing 'baby carrier': Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=baby%20carrier", waiting until "domcontentloaded"
+
+2025-10-16 12:41:03,762 - worker_3 - INFO - Processing keyword: 'silicone bibs'
+--- Logging error ---
+Traceback (most recent call last):
+  File "C:\Users\oppyb\Downloads\Python (23)\Python\product-research-tool-starter\distributed_scraper.py", line 89, in process_keyword
+    ads = run_test_scraper(keyword=keyword, limit=None)
+  File "C:\Users\oppyb\Downloads\Python (23)\Python\product-research-tool-starter\app\workers\run_test_scraper.py", line 1064, in main
+    return asyncio.run(run_test_scrape(keyword=keyword, limit=limit, country=country))
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\asyncio\base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\oppyb\Downloads\Python (23)\Python\product-research-tool-starter\app\workers\run_test_scraper.py", line 708, in run_test_scrape
+    await page.goto(url, wait_until="domcontentloaded")
+  File "C:\Users\oppyb\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\playwright\async_api\_generated.py", line 8992, in goto
+    await self._impl_obj.goto(
+        url=url, timeout=timeout, waitUntil=wait_until, referer=referer
+    )
+  File "C:\Users\oppyb\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\playwright\_impl\_page.py", line 556, in goto
+    return await self._main_frame.goto(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\oppyb\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\playwright\_impl\_frame.py", line 153, in goto
+    await self._channel.send(
+        "goto", self._navigation_timeout, locals_to_params(locals())
+    )
+  File "C:\Users\oppyb\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\playwright\_impl\_connection.py", line 69, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\oppyb\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\playwright\_impl\_connection.py", line 558, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=leggings", waiting until "domcontentloaded"
+
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\logging\__init__.py", line 1154, in emit
+    stream.write(msg + self.terminator)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u274c' in position 45: character maps to <undefined>
+Call stack:
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\threading.py", line 1014, in _bootstrap
+    self._bootstrap_inner()
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\threading.py", line 1043, in _bootstrap_inner
+    self.run()
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\threading.py", line 994, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\concurrent\futures\thread.py", line 93, in _worker
+    work_item.run()
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.2544.0_x64__qbz5n2kfra8p0\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "C:\Users\oppyb\Downloads\Python (23)\Python\product-research-tool-starter\distributed_scraper.py", line 149, in process_keyword
+    logger.error(f"❌ Error processing '{keyword}': {e}")
+Message: '❌ Error processing \'leggings\': Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=leggings", waiting until "domcontentloaded"\n'
+Arguments: ()
+2025-10-16 12:41:04,027 - worker_1 - ERROR - ❌ Error processing 'leggings': Page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=leggings", waiting until "domcontentloaded"
+
+2025-10-16 12:41:04,034 - worker_1 - INFO - Processing keyword: 'retinol serum'
+  ✓ Loaded in 24.5s (retry 2/2)
+[Debug] SpyFu API for clfsolp.com: Status 200
+[Debug] Raw response: {"resultCount":0,"domain":"","results":[]}...
+[Debug] No valid results: {'resultCount': 0, 'domain': '', 'results': []}
+⚠️ SpyFu: No SEO data for clfsolp.com
+📄 Product (from page): I Was Only 34 But My Back Felt 64
+🛒 Platform: Shopify
+🔄 Duplicate ad found → updating last_seen for 'Nahum'
+  ✓ Loaded in 15.7s (retry 2/2)
+[Debug] SpyFu API for nursestrong.co: Status 200
+[Debug] Raw response: {"resultCount":1,"domain":"nursestrong.co","results":[{"searchMonth":5,"searchYear":2023,"averageOrganicRank":32,"monthlyPaidClicks":0,"averageAdRank":0,"totalOrganicResults":2,"monthlyBudget":0,"monthlyOrganicValue":0,"totalAdsPurchased":0,"monthlyOrganicClicks":0,"strength":0,"totalInverseRank":48},{"searchMonth":6,"searchYear":2023,"averageOrganicRank":39,"monthlyPaidClicks":0,"averageAdRank":0,"totalOrganicResults":2,"monthlyBudget":0,"monthlyOrganicValue":0,"totalAdsPurchased":0,"monthlyOrg...
+[Debug] Added Basic Auth header
+📊 SpyFu: nursestrong.co → 172 SEO clicks (low tier) → 14,620 est. visits
+📄 Product (from page): Facebook
+🚫 Facebook landing page detected (advertiser: Participants United Insights) - skipping
+
+🔍 Extracting page_id: 61581289567560 from Nahum
+
+🎯 Scraping ALL ads from advertiser: Nahum (page_id: 61581289567560)
+📄 Product (from page): Dog Friendly Co  Stop Struggling
+🛒 Platform: Shopify
+[Debug] Added Basic Auth header
+🔄 Duplicate ad found → updating last_seen for 'NurseStrong'
+
+🔍 Extracting page_id: iamnursestrong from NurseStrong

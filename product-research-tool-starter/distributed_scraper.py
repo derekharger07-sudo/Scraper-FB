@@ -25,9 +25,9 @@ from app.db.repo import db_get_ad_by_hash, db_insert_ad, db_domain_exists, db_in
 from app.workers.spyfu_api import get_seo_clicks
 
 # Configuration
-NUM_WORKERS = 1  # 1 worker
-THREADS_PER_WORKER = 5  # 5 parallel threads (5 browsers max)
-KEYWORDS_FILE = "keywords.txt"
+NUM_WORKERS = 1  # 1 worker (updated by installer)
+THREADS_PER_WORKER = 5  # 5 parallel threads (updated by installer)
+KEYWORDS_FILE = "keywords.txt"  # Updated by installer - can be keywords.txt, keywords_246_full.txt, or keywords_leggings_only.txt
 LOGS_DIR = "logs"
 MAX_RETRIES = 3
 RETRY_DELAY = 0.5  # seconds
