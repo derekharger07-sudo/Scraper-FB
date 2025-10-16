@@ -99,7 +99,7 @@ async def scrape_advertiser_all_ads(page: Page, page_id: str, advertiser_name: s
 
 # ---------- settings ----------
 MAX_TEST_ADS = 10000  # High limit - scrape until no more ads found
-SCRAPE_ADVERTISER_ADS = False  # 🆕 Set to True to scrape all ads from each advertiser
+SCRAPE_ADVERTISER_ADS = True  # 🆕 Automatically scrapes all ads from each advertiser (set to False to disable)
 
 # ---------- redirect resolver ----------
 def resolve_final_domain(url: str, timeout: int = 5) -> str:

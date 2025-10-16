@@ -42,43 +42,40 @@ You're using the **Distributed Scraper** with the auto-installer batch script.
 
 ---
 
-## 🎯 Advertiser Deep Scraping (Optional)
+## 🎯 Advertiser Deep Scraping (ENABLED BY DEFAULT)
 
 ### What It Does
-For each ad found, it also scrapes **ALL ads** from that advertiser's Facebook page.
+For each ad found, it **automatically scrapes ALL ads** from that advertiser's Facebook page.
 
-### How to Enable
+**Example:**
+1. Searches for "leggings"
+2. Finds ad from "Ninepine"
+3. Saves that ad
+4. **Goes to Ninepine's Ad Library profile**
+5. **Scrapes ALL 26 ads from Ninepine**
+6. Continues with next "leggings" ad
 
-**Option 1: Edit Before Running**
+### How to Disable (If Needed)
 
-Open `distributed_scraper.py` in Notepad and change **line 36**:
+Open `distributed_scraper.py` in Notepad and change **line 39**:
 
 ```python
 # Change from:
-ENABLE_ADVERTISER_SCRAPING = False
+ENABLE_ADVERTISER_SCRAPING = True
 
 # To:
-ENABLE_ADVERTISER_SCRAPING = True
-```
-
-Then run `install_and_run.bat` normally.
-
-**Option 2: Use Test Script**
-
-For testing on just "leggings":
-```bash
-python test_advertiser_feature.py
+ENABLE_ADVERTISER_SCRAPING = False
 ```
 
 ### Performance Impact
 
-⚠️ **WARNING:** This increases scrape time significantly!
+⚠️ **This feature is ON by default** and increases scrape time:
 
 **Without feature:**
 - "leggings" = ~10 ads in 30 seconds
 
-**With feature:**
-- "leggings" = ~10 ads + (5-20 ads per advertiser × 8 advertisers) = ~100 ads in 5 minutes
+**With feature (current default):**
+- "leggings" = ~10 ads + (5-20 ads per advertiser × 8 advertisers) = ~100-200 ads in 5-10 minutes
 
 ---
 
@@ -151,10 +148,10 @@ http://localhost:5000/api/opportunity-cards
 - Workers: 1 (will be updated by installer)
 - Threads: 5 (will be updated by installer)
 - Keywords File: Will be selected during install
-- Advertiser Scraping: **OFF** (change line 36 to enable)
+- Advertiser Scraping: **ON** (change line 39 to disable)
 
 **Test Scraper Settings** (`app/workers/run_test_scraper.py`):
-- Advertiser Scraping: **OFF** (change line 105 to enable)
+- Advertiser Scraping: **ON** (change line 102 to disable)
 
 ---
 

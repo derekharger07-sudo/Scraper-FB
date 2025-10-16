@@ -32,8 +32,8 @@ LOGS_DIR = "logs"
 MAX_RETRIES = 3
 RETRY_DELAY = 0.5  # seconds
 
-# 🆕 ADVERTISER SCRAPING: Set to True to scrape ALL ads from each advertiser's page
-ENABLE_ADVERTISER_SCRAPING = False  # WARNING: This will significantly increase scrape time!
+# 🆕 ADVERTISER SCRAPING: Automatically scrapes ALL ads from each advertiser's page
+ENABLE_ADVERTISER_SCRAPING = True  # Set to False to disable advertiser deep scraping
 
 def retry_on_db_locked(func, *args, max_retries=MAX_RETRIES, delay=RETRY_DELAY, **kwargs):
     """Retry a database operation if it fails due to database lock."""
