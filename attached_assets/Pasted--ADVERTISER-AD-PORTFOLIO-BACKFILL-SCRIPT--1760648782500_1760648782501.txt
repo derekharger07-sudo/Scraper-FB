@@ -1,0 +1,65 @@
+🔄 ADVERTISER AD PORTFOLIO BACKFILL SCRIPT
+================================================================================
+
+⚠️  This is a ONE-TIME backfill script
+⚠️  It will scrape ALL ads from advertisers in your database
+
+📊 Step 1: Extracting advertiser URLs from database...
+   Found 1457 total ads in database
+   ✅ Found 624 unique advertisers
+
+🎯 Step 2: Scraping ads from 624 advertisers...
+   (This may take 10-30 minutes)
+
+
+[1/624] 🏢 Swiftmay (page_id: swiftmaylove)
+
+🎯 Scraping ALL ads from advertiser: Swiftmay (page_id: swiftmaylove)
+  ⚠️ No ad images found for Swiftmay, trying to extract anyway...
+  ⚠️ No ads found on first try for Swiftmay - page might not have loaded
+  ✅ Scraped 0 total ads from Swiftmay
+   ⏭️  No ads found, skipping...
+
+[2/624] 🏢 mnml (page_id: mnml.la)
+
+🎯 Scraping ALL ads from advertiser: mnml (page_id: mnml.la)
+  ⚠️ No ad images found for mnml, trying to extract anyway...
+  ⚠️ No ads found on first try for mnml - page might not have loaded
+  ✅ Scraped 0 total ads from mnml
+   ⏭️  No ads found, skipping...
+
+[3/624] 🏢 Skinnify (page_id: skinnify.co)
+
+🎯 Scraping ALL ads from advertiser: Skinnify (page_id: skinnify.co)
+  ⚠️ No ad images found for Skinnify, trying to extract anyway...
+  ⚠️ No ads found on first try for Skinnify - page might not have loaded
+  ✅ Scraped 0 total ads from Skinnify
+   ⏭️  No ads found, skipping...
+
+[4/624] 🏢 Bertonni (page_id: 61562020688235)
+
+🎯 Scraping ALL ads from advertiser: Bertonni (page_id: 61562020688235)
+  ⚠️ No ad images found for Bertonni, trying to extract anyway...
+  ⚠️ No ads found on first try for Bertonni - page might not have loaded
+  ✅ Scraped 0 total ads from Bertonni
+   ⏭️  No ads found, skipping...
+
+[5/624] 🏢 Curacao (page_id: CuracaoUSA)
+
+🎯 Scraping ALL ads from advertiser: Curacao (page_id: CuracaoUSA)
+  ⚠️ No ad images found for Curacao, trying to extract anyway...
+  ⚠️ No ads found on first try for Curacao - page might not have loaded
+  ✅ Scraped 0 total ads from Curacao
+   ⏭️  No ads found, skipping...
+
+[6/624] 🏢 Leisureer-y (page_id: 61558570678417)
+
+🎯 Scraping ALL ads from advertiser: Leisureer-y (page_id: 61558570678417)
+  ⚠️ No ad images found for Leisureer-y, trying to extract anyway...
+  ⚠️ No ads found on first try for Leisureer-y - page might not have loaded
+  ✅ Scraped 0 total ads from Leisureer-y
+   ⏭️  No ads found, skipping...
+
+[7/624] 🏢 Alcott (page_id: 61581497886852)
+
+🎯 Scraping ALL ads from advertiser: Alcott (page_id: 61581497886852)
