@@ -19,8 +19,87 @@ from app.workers.traffic_estimator import estimate_monthly_visits, get_tier_from
 from app.workers.platform_detector import detect_platform_from_html_only
 import requests
 
+# ---------- ADVERTISER PAGE SCRAPING ----------
+def extract_page_id_from_url(url: str) -> str | None:
+    """Extract page ID from Facebook advertiser URL."""
+    if not url:
+        return None
+    
+    # Format 1: /profile.php?id=PAGE_ID
+    profile_match = re.search(r'profile\.php\?id=(\d+)', url)
+    if profile_match:
+        return profile_match.group(1)
+    
+    # Format 2: /pages/PAGE_NAME/PAGE_ID
+    pages_match = re.search(r'/pages/[^/]+/(\d+)', url)
+    if pages_match:
+        return pages_match.group(1)
+    
+    # Format 3: /PAGE_ID/ or /PAGE_USERNAME
+    username_match = re.search(r'facebook\.com/([^/\?]+)', url)
+    if username_match and username_match.group(1) not in ['ads', 'pages', 'profile']:
+        return username_match.group(1)
+    
+    return None
+
+async def scrape_advertiser_all_ads(page: Page, page_id: str, advertiser_name: str, original_ad: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """
+    Scrape all ads from a specific advertiser's page.
+    
+    Args:
+        page: Playwright page instance
+        page_id: Facebook page ID of the advertiser
+        advertiser_name: Name of the advertiser (for logging)
+        original_ad: The original ad that triggered this advertiser scrape (for metadata)
+        
+    Returns:
+        List of scraped ads from this advertiser
+    """
+    print(f"\n🎯 Scraping ALL ads from advertiser: {advertiser_name} (page_id: {page_id})")
+    
+    advertiser_url = f"https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all&search_type=page&view_all_page_id={page_id}"
+    
+    try:
+        # Navigate to advertiser's ad library page
+        await page.goto(advertiser_url, wait_until='domcontentloaded', timeout=30000)
+        await page.wait_for_timeout(3000)  # Wait for ads to load
+        
+        advertiser_ads = []
+        scroll_attempts = 0
+        max_scrolls = 10  # Limit scrolling to prevent infinite loops
+        
+        while scroll_attempts < max_scrolls:
+            # Extract ads from current view (using existing extract_ads_from_page function)
+            batch = await extract_ads_from_page(page)
+            
+            if not batch:
+                print(f"  ⏭️ No more ads found for {advertiser_name}")
+                break
+            
+            # Add metadata to track these came from advertiser scraping
+            for ad in batch:
+                ad["search_query"] = original_ad.get("search_query", "advertiser_scrape")
+                ad["country"] = original_ad.get("country", "US")
+                ad["from_advertiser_scrape"] = True  # Flag to identify these ads
+            
+            advertiser_ads.extend(batch)
+            print(f"  📥 Found {len(batch)} ads (total: {len(advertiser_ads)})")
+            
+            # Scroll to load more
+            await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+            await page.wait_for_timeout(2000)
+            scroll_attempts += 1
+        
+        print(f"  ✅ Scraped {len(advertiser_ads)} total ads from {advertiser_name}")
+        return advertiser_ads
+        
+    except Exception as e:
+        print(f"  ❌ Error scraping advertiser {advertiser_name}: {e}")
+        return []
+
 # ---------- settings ----------
 MAX_TEST_ADS = 10000  # High limit - scrape until no more ads found
+SCRAPE_ADVERTISER_ADS = False  # 🆕 Set to True to scrape all ads from each advertiser
 
 # ---------- redirect resolver ----------
 def resolve_final_domain(url: str, timeout: int = 5) -> str:
@@ -892,6 +971,45 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         all_results.append(ad_scored)  # Collect for return
                         total_ads += 1
                         new_count += 1
+                        
+                        # 🆕 ADVERTISER SCRAPING: Scrape all ads from this advertiser's page
+                        if SCRAPE_ADVERTISER_ADS and ad_scored.get("advertiser_url"):
+                            page_id = extract_page_id_from_url(ad_scored["advertiser_url"])
+                            if page_id:
+                                advertiser_name = ad_scored.get("advertiser_name", "Unknown")
+                                print(f"\n🔍 Extracting page_id: {page_id} from {advertiser_name}")
+                                
+                                # Scrape all ads from this advertiser
+                                advertiser_ads = await scrape_advertiser_all_ads(page, page_id, advertiser_name, ad_scored)
+                                
+                                if advertiser_ads:
+                                    # Process and save advertiser's ads
+                                    for adv_ad in advertiser_ads:
+                                        # Add date parsing and hash
+                                        if adv_ad.get("started_running_on"):
+                                            start_date, days_running = parse_ad_start_date(adv_ad["started_running_on"])
+                                            adv_ad["started_running_on"] = start_date
+                                            adv_ad["days_running"] = days_running
+                                        
+                                        adv_ad["creative_hash"] = creative_fingerprint(adv_ad)
+                                        
+                                        # Set page_id for advertiser ads
+                                        adv_ad["page_id"] = page_id
+                                        
+                                        # Score and save
+                                        adv_ad_scored = score_ad(adv_ad)
+                                        save_ads([adv_ad_scored])
+                                        results.append(adv_ad_scored)
+                                        all_results.append(adv_ad_scored)
+                                        total_ads += 1
+                                        new_count += 1
+                                    
+                                    print(f"  💾 Saved {len(advertiser_ads)} ads from {advertiser_name}")
+                                
+                                # Navigate back to original search page
+                                print(f"\n🔙 Returning to search results...")
+                                await page.go_back(wait_until='domcontentloaded', timeout=15000)
+                                await page.wait_for_timeout(2000)
 
                         await asyncio.sleep(random.uniform(0.1, 0.3))
 
