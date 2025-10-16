@@ -81,6 +81,10 @@ def process_keyword(keyword: str, worker_id: int, logger: logging.Logger) -> Dic
     try:
         logger.info(f"Processing keyword: '{keyword}'")
         
+        # 🆕 Set advertiser scraping flag before running scraper
+        import app.workers.run_test_scraper as scraper_module
+        scraper_module.SCRAPE_ADVERTISER_ADS = ENABLE_ADVERTISER_SCRAPING
+        
         # Scrape ads for this keyword (no limit = get all available)
         ads = run_test_scraper(keyword=keyword, limit=None)
         

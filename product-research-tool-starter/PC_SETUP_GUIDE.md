@@ -1,0 +1,163 @@
+# 🚀 PC Scraper Setup Guide - Windows
+
+## Your Current Setup
+
+You're using the **Distributed Scraper** with the auto-installer batch script.
+
+---
+
+## ✅ What's Ready to Use
+
+### 1. **Main Scraper Script**
+- **File:** `install_and_run.bat`
+- **What it does:** 
+  - Installs dependencies
+  - Lets you choose keyword file
+  - Configures workers/threads
+  - Runs the distributed scraper
+
+### 2. **Keyword Files Available**
+- `keywords.txt` - 50 test keywords (~30 min)
+- `keywords_246_full.txt` - 246 keywords (~2-4 hours)
+- `keywords_leggings_only.txt` - Just "leggings" (~2 min)
+
+### 3. **New Features Included**
+- ✅ Survey/Quiz page detection (fixed)
+- ✅ `page_type` saving to database (fixed)
+- ✅ Advertiser deep scraping (optional, see below)
+
+---
+
+## 🏃 How to Run (Quick Start)
+
+### Standard Scraping (No Advertiser Scraping)
+
+1. **Download & Extract ZIP**
+2. **Double-click:** `install_and_run.bat`
+3. **Follow prompts:**
+   - Enter SpyFu API key (if not set)
+   - Choose keyword file
+   - Choose worker/thread configuration
+4. **Wait for results!**
+
+---
+
+## 🎯 Advertiser Deep Scraping (Optional)
+
+### What It Does
+For each ad found, it also scrapes **ALL ads** from that advertiser's Facebook page.
+
+### How to Enable
+
+**Option 1: Edit Before Running**
+
+Open `distributed_scraper.py` in Notepad and change **line 36**:
+
+```python
+# Change from:
+ENABLE_ADVERTISER_SCRAPING = False
+
+# To:
+ENABLE_ADVERTISER_SCRAPING = True
+```
+
+Then run `install_and_run.bat` normally.
+
+**Option 2: Use Test Script**
+
+For testing on just "leggings":
+```bash
+python test_advertiser_feature.py
+```
+
+### Performance Impact
+
+⚠️ **WARNING:** This increases scrape time significantly!
+
+**Without feature:**
+- "leggings" = ~10 ads in 30 seconds
+
+**With feature:**
+- "leggings" = ~10 ads + (5-20 ads per advertiser × 8 advertisers) = ~100 ads in 5 minutes
+
+---
+
+## 📁 Database Connection
+
+Your scraper saves to **Replit's PostgreSQL database** using:
+- `DATABASE_URL` environment variable (from `.env` file)
+
+All ads save automatically - no setup needed!
+
+---
+
+## 🔧 Recommended Configurations
+
+### Your System (i5 + 16GB RAM):
+```
+Workers: 3
+Threads: 10
+Total browsers: 30
+```
+
+### If You Want Faster (with advertiser scraping):
+```
+Workers: 2
+Threads: 5
+Total browsers: 10
+(Less browsers = more stable with advertiser scraping)
+```
+
+---
+
+## 📊 Check Results
+
+### Via Database Query:
+```bash
+python -c "from app.db.repo import get_session; from app.db.models import AdCreative; from sqlmodel import select, func; print(f'Total ads: {next(get_session()).exec(select(func.count()).select_from(AdCreative)).one()}')"
+```
+
+### Via API (open in browser):
+```bash
+# Start server
+uvicorn app.api.main:app --host 0.0.0.0 --port 5000
+
+# Then visit:
+http://localhost:5000/api/opportunity-cards
+```
+
+---
+
+## 🐛 Troubleshooting
+
+### "No ads scraped"
+- Check your internet connection
+- Make sure Facebook Ad Library is accessible
+- Try with `keywords_leggings_only.txt` first
+
+### "Database errors"
+- Run: `python init_database.py`
+- Make sure `.env` has `DATABASE_URL`
+
+### "Chromium not found"
+- The installer should handle this
+- Manual fix: `python -m playwright install chromium`
+
+---
+
+## 📝 Current Configuration
+
+**Distributed Scraper Settings** (`distributed_scraper.py`):
+- Workers: 1 (will be updated by installer)
+- Threads: 5 (will be updated by installer)
+- Keywords File: Will be selected during install
+- Advertiser Scraping: **OFF** (change line 36 to enable)
+
+**Test Scraper Settings** (`app/workers/run_test_scraper.py`):
+- Advertiser Scraping: **OFF** (change line 105 to enable)
+
+---
+
+## ✅ You're All Set!
+
+Just run `install_and_run.bat` and you're good to go! 🚀
