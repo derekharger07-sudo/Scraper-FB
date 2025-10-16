@@ -267,6 +267,7 @@ def db_insert_ad(ad_dict: dict) -> AdCreative:
             monthly_visits=ad_dict.get("monthly_visits"),
             is_spark_ad=ad_dict.get("is_spark_ad", False),
             platform_type=ad_dict.get("platform_type"),
+            page_type=ad_dict.get("page_type"),
             demand_score=ad_dict.get("demand_score"),
             competition_score=ad_dict.get("competition_score"),
             angle_score=ad_dict.get("angle_score"),
