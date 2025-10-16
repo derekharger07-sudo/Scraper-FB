@@ -309,23 +309,14 @@ class ProductNameExtractor:
                 print(f"🔍 SURVEY DETECTED (Visible Text): '{phrase}' in {url[:60]}...")
                 return True
         
-        # Layer 2: Dynamic Flow Detection (Support Layer)
+        # Layer 2: URL Detection
         url_lower = url.lower() if url else ""
         flow_keywords = ["quiz", "assessment", "onboarding"]
         
-        # Check URL
+        # Check URL for quiz keywords
         for keyword in flow_keywords:
             if keyword in url_lower:
-                print(f"🔍 SURVEY DETECTED (Flow/URL): '{keyword}' in {url[:60]}...")
-                return True
-        
-        # Check script content for flow keywords
-        script_content = re.findall(r'<script[^>]*>(.*?)</script>', html_text, flags=re.DOTALL | re.IGNORECASE)
-        script_text = ' '.join(script_content).lower()
-        
-        for keyword in flow_keywords:
-            if keyword in script_text and script_text.count(keyword) >= 2:
-                print(f"🔍 SURVEY DETECTED (Flow/Script): '{keyword}' in scripts in {url[:60]}...")
+                print(f"🔍 SURVEY DETECTED (URL): '{keyword}' in {url[:60]}...")
                 return True
         
         return False
