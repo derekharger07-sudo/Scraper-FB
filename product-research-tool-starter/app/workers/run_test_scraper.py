@@ -62,7 +62,19 @@ async def scrape_advertiser_all_ads(page: Page, page_id: str, advertiser_name: s
     try:
         # Navigate to advertiser's ad library page
         await page.goto(advertiser_url, wait_until='domcontentloaded', timeout=30000)
-        await page.wait_for_timeout(3000)  # Wait for ads to load
+        await page.wait_for_timeout(3000)  # Initial wait
+        
+        # Accept cookies if present (might block content)
+        await accept_cookies_if_present(page)
+        
+        await page.wait_for_timeout(2000)  # Wait after cookie acceptance
+        
+        # Wait for ads to appear (look for Facebook CDN images)
+        try:
+            await page.wait_for_selector('img[src*="scontent"]', timeout=10000)
+            print(f"  ✅ Ads loaded for {advertiser_name}")
+        except:
+            print(f"  ⚠️ No ad images found for {advertiser_name}, trying to extract anyway...")
         
         advertiser_ads = []
         scroll_attempts = 0
@@ -73,7 +85,10 @@ async def scrape_advertiser_all_ads(page: Page, page_id: str, advertiser_name: s
             batch = await extract_ads_from_page(page)
             
             if not batch:
-                print(f"  ⏭️ No more ads found for {advertiser_name}")
+                if scroll_attempts == 0:
+                    print(f"  ⚠️ No ads found on first try for {advertiser_name} - page might not have loaded")
+                else:
+                    print(f"  ⏭️ No more ads found for {advertiser_name}")
                 break
             
             # Add metadata to track these came from advertiser scraping
@@ -85,9 +100,10 @@ async def scrape_advertiser_all_ads(page: Page, page_id: str, advertiser_name: s
             advertiser_ads.extend(batch)
             print(f"  📥 Found {len(batch)} ads (total: {len(advertiser_ads)})")
             
+            # If we found ads, keep scrolling for more
             # Scroll to load more
             await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-            await page.wait_for_timeout(2000)
+            await page.wait_for_timeout(3000)  # Increased wait time after scroll
             scroll_attempts += 1
         
         print(f"  ✅ Scraped {len(advertiser_ads)} total ads from {advertiser_name}")
