@@ -93,7 +93,7 @@ def save_ads(ad_list: list[dict]) -> int:
                     select(AdCreative).where(
                         AdCreative.platform == platform,
                         AdCreative.landing_url == landing_url,
-                        AdCreative.video_url.like(f"{normalized_video_url}%")
+                        AdCreative.video_url.like(f"{normalized_video_url}%")  # type: ignore
                     )
                 ).first()
             else:
@@ -137,7 +137,7 @@ def save_ads(ad_list: list[dict]) -> int:
                 landing_url=landing_url,
                 video_url=video_url,
                 metrics={"cta_text": ad.get("cta_text")},
-                raw=prepare_for_json(ad),  # Convert dates to strings for JSON storage
+                raw=prepare_for_json(ad),  # type: ignore  # Convert dates to strings for JSON storage
                 search_query=ad.get("search_query"),
                 country=ad.get("country"),
                 page_id=ad.get("page_id"),  # 📍 Facebook page ID
@@ -200,7 +200,7 @@ def save_ads(ad_list: list[dict]) -> int:
         # Rescore all ads that share these creative hashes
         if batch_hashes:
             ads_to_rescore = s.exec(
-                select(AdCreative).where(AdCreative.creative_hash.in_(batch_hashes))
+                select(AdCreative).where(AdCreative.creative_hash.in_(batch_hashes))  # type: ignore
             ).all()
             
             for ad_row in ads_to_rescore:
@@ -293,8 +293,8 @@ def db_domain_exists(domain: str) -> dict | None:
     with get_session() as s:
         result = s.exec(
             select(AdCreative)
-            .where(AdCreative.landing_url.like(f"%{domain}%"))
-            .where(AdCreative.monthly_visits.is_not(None))
+            .where(AdCreative.landing_url.like(f"%{domain}%"))  # type: ignore
+            .where(AdCreative.monthly_visits.is_not(None))  # type: ignore
         ).first()
         
         if result:
