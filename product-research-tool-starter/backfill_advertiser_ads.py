@@ -47,7 +47,7 @@ from app.scoring.ad_scoring import score_ad
 
 # ========== CONFIGURATION ==========
 MAX_ADVERTISERS = None  # Set to a number (e.g., 50) to limit for testing, None for all
-NUM_PARALLEL_BROWSERS = 5  # Number of browsers to run in parallel (5 = same as main scraper)
+NUM_PARALLEL_BROWSERS = 30  # Number of browsers to run in parallel (30 = max performance)
 VERBOSE = True  # Set to False to reduce output
 
 # Increased timeouts for better success rate
