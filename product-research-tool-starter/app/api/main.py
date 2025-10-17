@@ -118,6 +118,7 @@ class AdCreativeOut(BaseModel):
     creative_hash: Optional[str]
     monthly_visits: Optional[int]
     is_spark_ad: Optional[bool]
+    advertiser_total_ads: Optional[int] = None  # Total ads count for this advertiser
     platform_type: Optional[str]
     product_name: Optional[str]
     product_price: Optional[str]
@@ -194,7 +195,30 @@ def get_ads(
             stmt = stmt.where(AdCreative.is_active == is_active)
         stmt = stmt.order_by(desc(AdCreative.total_score)).offset(offset).limit(limit)
         rows = s.exec(stmt).all()
-        return jsonable_encoder(rows)
+        
+        # Get advertiser total counts for all advertisers in this batch
+        advertiser_names = list(set([row.account_name for row in rows if row.account_name]))
+        advertiser_counts = {}
+        
+        if advertiser_names:
+            # Count ads per advertiser in one query
+            from sqlalchemy import func
+            count_stmt = (
+                select(AdCreative.account_name, func.count(AdCreative.id).label("total"))
+                .where(AdCreative.account_name.in_(advertiser_names))
+                .group_by(AdCreative.account_name)
+            )
+            count_results = s.exec(count_stmt).all()
+            advertiser_counts = {name: count for name, count in count_results}
+        
+        # Add advertiser_total_ads to each ad
+        result = []
+        for row in rows:
+            ad_dict = jsonable_encoder(row)
+            ad_dict["advertiser_total_ads"] = advertiser_counts.get(row.account_name, 1)
+            result.append(ad_dict)
+        
+        return result
 
 
 # 🧠 ---------------------------------------------------------
