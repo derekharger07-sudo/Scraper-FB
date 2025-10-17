@@ -1,0 +1,87 @@
+🔄 ADVERTISER AD PORTFOLIO BACKFILL SCRIPT (PARALLEL)
+================================================================================
+
+⚠️  This is a ONE-TIME backfill script
+⚠️  It will scrape ALL ads from advertisers in your database
+
+⚙️  Configuration:
+   - Parallel browsers: 10
+   - Page load timeout: 45.0s
+   - Ad image wait: 15.0s
+
+📊 Step 1: Extracting advertiser URLs from database...
+   Found 1457 total ads in database
+   ✅ Found 624 unique advertisers
+
+🎯 Step 2: Scraping ads from 624 advertisers...
+   Using 10 parallel browsers
+   (This may take 10-60 minutes)
+
+[Browser 2] 🏢 Hercule Studio (page_id: herculestudioofficial)
+[Browser 5] 🏢 GOVEE (page_id: GoveeOfficial)
+[Browser 7] 🏢 Discipline Through Yoga (page_id: 61561471861891)
+[Browser 6] 🏢 Cleanse Esthetics Wellness Yoga (page_id: 61551985450123)
+[Browser 4] 🏢 Qomfy (page_id: 61580578994565)
+[Browser 8] 🏢 Noventa (page_id: 61573457136710)
+[Browser 9] 🏢 The Golden Secrets (page_id: thegoldensecrets)
+[Browser 1] 🏢 Swiftmay (page_id: swiftmaylove)
+[Browser 3] 🏢 Healthify USA (page_id: healthifyusa)
+[Browser 10] 🏢 Into The Woods Forest Therapy Walks, LLC. (page_id: Intothewoodsftw)
+[Browser 5]   🔍 DEBUG - Page URL: https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all
+[Browser 5]   🔍 DEBUG - Page has 'Sponsored': False
+[Browser 5]   🔍 DEBUG - Page has 'ads': True
+[Browser 5]   🔍 DEBUG - Found 0 article divs, 0 images
+[Browser 5]   ⏭️ No ads found on first try
+[Browser 7]   🔍 DEBUG - Page URL: https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all&search_type=page&view_all_page_id=61561471861891
+[Browser 7]   🔍 DEBUG - Page has 'Sponsored': False
+[Browser 7]   🔍 DEBUG - Page has 'ads': True
+[Browser 7]   🔍 DEBUG - Found 0 article divs, 1 images
+[Browser 7]   ⏭️ No ads found on first try
+[Browser 2]   🔍 DEBUG - Page URL: https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all
+[Browser 2]   🔍 DEBUG - Page has 'Sponsored': False
+[Browser 2]   🔍 DEBUG - Page has 'ads': True
+[Browser 2]   🔍 DEBUG - Found 0 article divs, 0 images
+[Browser 2]   ⏭️ No ads found on first try
+[Browser 1]   🔍 DEBUG - Page URL: https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all
+[Browser 10]   🔍 DEBUG - Page URL: https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all
+[Browser 1]   🔍 DEBUG - Page has 'Sponsored': False
+[Browser 10]   🔍 DEBUG - Page has 'Sponsored': False
+[Browser 1]   🔍 DEBUG - Page has 'ads': True
+[Browser 10]   🔍 DEBUG - Page has 'ads': True
+[Browser 4]   🔍 DEBUG - Page URL: https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all&search_type=page&view_all_page_id=61580578994565
+[Browser 4]   🔍 DEBUG - Page has 'Sponsored': False
+[Browser 4]   🔍 DEBUG - Page has 'ads': True
+[Browser 4]   🔍 DEBUG - Found 0 article divs, 1 images
+[Browser 4]   ⏭️ No ads found on first try
+[Browser 8]   🔍 DEBUG - Page URL: https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all&search_type=page&view_all_page_id=61573457136710
+[Browser 8]   🔍 DEBUG - Page has 'Sponsored': False
+[Browser 8]   🔍 DEBUG - Page has 'ads': True
+[Browser 8]   🔍 DEBUG - Found 0 article divs, 1 images
+[Browser 8]   ⏭️ No ads found on first try
+[Browser 10]   🔍 DEBUG - Found 0 article divs, 0 images
+[Browser 1]   🔍 DEBUG - Found 0 article divs, 0 images
+[Browser 6]   🔍 DEBUG - Page URL: https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all&search_type=page&view_all_page_id=61551985450123
+[Browser 6]   🔍 DEBUG - Page has 'Sponsored': False
+[Browser 6]   🔍 DEBUG - Page has 'ads': True
+[Browser 10]   ⏭️ No ads found on first try
+[Browser 1]   ⏭️ No ads found on first try
+[Browser 6]   🔍 DEBUG - Found 0 article divs, 1 images
+[Browser 6]   ⏭️ No ads found on first try
+[Browser 9]   🔍 DEBUG - Page URL: https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all
+[Browser 9]   🔍 DEBUG - Page has 'Sponsored': False
+[Browser 9]   🔍 DEBUG - Page has 'ads': True
+[Browser 9]   🔍 DEBUG - Found 0 article divs, 0 images
+[Browser 9]   ⏭️ No ads found on first try
+[Browser 2] 🏢 Chirp (page_id: gochirp)
+[Browser 10] 🏢 Ignite the Fire Inside Wellness (page_id: ignitethefireinsidewellness)
+[Browser 4] 🏢 Arctic Home Living (page_id: ArcticHomeLiving)
+[Browser 7] 🏢 Curriculumk.ht06 (page_id: 61552106674215)
+[Browser 3]   🔍 DEBUG - Page URL: https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all
+[Browser 3]   🔍 DEBUG - Page has 'Sponsored': False
+[Browser 3]   🔍 DEBUG - Page has 'ads': True
+[Browser 3]   🔍 DEBUG - Found 0 article divs, 0 images
+[Browser 3]   ⏭️ No ads found on first try
+[Browser 5] 🏢 Veya (page_id: 61573566193562)
+[Browser 8] 🏢 CoreWell (page_id: 61581462159094)
+[Browser 1] 🏢 mnml (page_id: mnml.la)
+[Browser 6] 🏢 Dileksjournal (page_id: 61552546492386)
