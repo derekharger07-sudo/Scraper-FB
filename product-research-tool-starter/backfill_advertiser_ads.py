@@ -82,51 +82,59 @@ async def scrape_advertiser_with_retries(page_id: str, info: Dict[str, Any], bro
         try:
             print(f"[Browser {browser_id}] 🏢 {advertiser_name} (page_id: {page_id})")
             
-            # Build advertiser URL
-            advertiser_url = f"https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all&search_type=page&view_all_page_id={page_id}"
+            # Step 1: Navigate to initial Ad Library page (may get stripped)
+            initial_url = f"https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&search_type=page&view_all_page_id={page_id}"
             
-            # Navigate with extended timeout
-            await page.goto(advertiser_url, wait_until='domcontentloaded', timeout=PAGE_LOAD_TIMEOUT)
+            await page.goto(initial_url, wait_until='domcontentloaded', timeout=PAGE_LOAD_TIMEOUT)
             await page.wait_for_timeout(INITIAL_WAIT)
             
             # Accept cookies if present
             await accept_cookies_if_present(page)
             await page.wait_for_timeout(COOKIE_WAIT)
             
-            # DEBUG: Check what Facebook is actually showing
+            # Step 2: Extract REAL page_id from page source (Facebook embeds it as "associated_page_id")
+            page_content = await page.content()
+            
+            import re
+            # Search for associated_page_id":"12345678 pattern
+            page_id_match = re.search(r'associated_page_id["\s:]+(\d+)', page_content)
+            
+            if page_id_match:
+                real_page_id = page_id_match.group(1)
+                print(f"[Browser {browser_id}]   🔍 Found real page_id: {real_page_id}")
+                
+                # If different from our page_id, rebuild URL with correct one
+                if real_page_id != page_id:
+                    print(f"[Browser {browser_id}]   🔄 Correcting page_id: {page_id} → {real_page_id}")
+                    correct_url = f"https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&search_type=page&view_all_page_id={real_page_id}"
+                    await page.goto(correct_url, wait_until='domcontentloaded', timeout=PAGE_LOAD_TIMEOUT)
+                    await page.wait_for_timeout(3000)
+                    
+                    # Re-extract page content after navigation
+                    page_content = await page.content()
+            else:
+                print(f"[Browser {browser_id}]   ⚠️ Could not find associated_page_id in page source")
+            
+            # Check for blocking/errors
             page_text = await page.text_content('body') or ""
             page_url = page.url
             
-            # Check for Facebook blocking/errors
             if "Log in to Facebook" in page_text or "login" in page_url.lower():
                 print(f"[Browser {browser_id}]   🚫 BLOCKED: Facebook requires login")
-                raise Exception("Facebook login required - session blocked")
+                raise Exception("Facebook login required")
             elif "Sorry, this content isn't available" in page_text:
                 print(f"[Browser {browser_id}]   🚫 BLOCKED: Content not available")
                 raise Exception("Content not available")
             elif "No results found" in page_text:
-                print(f"[Browser {browser_id}]   ℹ️ Advertiser has no active ads (confirmed)")
+                print(f"[Browser {browser_id}]   ℹ️ Advertiser has no active ads")
                 return 0, 0, advertiser_name
             
-            # Wait for ads to appear with extended timeout
+            # Wait for ads to appear
             try:
                 await page.wait_for_selector('img[src*="scontent"]', timeout=AD_IMAGE_WAIT)
                 print(f"[Browser {browser_id}]   ✅ Ads loaded for {advertiser_name}")
             except:
-                # Additional debugging
-                print(f"[Browser {browser_id}]   🔍 DEBUG - Page URL: {page_url}")
-                print(f"[Browser {browser_id}]   🔍 DEBUG - Page has 'Sponsored': {'Sponsored' in page_text}")
-                print(f"[Browser {browser_id}]   🔍 DEBUG - Page has 'ads': {'ads' in page_text.lower()}")
-                
-                # Check HTML structure
-                ad_cards = await page.query_selector_all('div[role="article"]')
-                img_count = await page.query_selector_all('img')
-                
-                print(f"[Browser {browser_id}]   🔍 DEBUG - Found {len(ad_cards)} article divs, {len(img_count)} images")
-                
-                # If there ARE images/articles but no scontent, Facebook might be blocking CDN
-                if len(img_count) > 5:
-                    print(f"[Browser {browser_id}]   ⚠️ Page has content but no FB CDN images - possible block")
+                print(f"[Browser {browser_id}]   ⚠️ No ad images loaded, attempting extraction anyway...")
             
             advertiser_ads = []
             scroll_attempts = 0
