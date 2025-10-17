@@ -47,7 +47,7 @@ from app.scoring.ad_scoring import score_ad
 
 # ========== CONFIGURATION ==========
 MAX_ADVERTISERS = None  # Set to a number (e.g., 50) to limit for testing, None for all
-NUM_PARALLEL_BROWSERS = 30  # Number of browsers to run in parallel (30 = max performance)
+NUM_PARALLEL_BROWSERS = 10  # Number of browsers to run in parallel (10 = stable, prevents crashes)
 VERBOSE = True  # Set to False to reduce output
 
 # Increased timeouts for better success rate
@@ -93,23 +93,40 @@ async def scrape_advertiser_with_retries(page_id: str, info: Dict[str, Any], bro
             await accept_cookies_if_present(page)
             await page.wait_for_timeout(COOKIE_WAIT)
             
+            # DEBUG: Check what Facebook is actually showing
+            page_text = await page.text_content('body') or ""
+            page_url = page.url
+            
+            # Check for Facebook blocking/errors
+            if "Log in to Facebook" in page_text or "login" in page_url.lower():
+                print(f"[Browser {browser_id}]   🚫 BLOCKED: Facebook requires login")
+                raise Exception("Facebook login required - session blocked")
+            elif "Sorry, this content isn't available" in page_text:
+                print(f"[Browser {browser_id}]   🚫 BLOCKED: Content not available")
+                raise Exception("Content not available")
+            elif "No results found" in page_text:
+                print(f"[Browser {browser_id}]   ℹ️ Advertiser has no active ads (confirmed)")
+                return 0, 0, advertiser_name
+            
             # Wait for ads to appear with extended timeout
             try:
                 await page.wait_for_selector('img[src*="scontent"]', timeout=AD_IMAGE_WAIT)
                 print(f"[Browser {browser_id}]   ✅ Ads loaded for {advertiser_name}")
             except:
-                # Take screenshot for debugging (if ads don't load)
-                if VERBOSE:
-                    print(f"[Browser {browser_id}]   ⚠️ No ad images found for {advertiser_name}, checking page...")
-                    
-                    # Check what's on the page
-                    page_text = await page.text_content('body') or ""
-                    if "No results found" in page_text or "no ads" in page_text.lower():
-                        print(f"[Browser {browser_id}]   ℹ️ Advertiser has no active ads")
-                    elif "Sorry, this content isn't available" in page_text:
-                        print(f"[Browser {browser_id}]   ⚠️ Facebook blocked access or page doesn't exist")
-                    else:
-                        print(f"[Browser {browser_id}]   ⚠️ Unknown page state, trying to extract anyway...")
+                # Additional debugging
+                print(f"[Browser {browser_id}]   🔍 DEBUG - Page URL: {page_url}")
+                print(f"[Browser {browser_id}]   🔍 DEBUG - Page has 'Sponsored': {'Sponsored' in page_text}")
+                print(f"[Browser {browser_id}]   🔍 DEBUG - Page has 'ads': {'ads' in page_text.lower()}")
+                
+                # Check HTML structure
+                ad_cards = await page.query_selector_all('div[role="article"]')
+                img_count = await page.query_selector_all('img')
+                
+                print(f"[Browser {browser_id}]   🔍 DEBUG - Found {len(ad_cards)} article divs, {len(img_count)} images")
+                
+                # If there ARE images/articles but no scontent, Facebook might be blocking CDN
+                if len(img_count) > 5:
+                    print(f"[Browser {browser_id}]   ⚠️ Page has content but no FB CDN images - possible block")
             
             advertiser_ads = []
             scroll_attempts = 0
