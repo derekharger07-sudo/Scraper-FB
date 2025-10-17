@@ -10,14 +10,15 @@ This is a **one-time operation** to enrich your database with historical data.
 
 ## 🎯 What It Does
 
-1. **Queries your database** → Finds all 1,300 existing ads
-2. **Extracts advertiser URLs** → Gets unique advertisers (e.g., ~100-300 unique brands)
-3. **Converts to page_ids** → Extracts Facebook page IDs from URLs
-4. **Scrapes Ad Library** → Visits each advertiser's Ad Library page
-5. **Extracts all their ads** → Scrapes 5-30 ads per advertiser
-6. **Saves to database** → Adds new ads, skips duplicates
+1. **Queries your database** → Finds all existing ads (e.g., 1,457 ads)
+2. **Extracts advertiser URLs** → Gets unique advertisers (e.g., ~624 unique brands)
+3. **Visits Facebook pages** → Navigates to each advertiser's Facebook page
+4. **Extracts real page_id** → Finds the numeric `associated_page_id` from page HTML
+5. **Scrapes Ad Library** → Uses the real page_id to access Ad Library
+6. **Extracts all their ads** → Scrapes 5-30 ads per advertiser
+7. **Saves to database** → Adds new ads, skips duplicates
 
-**Expected result:** 1,300 ads → 3,000-5,000 ads
+**Expected result:** 1,457 ads → 3,000-8,000 ads
 
 ---
 
@@ -34,10 +35,11 @@ This is a **one-time operation** to enrich your database with historical data.
 
 ### Step 1: Review Configuration (Optional)
 
-Open `backfill_advertiser_ads.py` and check lines 33-35:
+Open `backfill_advertiser_ads.py` and check lines 52-54:
 
 ```python
 MAX_ADVERTISERS = None  # Set to 50 for testing, None for all
+NUM_PARALLEL_BROWSERS = 5  # Number of browsers (5 = stable for 2-step navigation)
 VERBOSE = True          # Set to False to reduce output
 ```
 
@@ -45,7 +47,7 @@ VERBOSE = True          # Set to False to reduce output
 - Set `MAX_ADVERTISERS = 50` → Scrapes only 50 advertisers (~250 ads, 5-10 mins)
 
 **For full backfill:**
-- Set `MAX_ADVERTISERS = None` → Scrapes all advertisers (~3,000+ ads, 30-60 mins)
+- Set `MAX_ADVERTISERS = None` → Scrapes all 624 advertisers (~3,000+ ads, 45-90 mins)
 
 ---
 
@@ -67,28 +69,40 @@ python3 backfill_advertiser_ads.py
 
 ```
 ================================================================================
-🔄 ADVERTISER AD PORTFOLIO BACKFILL SCRIPT
+🔄 ADVERTISER AD PORTFOLIO BACKFILL SCRIPT (PARALLEL)
 ================================================================================
 
 ⚠️  This is a ONE-TIME backfill script
 ⚠️  It will scrape ALL ads from advertisers in your database
 
+⚙️  Configuration:
+   - Parallel browsers: 5
+   - Page load timeout: 45.0s
+   - Ad image wait: 15.0s
+
 📊 Step 1: Extracting advertiser URLs from database...
-   Found 1357 total ads in database
-   ✅ Found 187 unique advertisers
+   Found 1457 total ads in database
+   ✅ Found 624 unique advertisers
 
-🎯 Step 2: Scraping ads from 187 advertisers...
-   (This may take 10-30 minutes)
+🎯 Step 2: Scraping ads from 624 advertisers...
+   Using 5 parallel browsers
+   (This may take 10-60 minutes)
 
-[1/187] 🏢 Dog Friendly Co. (page_id: dogfriendlyco)
-🎯 Scraping ALL ads from advertiser: Dog Friendly Co. (page_id: dogfriendlyco)
-  ✅ Ads loaded for Dog Friendly Co.
-  📥 Found 8 ads (total: 8)
-  📥 Found 12 ads (total: 20)
-  ✅ Scraped 20 total ads from Dog Friendly Co.
-   ✅ Saved 18 new ads (2 duplicates skipped)
+[Browser 1] 🏢 Cleanse Esthetics Wellness Yoga
+[Browser 1]   📍 Visiting: https://www.facebook.com/people/Cleanse-Esthetics-Wellness-Yoga/61551985450123/
+[Browser 1]   ✅ Extracted page_id: 158357214016794
+[Browser 1]   🔗 Opening Ad Library...
+[Browser 1]   ✅ Ads loaded!
+[Browser 1]   📥 Found 5 ads (total: 5)
+[Browser 1]   ✅ Cleanse Esthetics Wellness Yoga: 5 new, 0 duplicates
 
-[2/187] 🏢 Blissy (page_id: blissy)
+[Browser 2] 🏢 GOVEE
+[Browser 2]   📍 Visiting: https://www.facebook.com/GoveeOfficial/
+[Browser 2]   ✅ Extracted page_id: 102837007868128
+[Browser 2]   🔗 Opening Ad Library...
+[Browser 2]   ✅ Ads loaded!
+[Browser 2]   📥 Found 8 ads (total: 8)
+[Browser 2]   ✅ GOVEE: 6 new, 2 duplicates
 ...
 ```
 

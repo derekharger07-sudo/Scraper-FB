@@ -1,0 +1,128 @@
+⚙️  Configuration:
+   - Parallel browsers: 10
+   - Page load timeout: 45.0s
+   - Ad image wait: 15.0s
+
+📊 Step 1: Extracting advertiser URLs from database...
+   Found 1457 total ads in database
+   ✅ Found 624 unique advertisers
+
+🎯 Step 2: Scraping ads from 624 advertisers...
+   Using 10 parallel browsers
+   (This may take 10-60 minutes)
+
+[Browser 3] 🏢 Healthify USA (page_id: healthifyusa)
+[Browser 4] 🏢 Qomfy (page_id: 61580578994565)
+[Browser 9] 🏢 The Golden Secrets (page_id: thegoldensecrets)
+[Browser 7] 🏢 Discipline Through Yoga (page_id: 61561471861891)
+[Browser 1] 🏢 Swiftmay (page_id: swiftmaylove)
+[Browser 5] 🏢 GOVEE (page_id: GoveeOfficial)
+[Browser 6] 🏢 Cleanse Esthetics Wellness Yoga (page_id: 61551985450123)
+[Browser 2] 🏢 Hercule Studio (page_id: herculestudioofficial)
+[Browser 10] 🏢 Into The Woods Forest Therapy Walks, LLC. (page_id: Intothewoodsftw)
+[Browser 8] 🏢 Noventa (page_id: 61573457136710)
+[Browser 4]   ⚠️ Could not find associated_page_id in page source
+[Browser 8]   ⚠️ Could not find associated_page_id in page source
+[Browser 10]   ⚠️ Could not find associated_page_id in page source
+[Browser 7]   ⚠️ Could not find associated_page_id in page source
+[Browser 6]   ⚠️ Could not find associated_page_id in page source
+[Browser 5]   ⚠️ Could not find associated_page_id in page source
+[Browser 1]   ⚠️ Could not find associated_page_id in page source
+[Browser 9]   ⚠️ Could not find associated_page_id in page source
+[Browser 2]   ⚠️ Could not find associated_page_id in page source
+[Browser 3]   ⚠️ Could not find associated_page_id in page source
+[Browser 8]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 8]   ⏭️ No ads found on first try
+[Browser 4]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 7]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 7]   ⏭️ No ads found on first try
+[Browser 10]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 10]   ⏭️ No ads found on first try
+[Browser 6]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 4]   ⏭️ No ads found on first try
+[Browser 6]   ⏭️ No ads found on first try
+[Browser 5]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 5]   ⏭️ No ads found on first try
+[Browser 1]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 1]   ⏭️ No ads found on first try
+[Browser 9]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 9]   ⏭️ No ads found on first try
+[Browser 2]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 2]   ⏭️ No ads found on first try
+[Browser 3]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 3]   ⏭️ No ads found on first try
+[Browser 1] 🏢 mnml (page_id: mnml.la)
+[Browser 6] 🏢 Dileksjournal (page_id: 61552546492386)
+[Browser 9] 🏢 Love Live Italian (page_id: loveliveitalian)
+[Browser 10] 🏢 Ignite the Fire Inside Wellness (page_id: ignitethefireinsidewellness)
+[Browser 4] 🏢 Arctic Home Living (page_id: ArcticHomeLiving)
+[Browser 8] 🏢 CoreWell (page_id: 61581462159094)
+[Browser 7] 🏢 Curriculumk.ht06 (page_id: 61552106674215)
+[Browser 6]   ⚠️ Could not find associated_page_id in page source
+[Browser 10]   ⚠️ Could not find associated_page_id in page source
+[Browser 9]   ⚠️ Could not find associated_page_id in page source
+[Browser 1]   ⚠️ Could not find associated_page_id in page source
+[Browser 8]   ⚠️ Could not find associated_page_id in page source
+[Browser 4]   ⚠️ Could not find associated_page_id in page source
+[Browser 2] 🏢 Chirp (page_id: gochirp)
+[Browser 5] 🏢 Veya (page_id: 61573566193562)
+[Browser 3] 🏢 iHeartDogs (page_id: iHeartDogscom)
+[Browser 7]   ⚠️ Could not find associated_page_id in page source
+[Browser 6]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 6]   ⏭️ No ads found on first try
+[Browser 10]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 10]   ⏭️ No ads found on first try
+[Browser 9]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 9]   ⏭️ No ads found on first try
+[Browser 1]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 1]   ⏭️ No ads found on first try
+[Browser 8]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 8]   ⏭️ No ads found on first try
+[Browser 4]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 4]   ⏭️ No ads found on first try
+[Browser 2]   ⚠️ Could not find associated_page_id in page source
+[Browser 5]   ⚠️ Could not find associated_page_id in page source
+[Browser 1] 🏢 Skinnify (page_id: skinnify.co)
+[Browser 4] 🏢 Dodoskin (page_id: officialdodoskin)
+[Browser 3]   ⚠️ Could not find associated_page_id in page source
+[Browser 6] 🏢 IL MAKIAGE US (page_id: ilmakiageus)
+[Browser 7]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 7]   ⏭️ No ads found on first try
+[Browser 8] 🏢 New Moon Yoga (page_id: newmoonyogatn)
+[Browser 9] 🏢 Light The Day Yoga (page_id: lightthedayyoga)
+[Browser 1]   ⚠️ Could not find associated_page_id in page source
+[Browser 4]   ⚠️ Could not find associated_page_id in page source
+[Browser 2]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 5]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 5]   ⏭️ No ads found on first try
+[Browser 6]   ⚠️ Could not find associated_page_id in page source
+[Browser 2]   ⏭️ No ads found on first try
+[Browser 3]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 3]   ⏭️ No ads found on first try
+[Browser 8]   ⚠️ Could not find associated_page_id in page source
+[Browser 9]   ⚠️ Could not find associated_page_id in page source
+[Browser 1]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 1]   ⏭️ No ads found on first try
+[Browser 4]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 4]   ⏭️ No ads found on first try
+[Browser 6]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 6]   ⏭️ No ads found on first try
+[Browser 10] 🏢 Esmond Olivia Yanick (page_id: 61550482523392)
+[Browser 8]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 8]   ⏭️ No ads found on first try
+[Browser 5] 🏢 Yoga Art Lily Russo (page_id: yoga.art.lilyrusso)
+[Browser 7] 🏢 Shaperlady Curve (page_id: 61578165371113)
+[Browser 3] 🏢 SeekGlo (page_id: seekgloofficial)
+[Browser 2] 🏢 ThirdLove (page_id: thirdlove)
+[Browser 9]   ⚠️ No ad images loaded, attempting extraction anyway...
+[Browser 9]   ⏭️ No ads found on first try
+[Browser 1] 🏢 Bertonni (page_id: 61562020688235)
+[Browser 4] 🏢 YogaSix Cupertino (page_id: 61557039892551)
+[Browser 6] 🏢 The Fleece House (page_id: 61581719160541)
+[Browser 10]   ⚠️ Could not find associated_page_id in page source
+[Browser 8] 🏢 Super Black Friday & Crazy Deals of Lakewood (page_id: 61573872683125)
+[Browser 3]   ⚠️ Could not find associated_page_id in page source
+[Browser 7]   ⚠️ Could not find associated_page_id in page source
+[Browser 5]   ⚠️ Could not find associated_page_id in page source
+[Browser 9] 🏢 Everyday Life With Laura (page_id: everydaylifewithlaura)
+[Browser 2]   ⚠️ Could not find associated_page_id in page source

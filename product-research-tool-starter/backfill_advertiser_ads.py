@@ -21,6 +21,7 @@ What it does:
 
 import asyncio
 import sys
+import re
 from pathlib import Path
 from typing import List, Dict, Any, Set
 from datetime import datetime
@@ -47,7 +48,7 @@ from app.scoring.ad_scoring import score_ad
 
 # ========== CONFIGURATION ==========
 MAX_ADVERTISERS = None  # Set to a number (e.g., 50) to limit for testing, None for all
-NUM_PARALLEL_BROWSERS = 10  # Number of browsers to run in parallel (10 = stable, prevents crashes)
+NUM_PARALLEL_BROWSERS = 5  # Number of browsers to run in parallel (5 = stable for 2-step navigation)
 VERBOSE = True  # Set to False to reduce output
 
 # Increased timeouts for better success rate
@@ -59,14 +60,20 @@ SCROLL_WAIT = 4000  # 4 seconds between scrolls (was 3s)
 # ===================================
 
 
-async def scrape_advertiser_with_retries(page_id: str, info: Dict[str, Any], browser_id: int) -> tuple[int, int, str]:
+async def scrape_advertiser_with_retries(page_identifier: str, info: Dict[str, Any], browser_id: int) -> tuple[int, int, str]:
     """
     Scrape all ads from a single advertiser with enhanced timeouts and debugging.
+    
+    Args:
+        page_identifier: Either numeric page_id or username/slug from advertiser URL
+        info: Dict with advertiser name, URL, search_query, country
+        browser_id: Unique browser ID for logging
     
     Returns:
         Tuple of (new_ads_count, duplicate_ads_count, advertiser_name)
     """
     advertiser_name = info["name"]
+    advertiser_url = info["url"]
     
     async with async_playwright() as p:
         browser = await p.chromium.launch(
@@ -80,40 +87,40 @@ async def scrape_advertiser_with_retries(page_id: str, info: Dict[str, Any], bro
         duplicate_count = 0
         
         try:
-            print(f"[Browser {browser_id}] 🏢 {advertiser_name} (page_id: {page_id})")
+            print(f"[Browser {browser_id}] 🏢 {advertiser_name}")
             
-            # Step 1: Navigate to initial Ad Library page (may get stripped)
-            initial_url = f"https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&search_type=page&view_all_page_id={page_id}"
-            
-            await page.goto(initial_url, wait_until='domcontentloaded', timeout=PAGE_LOAD_TIMEOUT)
+            # Step 1: Go to advertiser's Facebook page to get real page_id
+            print(f"[Browser {browser_id}]   📍 Visiting: {advertiser_url}")
+            await page.goto(advertiser_url, wait_until='domcontentloaded', timeout=PAGE_LOAD_TIMEOUT)
             await page.wait_for_timeout(INITIAL_WAIT)
             
             # Accept cookies if present
             await accept_cookies_if_present(page)
             await page.wait_for_timeout(COOKIE_WAIT)
             
-            # Step 2: Extract REAL page_id from page source (Facebook embeds it as "associated_page_id")
+            # Step 2: Extract REAL numeric page_id from Facebook page HTML
             page_content = await page.content()
             
-            import re
-            # Search for associated_page_id":"12345678 pattern
-            page_id_match = re.search(r'associated_page_id["\s:]+(\d+)', page_content)
+            # Search for "associated_page_id":"12345678" pattern
+            page_id_match = re.search(r'"associated_page_id"\s*:\s*"(\d+)"', page_content)
             
-            if page_id_match:
-                real_page_id = page_id_match.group(1)
-                print(f"[Browser {browser_id}]   🔍 Found real page_id: {real_page_id}")
-                
-                # If different from our page_id, rebuild URL with correct one
-                if real_page_id != page_id:
-                    print(f"[Browser {browser_id}]   🔄 Correcting page_id: {page_id} → {real_page_id}")
-                    correct_url = f"https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&search_type=page&view_all_page_id={real_page_id}"
-                    await page.goto(correct_url, wait_until='domcontentloaded', timeout=PAGE_LOAD_TIMEOUT)
-                    await page.wait_for_timeout(3000)
-                    
-                    # Re-extract page content after navigation
-                    page_content = await page.content()
-            else:
-                print(f"[Browser {browser_id}]   ⚠️ Could not find associated_page_id in page source")
+            if not page_id_match:
+                # Try alternate pattern without quotes
+                page_id_match = re.search(r'associated_page_id["\s:]+(\d+)', page_content)
+            
+            if not page_id_match:
+                print(f"[Browser {browser_id}]   ❌ Could not extract associated_page_id from {advertiser_url}")
+                return 0, 0, advertiser_name
+            
+            real_page_id = page_id_match.group(1)
+            print(f"[Browser {browser_id}]   ✅ Extracted page_id: {real_page_id}")
+            
+            # Step 3: Navigate to Ad Library with REAL numeric page_id
+            ad_library_url = f"https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&search_type=page&view_all_page_id={real_page_id}"
+            
+            print(f"[Browser {browser_id}]   🔗 Opening Ad Library...")
+            await page.goto(ad_library_url, wait_until='domcontentloaded', timeout=PAGE_LOAD_TIMEOUT)
+            await page.wait_for_timeout(INITIAL_WAIT)
             
             # Check for blocking/errors
             page_text = await page.text_content('body') or ""
@@ -132,9 +139,9 @@ async def scrape_advertiser_with_retries(page_id: str, info: Dict[str, Any], bro
             # Wait for ads to appear
             try:
                 await page.wait_for_selector('img[src*="scontent"]', timeout=AD_IMAGE_WAIT)
-                print(f"[Browser {browser_id}]   ✅ Ads loaded for {advertiser_name}")
+                print(f"[Browser {browser_id}]   ✅ Ads loaded!")
             except:
-                print(f"[Browser {browser_id}]   ⚠️ No ad images loaded, attempting extraction anyway...")
+                print(f"[Browser {browser_id}]   ⚠️ No ad images, attempting extraction anyway...")
             
             advertiser_ads = []
             scroll_attempts = 0
@@ -173,7 +180,7 @@ async def scrape_advertiser_with_retries(page_id: str, info: Dict[str, Any], bro
                     ad["days_running"] = days_running
                 
                 ad["creative_hash"] = creative_fingerprint(ad)
-                ad["page_id"] = page_id
+                ad["page_id"] = real_page_id
                 
                 # Score the ad
                 ad_scored = score_ad(ad)
