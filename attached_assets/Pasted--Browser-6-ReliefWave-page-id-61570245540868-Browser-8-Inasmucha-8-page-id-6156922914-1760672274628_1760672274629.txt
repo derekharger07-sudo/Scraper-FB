@@ -1,0 +1,142 @@
+[Browser 6] 🏢 ReliefWave (page_id: 61570245540868)
+[Browser 8] 🏢 Inasmucha+8 (page_id: 61569229147132)
+[Browser 12] 🏢 Comfrt (page_id: comfrtclothing)
+[Browser 15] 🏢 Bluefish (page_id: 100090554870077)
+[Browser 5] 🏢 Preferablen.shop (page_id: 100090640313055)
+[Browser 11] 🏢 Hivebabe (page_id: 100083646540787)
+[Browser 7] 🏢 Life with Heather (page_id: 61582092971588)
+[Browser 9] 🏢 The Bro Standard (page_id: 61572865354311)
+[Browser 2] 🏢 RevitaLash Cosmetics (page_id: revitalash.official)
+[Browser 14] 🏢 Shavaizeats (page_id: 61578607273975)
+[Browser 16] 🏢 PFX Outdoors (page_id: 61554817937471)
+[Browser 1] 🏢 Swiftmay (page_id: swiftmaylove)
+[Browser 13] 🏢 Healthy Living Today (page_id: 61580103924115)
+[Browser 10] 🏢 Meowant (page_id: meowanthome)
+[Browser 24] 🏢 RiteSmile Dental (page_id: RiteSmileDentalNJ)
+[Browser 20] 🏢 Juzo (page_id: JuzoUS)
+[Browser 28] 🏢 Hydragun (page_id: thehydragun)
+[Browser 21] 🏢 UahPet (page_id: uahpet)
+[Browser 25] 🏢 Charity Lawson (page_id: 61555339498780)
+[Browser 4] 🏢 Unboundless (page_id: 61580490637147)
+[Browser 26] 🏢 Blooming with Finess (page_id: bloomingwithfiness)
+[Browser 17] 🏢 Power Plate Beauty & Wellness (page_id: powerplatehbw)
+[Browser 22] 🏢 Drivse.com (page_id: 100088506907669)
+[Browser 19] 🏢 Search Deals (page_id: 100086914864978)
+[Browser 27] 🏢 Breathe and Believe (page_id: breatheandbelievellc)
+[Browser 3] 🏢 WildBird (page_id: mywildbird)
+[Browser 29] 🏢 Esmond Olivia Yanick (page_id: 61550482523392)
+[Browser 23] 🏢 The Vault Fitness (page_id: vaultfitnessstudio)
+[Browser 18] 🏢 Rzone Fitness Southwest Ranches (page_id: 61582379991766)
+[Browser 30] 🏢 Ashbtop-A (page_id: 100086781802268)
+[Browser 12]   ⚠️ No ad images found for Comfrt, checking page...
+[Browser 12]   ⚠️ Unknown page state, trying to extract anyway...
+[Browser 8]   ⚠️ No ad images found for Inasmucha+8, checking page...
+[Browser 7]   ⚠️ No ad images found for Life with Heather, checking page...
+[Browser 14]   ⚠️ No ad images found for Shavaizeats, checking page...
+[Browser 14]   ℹ️ Advertiser has no active ads
+[Browser 14]   ⏭️ No ads found on first try
+[Browser 9]   ⚠️ No ad images found for The Bro Standard, checking page...
+[Browser 15]   ⚠️ No ad images found for Bluefish, checking page...
+[Browser 15]   ℹ️ Advertiser has no active ads
+[Browser 15]   ⏭️ No ads found on first try
+[Browser 2]   ⚠️ No ad images found for RevitaLash Cosmetics, checking page...
+[Browser 8]   ℹ️ Advertiser has no active ads
+[Browser 5]   ⚠️ No ad images found for Preferablen.shop, checking page...
+[Browser 5]   ℹ️ Advertiser has no active ads
+[Browser 5]   ⏭️ No ads found on first try
+[Browser 12]   ⏭️ No ads found on first try
+[Browser 11]   ⚠️ No ad images found for Hivebabe, checking page...
+[Browser 11]   ℹ️ Advertiser has no active ads
+[Browser 11]   ⏭️ No ads found on first try
+[Browser 7]   ℹ️ Advertiser has no active ads
+[Browser 7]   ⏭️ No ads found on first try
+[Browser 13]   ⚠️ No ad images found for Healthy Living Today, checking page...
+[Browser 13]   ℹ️ Advertiser has no active ads
+[Browser 13]   ⏭️ No ads found on first try
+[Browser 2]   ⚠️ Unknown page state, trying to extract anyway...
+[Browser 10]   ⚠️ No ad images found for Meowant, checking page...
+[Browser 10]   ⚠️ Unknown page state, trying to extract anyway...
+[Browser 10]   ⏭️ No ads found on first try
+[Browser 2]   ⏭️ No ads found on first try
+[Browser 8]   ⏭️ No ads found on first try
+[Browser 16]   ⚠️ No ad images found for PFX Outdoors, checking page...
+[Browser 9]   ℹ️ Advertiser has no active ads
+[Browser 24]   ⚠️ No ad images found for RiteSmile Dental, checking page...
+[Browser 16]   ℹ️ Advertiser has no active ads
+[Browser 16]   ⏭️ No ads found on first try
+[Browser 1]   ⚠️ No ad images found for Swiftmay, checking page...
+[Browser 27]   ⚠️ No ad images found for Breathe and Believe, checking page...
+[Browser 27]   ⚠️ Unknown page state, trying to extract anyway...
+[Browser 27]   ⏭️ No ads found on first try
+[Browser 20]   ⚠️ No ad images found for Juzo, checking page...
+[Browser 20]   ⚠️ Unknown page state, trying to extract anyway...
+[Browser 20]   ⏭️ No ads found on first try
+[Browser 24]   ⚠️ Unknown page state, trying to extract anyway...
+[Browser 28]   ⚠️ No ad images found for Hydragun, checking page...
+[Browser 24]   ⏭️ No ads found on first try
+[Browser 28]   ⚠️ Unknown page state, trying to extract anyway...
+[Browser 28]   ⏭️ No ads found on first try
+[Browser 1]   ⚠️ Unknown page state, trying to extract anyway...
+[Browser 3]   ⚠️ No ad images found for WildBird, checking page...
+[Browser 3]   ⚠️ Unknown page state, trying to extract anyway...
+[Browser 3]   ⏭️ No ads found on first try
+[Browser 25]   ⚠️ No ad images found for Charity Lawson, checking page...
+[Browser 25]   ℹ️ Advertiser has no active ads
+[Browser 25]   ⏭️ No ads found on first try
+[Browser 22]   ⚠️ No ad images found for Drivse.com, checking page...
+[Browser 22]   ℹ️ Advertiser has no active ads
+[Browser 22]   ⏭️ No ads found on first try
+[Browser 9]   ⏭️ No ads found on first try
+[Browser 1]   ⏭️ No ads found on first try
+[Browser 19]   ⚠️ No ad images found for Search Deals, checking page...
+[Browser 19]   ℹ️ Advertiser has no active ads
+[Browser 19]   ⏭️ No ads found on first try
+[Browser 29]   ⚠️ No ad images found for Esmond Olivia Yanick, checking page...
+[Browser 29]   ℹ️ Advertiser has no active ads
+[Browser 29]   ⏭️ No ads found on first try
+[Browser 23]   ⚠️ No ad images found for The Vault Fitness, checking page...
+[Browser 23]   ⚠️ Unknown page state, trying to extract anyway...
+[Browser 23]   ⏭️ No ads found on first try
+[Browser 26]   ⚠️ No ad images found for Blooming with Finess, checking page...
+[Browser 6]   ⚠️ No ad images found for ReliefWave, checking page...
+[Browser 17]   ⚠️ No ad images found for Power Plate Beauty & Wellness, checking page...
+[Browser 26]   ⚠️ Unknown page state, trying to extract anyway...
+[Browser 17]   ⚠️ Unknown page state, trying to extract anyway...
+[Browser 17]   ⏭️ No ads found on first try
+[Browser 26]   ⏭️ No ads found on first try
+[Browser 6]   ℹ️ Advertiser has no active ads
+[Browser 6]   ⏭️ No ads found on first try
+[Browser 24] 🏢 Harmony Wellness Shop (page_id: 61577368415233)
+[Browser 27] 🏢 Dr. Harper (page_id: 61581888422680)
+[Browser 25] 🏢 Receiptm.com (page_id: 100090884079452)
+[Browser 30]   ⚠️ No ad images found for Ashbtop-A, checking page...
+[Browser 30]   ℹ️ Advertiser has no active ads
+[Browser 30]   ⏭️ No ads found on first try
+[Browser 12] 🏢 Wearspf (page_id: wearspf)
+[Browser 18]   ⚠️ No ad images found for Rzone Fitness Southwest Ranches, checking page...
+[Browser 21]   ⚠️ No ad images found for UahPet, checking page...
+[Browser 4]   ⚠️ No ad images found for Unboundless, checking page...
+[Browser 18]   ❌ Error: Page.text_content: Target page, context or browser has been closed
+[Browser 21]   ❌ Error: Page.text_content: Target page, context or browser has been closed
+[Browser 4]   ❌ Error: Page.text_content: Target page, context or browser has been closed
+[Browser 12]   ❌ Error: Page.wait_for_timeout: Target page, context or browser has been closed
+[Browser 24]   ❌ Error: Page.wait_for_timeout: Target page, context or browser has been closed
+[Browser 25]   ❌ Error: Page.wait_for_timeout: Target page, context or browser has been closed
+[Browser 27]   ❌ Error: Page.wait_for_timeout: Target page, context or browser has been closed
+[Browser 2] 🏢 Functional Patterns (page_id: FunctionalPatterns)
+[Browser 11] 🏢 Amy’s Menopause Journey (page_id: 61581990291281)
+[Browser 8] 🏢 Clean Slate Care (page_id: cleanslatecare)
+[Browser 13] 🏢 WATCH MOD GOD (page_id: 100092340180429)
+[Browser 28] ❌ Fatal error: Browser.close: Connection closed while reading from the driver
+[Browser 1] ❌ Fatal error: Browser.close: Connection closed while reading from the driver
+[Browser 26] ❌ Fatal error: Browser.close: Connection closed while reading from the driver
+[Browser 20] 🏢 Scentual Aroma (page_id: ScentualAroma1)
+[Browser 23] ❌ Fatal error: Browser.close: Connection closed while reading from the driver
+[Browser 10] 🏢 Miyrayoga (page_id: 61581524588531)
+[Browser 28] 🏢 Reiora (page_id: 61580314358739)
+[Browser 16] 🏢 Magic Curve (page_id: 61575172569002)
+[Browser 1] 🏢 mnml (page_id: mnml.la)
+[Browser 9] ❌ Fatal error: Browser.close: Connection closed while reading from the driver
+[Browser 15] 🏢 Core Surge (page_id: coresurges)
+[Browser 23] 🏢 Crazy Hot Deals Waco Tx (page_id: crazyhotdealsbellmeadtx)
+[Browser 26] 🏢 Image La Dental+Photo Studio (page_id: 100085878430019)
