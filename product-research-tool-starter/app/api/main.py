@@ -123,6 +123,8 @@ class AdCreativeOut(BaseModel):
     product_name: Optional[str]
     product_price: Optional[str]
     page_type: Optional[str]
+    ad_image: Optional[str] = None  # Ad creative image from raw JSON
+    poster_url: Optional[str] = None  # Video poster/thumbnail from raw JSON
     is_active: Optional[bool]
     fb_delivery_status: Optional[str]
     detection_method: Optional[str]
@@ -211,11 +213,17 @@ def get_ads(
             count_results = s.exec(count_stmt).all()
             advertiser_counts = {name: count for name, count in count_results}
         
-        # Add advertiser_total_ads to each ad
+        # Add advertiser_total_ads and creative media from raw JSON to each ad
         result = []
         for row in rows:
             ad_dict = jsonable_encoder(row)
             ad_dict["advertiser_total_ads"] = advertiser_counts.get(row.account_name, 1)
+            
+            # Extract ad_image and poster_url from raw JSON if available
+            if row.raw and isinstance(row.raw, dict):
+                ad_dict["ad_image"] = row.raw.get("ad_image")
+                ad_dict["poster_url"] = row.raw.get("poster_url")
+            
             result.append(ad_dict)
         
         return result
