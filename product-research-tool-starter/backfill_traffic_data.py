@@ -14,6 +14,7 @@ from app.workers.traffic_estimator import estimate_monthly_visits
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from threading import Lock
+import requests
 
 def get_tier_from_visits(seo_clicks: int) -> str:
     """Determine traffic tier based on SEO clicks."""
@@ -23,6 +24,41 @@ def get_tier_from_visits(seo_clicks: int) -> str:
         return "mid"
     else:
         return "low"
+
+def follow_redirects(url: str, timeout: int = 5) -> str:
+    """
+    Follow redirects to get the final destination URL.
+    Returns the final URL after all redirects, or original URL if it fails.
+    """
+    # List of redirect domains to follow
+    redirect_domains = [
+        'reploedge.com',
+        'l.facebook.com',
+        'fb.me',
+        'bit.ly',
+        'bitly.com',
+        'tinyurl.com',
+        'ow.ly',
+        'short.link',
+        'rebrand.ly'
+    ]
+    
+    try:
+        # Check if this is a redirect URL we should follow
+        parsed = urlparse(url)
+        domain = parsed.netloc.replace("www.", "")
+        
+        if any(redirect in domain for redirect in redirect_domains):
+            # Follow redirects
+            response = requests.head(url, allow_redirects=True, timeout=timeout)
+            final_url = response.url
+            return final_url
+        else:
+            # Not a redirect URL, return as-is
+            return url
+    except Exception as e:
+        # If redirect following fails, return original URL
+        return url
 
 def extract_root_domain(url: str) -> str:
     """Extract root domain from URL (e.g., https://mutha.com/pages/product -> mutha.com)"""
@@ -37,12 +73,20 @@ def process_ad(ad_data, domain_cache, cache_lock, total_ads):
     """Process a single ad - fetch traffic data and return result."""
     ad_id, landing_url, index = ad_data
     
-    # Extract domain
-    domain = extract_root_domain(landing_url)
+    # Follow redirects to get final destination URL
+    final_url = follow_redirects(landing_url)
+    
+    # Extract domain from final URL
+    domain = extract_root_domain(final_url)
     
     if not domain:
         print(f"[{index}/{total_ads}] ⚠️  No domain extractable from: {landing_url[:50]}...")
         return {"status": "skipped", "ad_id": ad_id, "reason": "no_domain"}
+    
+    # Show redirect info if URL changed
+    if final_url != landing_url:
+        original_domain = extract_root_domain(landing_url)
+        print(f"[{index}/{total_ads}] 🔄 Redirect: {original_domain} → {domain}")
     
     # Skip major platform domains (these are not product websites)
     platform_domains = [
@@ -122,10 +166,11 @@ def backfill_traffic_data(limit: int = None, delay: float = 1.0, workers: int = 
     
     with Session(engine) as session:
         # Find ads with missing traffic data AND landing URLs
+        # Only process ads that don't have monthly_visits yet
         stmt = select(AdCreative.id, AdCreative.landing_url).where(
-            (AdCreative.monthly_visits == None) | (AdCreative.monthly_visits == 0)
+            AdCreative.monthly_visits.is_(None)
         ).where(
-            AdCreative.landing_url != None
+            AdCreative.landing_url.is_not(None)
         )
         
         if limit:
