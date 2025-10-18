@@ -960,6 +960,9 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                 final_domain = await asyncio.to_thread(resolve_final_domain, ad["landing_url"])
                                 
                                 if final_domain:
+                                    # Store the extracted root domain (e.g., mutha.com, healthcentral.com)
+                                    ad["domain"] = final_domain
+                                    
                                     if final_domain in domain_cache:
                                         ad["monthly_visits"] = domain_cache[final_domain]
                                     else:
@@ -1011,6 +1014,13 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                         
                                         # Set page_id for advertiser ads
                                         adv_ad["page_id"] = page_id
+                                        
+                                        # Extract domain from landing URL if available
+                                        if adv_ad.get("landing_url"):
+                                            try:
+                                                adv_ad["domain"] = urlparse(adv_ad["landing_url"]).netloc.replace("www.", "")
+                                            except:
+                                                pass
                                         
                                         # Score and save
                                         adv_ad_scored = score_ad(adv_ad)
