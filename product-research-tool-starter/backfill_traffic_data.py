@@ -12,6 +12,8 @@ from app.db.repo import engine
 from app.workers.spyfu_api import get_seo_clicks
 from app.workers.traffic_estimator import estimate_monthly_visits
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from threading import Lock
 
 def get_tier_from_visits(seo_clicks: int) -> str:
     """Determine traffic tier based on SEO clicks."""
@@ -31,22 +33,76 @@ def extract_root_domain(url: str) -> str:
     except:
         return None
 
-def backfill_traffic_data(limit: int = None, delay: float = 1.0):
+def process_ad(ad_data, domain_cache, cache_lock, total_ads):
+    """Process a single ad - fetch traffic data and return result."""
+    ad_id, landing_url, index = ad_data
+    
+    # Extract domain
+    domain = extract_root_domain(landing_url)
+    
+    if not domain:
+        print(f"[{index}/{total_ads}] ⚠️  No domain extractable from: {landing_url[:50]}...")
+        return {"status": "skipped", "ad_id": ad_id, "reason": "no_domain"}
+    
+    # Check cache first (thread-safe)
+    with cache_lock:
+        if domain in domain_cache:
+            if domain_cache[domain] is not None:
+                print(f"[{index}/{total_ads}] 💾 {domain} → {domain_cache[domain]:,} visits (cached)")
+                return {"status": "updated", "ad_id": ad_id, "monthly_visits": domain_cache[domain], "cached": True}
+            else:
+                print(f"[{index}/{total_ads}] ⏭️  {domain} → No data (cached)")
+                return {"status": "skipped", "ad_id": ad_id, "reason": "no_data_cached"}
+    
+    # Fetch from SpyFu API
+    try:
+        print(f"[{index}/{total_ads}] 🔍 Fetching: {domain}...", end=" ", flush=True)
+        spyfu_data = get_seo_clicks(domain)
+        
+        if spyfu_data.get("status") == "ok" and spyfu_data.get("seo_clicks"):
+            seo_clicks = spyfu_data["seo_clicks"]
+            tier = get_tier_from_visits(seo_clicks)
+            estimated_visits = estimate_monthly_visits(seo_clicks, tier)
+            monthly_visits = int(estimated_visits)
+            
+            # Update cache (thread-safe)
+            with cache_lock:
+                domain_cache[domain] = monthly_visits
+            
+            print(f"✅ {seo_clicks:,} SEO clicks ({tier}) → {monthly_visits:,} visits")
+            return {"status": "updated", "ad_id": ad_id, "monthly_visits": monthly_visits, "cached": False}
+        else:
+            # Update cache (thread-safe)
+            with cache_lock:
+                domain_cache[domain] = None
+            
+            print(f"⚠️  No SpyFu data")
+            return {"status": "skipped", "ad_id": ad_id, "reason": "no_spyfu_data"}
+            
+    except Exception as e:
+        print(f"❌ Error: {e}")
+        # Update cache (thread-safe)
+        with cache_lock:
+            domain_cache[domain] = None
+        return {"status": "failed", "ad_id": ad_id, "error": str(e)}
+
+def backfill_traffic_data(limit: int = None, delay: float = 1.0, workers: int = 10):
     """
-    Backfill monthly_visits for ads with missing traffic data.
+    Backfill monthly_visits for ads with missing traffic data using parallel processing.
     
     Args:
         limit: Max number of ads to process (None = all)
-        delay: Delay between SpyFu API calls in seconds
+        delay: Delay between SpyFu API calls in seconds (not used in parallel mode)
+        workers: Number of parallel workers (default: 10)
     """
     
     print("=" * 80)
-    print("🚀 TRAFFIC DATA BACKFILL - Starting")
+    print("🚀 TRAFFIC DATA BACKFILL - Starting (Parallel Mode)")
     print("=" * 80)
     
     with Session(engine) as session:
         # Find ads with missing traffic data AND landing URLs
-        stmt = select(AdCreative).where(
+        stmt = select(AdCreative.id, AdCreative.landing_url).where(
             (AdCreative.monthly_visits == None) | (AdCreative.monthly_visits == 0)
         ).where(
             AdCreative.landing_url != None
@@ -62,64 +118,40 @@ def backfill_traffic_data(limit: int = None, delay: float = 1.0):
             return
         
         print(f"📊 Found {len(ads)} ads with missing traffic data")
-        print(f"⏱️  API delay: {delay}s between requests")
+        print(f"⚙️  Using {workers} parallel workers")
         print()
         
         # Track stats
         domain_cache = {}  # Cache to avoid duplicate API calls
+        cache_lock = Lock()  # Thread-safe cache access
         updated_count = 0
         skipped_count = 0
         failed_count = 0
         
-        for i, ad in enumerate(ads, 1):
-            # Extract domain
-            domain = extract_root_domain(ad.landing_url)
+        # Prepare data for parallel processing
+        ad_data_list = [(ad.id, ad.landing_url, i+1) for i, ad in enumerate(ads)]
+        
+        # Process ads in parallel
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            futures = {
+                executor.submit(process_ad, ad_data, domain_cache, cache_lock, len(ads)): ad_data 
+                for ad_data in ad_data_list
+            }
             
-            if not domain:
-                print(f"[{i}/{len(ads)}] ⚠️  No domain extractable from: {ad.landing_url[:50]}...")
-                skipped_count += 1
-                continue
-            
-            # Check cache first
-            if domain in domain_cache:
-                if domain_cache[domain] is not None:
-                    ad.monthly_visits = domain_cache[domain]
-                    session.add(ad)
+            for future in as_completed(futures):
+                result = future.result()
+                
+                if result["status"] == "updated":
+                    # Update ad in database
+                    ad = session.get(AdCreative, result["ad_id"])
+                    if ad:
+                        ad.monthly_visits = result["monthly_visits"]
+                        session.add(ad)
                     updated_count += 1
-                    print(f"[{i}/{len(ads)}] 💾 {domain} → {ad.monthly_visits:,} visits (cached)")
-                else:
+                elif result["status"] == "skipped":
                     skipped_count += 1
-                    print(f"[{i}/{len(ads)}] ⏭️  {domain} → No data (cached)")
-                continue
-            
-            # Fetch from SpyFu API
-            try:
-                print(f"[{i}/{len(ads)}] 🔍 Fetching: {domain}...", end=" ")
-                spyfu_data = get_seo_clicks(domain)
-                
-                if spyfu_data.get("status") == "ok" and spyfu_data.get("seo_clicks"):
-                    seo_clicks = spyfu_data["seo_clicks"]
-                    tier = get_tier_from_visits(seo_clicks)
-                    estimated_visits = estimate_monthly_visits(seo_clicks, tier)
-                    
-                    ad.monthly_visits = int(estimated_visits)
-                    session.add(ad)
-                    domain_cache[domain] = ad.monthly_visits
-                    updated_count += 1
-                    
-                    print(f"✅ {seo_clicks:,} SEO clicks ({tier}) → {ad.monthly_visits:,} visits")
-                else:
-                    domain_cache[domain] = None
-                    skipped_count += 1
-                    print(f"⚠️  No SpyFu data")
-                
-                # Delay to avoid rate limits
-                time.sleep(delay)
-                
-            except Exception as e:
-                print(f"❌ Error: {e}")
-                domain_cache[domain] = None
-                failed_count += 1
+                elif result["status"] == "failed":
+                    failed_count += 1
         
         # Commit all changes
         print("\n💾 Saving changes to database...")
@@ -137,10 +169,11 @@ def backfill_traffic_data(limit: int = None, delay: float = 1.0):
 if __name__ == "__main__":
     import argparse
     
-    parser = argparse.ArgumentParser(description="Backfill traffic data for existing ads")
+    parser = argparse.ArgumentParser(description="Backfill traffic data for existing ads (parallel mode)")
     parser.add_argument("--limit", type=int, default=None, help="Max ads to process (default: all)")
-    parser.add_argument("--delay", type=float, default=1.0, help="Delay between API calls in seconds")
+    parser.add_argument("--delay", type=float, default=1.0, help="Delay between API calls (not used in parallel mode)")
+    parser.add_argument("--workers", type=int, default=10, help="Number of parallel workers (default: 10)")
     
     args = parser.parse_args()
     
-    backfill_traffic_data(limit=args.limit, delay=args.delay)
+    backfill_traffic_data(limit=args.limit, delay=args.delay, workers=args.workers)
