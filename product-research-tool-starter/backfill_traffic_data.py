@@ -7,7 +7,8 @@ import os
 import sys
 from urllib.parse import urlparse
 from sqlmodel import Session, select
-from app.db.models import AdCreative, engine
+from app.db.models import AdCreative
+from app.db.repo import engine
 from app.workers.spyfu_api import get_seo_clicks
 from app.workers.traffic_estimator import estimate_monthly_visits
 import time
