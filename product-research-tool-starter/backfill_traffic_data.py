@@ -44,6 +44,26 @@ def process_ad(ad_data, domain_cache, cache_lock, total_ads):
         print(f"[{index}/{total_ads}] ⚠️  No domain extractable from: {landing_url[:50]}...")
         return {"status": "skipped", "ad_id": ad_id, "reason": "no_domain"}
     
+    # Skip major platform domains (these are not product websites)
+    platform_domains = [
+        'youtube.com', 'youtu.be',
+        'facebook.com', 'fb.com', 'fb.me',
+        'instagram.com',
+        'amazon.com', 'amzn.to',
+        'google.com', 'maps.app.goo.gl', 'goo.gl', 'docs.google.com',
+        'tiktok.com',
+        'twitter.com', 'x.com',
+        'linkedin.com',
+        'pinterest.com',
+        'snapchat.com',
+        'apple.com', 'apps.apple.com', 'itunes.apple.com',
+        'play.google.com'
+    ]
+    
+    if any(platform in domain for platform in platform_domains):
+        print(f"[{index}/{total_ads}] ⏭️  Skipping platform domain: {domain}")
+        return {"status": "skipped", "ad_id": ad_id, "reason": "platform_domain"}
+    
     # Check cache first (thread-safe)
     with cache_lock:
         if domain in domain_cache:
