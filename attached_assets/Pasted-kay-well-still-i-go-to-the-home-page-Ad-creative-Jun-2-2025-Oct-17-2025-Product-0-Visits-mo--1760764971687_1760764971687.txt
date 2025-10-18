@@ -1,0 +1,121 @@
+kay well still i go to the home page Ad creative
+Jun 2 2025-Oct 17 2025
+🛍️ Product
+0
+Visits/mo
+137
+Days
+1
+Duplicates
+RBX ActiveSponsoredThe ONLY skort you'll need this summer!Our On The Journey Skort has several pockets to store for your keys, ear buds and even a golf ball. It's made with ultra lightweight, stretch woven fabric that dries quickly!WWW.RBXACTIVE.COMOn The Journey SkortShop Sizes S-XLShop now
+Show more
+Analyze Ad
+RBX Active
+RBX Active
+US
+(1)
+90
+View Product
+Ad creative
+Oct 14 2024-Oct 17 2025
+🛍️ Product
+0
+Visits/mo
+368
+Days
+1
+Duplicates
+CRZ YOGA - US Sponsored🔥Butterlift Workout LeggingsButtery Soft & Stretchy 🧘‍♀ More supportMultiple colors 👉Pick yours!!US.CRZYOGA.COM15% Off First PurchaseFree Shipping & Easy ReturnShop now
+Show more
+Analyze Ad
+CRZ YOGA - US
+CRZ YOGA - US
+US
+(1)
+128
+View Product
+Ad creative
+Jun 2 2025-Oct 17 2025
+🛍️ Product
+0
+Visits/mo
+137
+Days
+1
+Duplicates
+MUTHASponsoredThis isn’t just about soft skin—it’s a full-body flex. Body Butter Melt hydrates, restores, and nourishes with a blend so rich you’ll want to skip clothes altogether. Buttery without the wait.Melt Into MoistureSummer-ready hydration.Shop Now
+Show more
+Analyze Ad
+MUTHA
+MUTHA
+US
+(1)
+65
+View Product all 3 of these ads have 0 vists a month marked..
+
+2 minutes ago
+
+Decided on ad visit data retrieval
+Let me check the browser logs to see what's happening with the domain sharing:
+
+Checked console logs
+
+Added localStorage caching logic (8 seconds)
+I see the issue! When you visited the MUTHA advertiser page, it found the monthly_visits value and shared it among all MUTHA ads. But that value wasn't saved to the cache, so when you return to the home page, it's lost.
+
+Let me fix this by adding the same localStorage cache to the AdvertiserPage so the values persist:
+
+
+Decided on caching strategy completion (6 seconds)
+Now let me also make the AdvertiserPage load from the cache, so if you visit advertiser pages in any order, they all share the cached values:
+
+
+Edited src/AdvertiserPage.jsx
+
+Planned caching mechanism logic flow (4 seconds)
+Perfect! ✅ Now here's how it works:
+
+Step-by-step flow:
+
+Advertiser Page: When you visit MUTHA's page, it loads all 57 ads, finds the ones with monthly_visits, saves the value to localStorage cache
+Home Page: When you return to home, it loads the cached values and applies them to MUTHA ads automatically
+To test this:
+
+Clear your browser's localStorage (open console, type localStorage.clear() and press Enter)
+Go to MUTHA advertiser page - you'll see monthly_visits appear on all MUTHA ads
+Return to home page - ALL MUTHA ads should now show the same monthly_visits value! 🎯
+The cache persists forever, so once you visit an advertiser's page once, all their ads will show the correct monthly_visits everywhere in the app!
+
+Let me check the logs to confirm it's working:
+
+Checked console and system logs
+
+Decided on caching strategy
+Perfect! The changes are live. Now test this:
+
+Test Steps:
+Visit MUTHA's advertiser page (click on "MUTHA" or any MUTHA ad)
+
+You should see a console message: 💾 Cached monthly visits for mutha.com: XXXXX
+All MUTHA ads on that page should show the same monthly_visits
+Go back to home page
+
+All MUTHA ads should now show the cached monthly_visits value instead of 0! 🎯
+Visit other advertiser pages (like CRZ YOGA, RBX Active)
+
+Each one caches their domain's monthly_visits
+When you return to home, those ads will also show the correct values
+The cache persists forever (stored in browser localStorage), so you only need to visit each advertiser page once!
+
+⚠️ Important Note
+This is a frontend workaround. The proper fix is to update your backend to populate monthly_visits for ALL ads with the same domain when scraping.
+
+Backend SQL to run after scraping a domain:
+
+UPDATE adcreative 
+SET monthly_visits = [scraped_value]
+WHERE landing_url LIKE '%domain.com%' 
+AND (monthly_visits IS NULL OR monthly_visits = 0)
+This way, every ad automatically has the correct value without needing the frontend cache! 💡
+
+Try it now - visit MUTHA's page, then go back to home and check if the values appear!
