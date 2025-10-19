@@ -160,9 +160,10 @@ echo   Total browsers: !total_browsers!
 echo   Keyword file: !keyword_file!
 echo.
 
-REM Show first few keywords to verify
-echo 📋 Keywords to scrape:
-type !keyword_file! | more /P
+REM Show keyword count to verify
+echo 📋 Keyword file loaded: !keyword_file!
+for /f %%C in ('find /c /v "" ^< !keyword_file!') do set keyword_count=%%C
+echo ✅ Total keywords: !keyword_count!
 echo.
 echo Press Ctrl+C to stop at any time
 echo Logs: scraper_main.log and logs\worker_*.log
