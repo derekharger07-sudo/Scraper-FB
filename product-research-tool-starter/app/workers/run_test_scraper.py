@@ -1015,10 +1015,44 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                         # Set page_id for advertiser ads
                                         adv_ad["page_id"] = page_id
                                         
-                                        # Extract domain from landing URL if available
+                                        # 🆕 Extract product name and price (same as main ads)
                                         if adv_ad.get("landing_url"):
+                                            landing_url = adv_ad["landing_url"]
+                                            
+                                            # Check for Instagram Spark Ads
+                                            if "instagram.com" in landing_url.lower():
+                                                adv_ad["is_spark_ad"] = True
+                                                adv_ad["platform_type"] = "instagram"
+                                                adv_ad["page_type"] = "product_page"
+                                                try:
+                                                    username = extract_instagram_username(landing_url)
+                                                    adv_ad["product_name"] = username if username else "Instagram Profile"
+                                                except Exception as e:
+                                                    adv_ad["product_name"] = "Instagram Profile"
+                                            else:
+                                                # Extract product name, price, and page type from landing page
+                                                try:
+                                                    page_product_name, landing_html, product_price, page_type = await extract_product_name_from_url(page, landing_url)
+                                                    
+                                                    if page_product_name and page_product_name.strip():
+                                                        adv_ad["product_name"] = page_product_name
+                                                    else:
+                                                        # Fallback to URL extraction
+                                                        from app.workers.url_product_extractor import extract_product_name_from_url_path
+                                                        url_extracted_name = extract_product_name_from_url_path(landing_url)
+                                                        adv_ad["product_name"] = url_extracted_name
+                                                    
+                                                    adv_ad["product_price"] = product_price
+                                                    adv_ad["page_type"] = page_type
+                                                    
+                                                except Exception as e:
+                                                    # If extraction fails, use URL fallback
+                                                    from app.workers.url_product_extractor import extract_product_name_from_url_path
+                                                    adv_ad["product_name"] = extract_product_name_from_url_path(landing_url)
+                                            
+                                            # Extract domain
                                             try:
-                                                adv_ad["domain"] = urlparse(adv_ad["landing_url"]).netloc.replace("www.", "")
+                                                adv_ad["domain"] = urlparse(landing_url).netloc.replace("www.", "")
                                             except:
                                                 pass
                                         
