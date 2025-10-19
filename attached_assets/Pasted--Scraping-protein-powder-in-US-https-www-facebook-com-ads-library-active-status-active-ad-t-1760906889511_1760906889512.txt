@@ -1,0 +1,116 @@
+🌍 Scraping 'protein powder' in US → https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q=protein powder
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+⏭️ No new ads found, moving to next query
+📥 Scraping complete for this query — saved 0 ads (total 0)
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no landing URL
+📸 Instagram Spark Ad - Username: @_u
+✨ Spark Ad detected (Instagram) - skipping traffic lookup
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+📸 Instagram Spark Ad - Username: @_u
+✨ Spark Ad detected (Instagram) - skipping traffic lookup
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no landing URL
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+✅ Images loaded, ads should be visible
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+⏭️ No new ads found, moving to next query
+📥 Scraping complete for this query — saved 0 ads (total 0)
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+📸 Instagram Spark Ad - Username: @_u
+✨ Spark Ad detected (Instagram) - skipping traffic lookup
+⏭️ No new ads found, moving to next query
+📥 Scraping complete for this query — saved 0 ads (total 0)
+⚠️ No images found, continuing...
+✅ Images loaded, ads should be visible
+⚠️ No images found, continuing...
+⚠️ No images found, continuing...
+✅ Images loaded, ads should be visible
+📸 Instagram Spark Ad - Username: @babyenroute
+✨ Spark Ad detected (Instagram) - skipping traffic lookup
+✅ Images loaded, ads should be visible
+⚠️ No images found, continuing...
+📸 Instagram Spark Ad - Username: @_u
+✨ Spark Ad detected (Instagram) - skipping traffic lookup
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+✅ Images loaded, ads should be visible
+📸 Instagram Spark Ad - Username: @_u
+✨ Spark Ad detected (Instagram) - skipping traffic lookup
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+⏭️ Skipping ad - no landing URL
+🔍 SURVEY DETECTED (URL): 'quiz' in https://quiz.dressly.world/r?land=en%2Fshop-amazon-smart-pla...
+📄 Product (from page): 503 Service Temporarily Unavailable
+  ⚠️ Extraction error (attempt 1/2, 37.7s): Page.goto: Timeout 20000ms exceeded.
+Call log:
+  -
+✅ Images loaded, ads should be visible
+✅ Images loaded, ads should be visible
+[Debug] Added Basic Auth header
+✅ Images loaded, ads should be visible
+📸 Instagram Spark Ad - Username: @lifthouse_chi
+✨ Spark Ad detected (Instagram) - skipping traffic lookup
+⏭️ Skipping ad - no landing URL
+⏭️ Skipping ad - no landing URL
+📄 Product (from page): Air Fryer Barbecue Grill Vertical Barbecue Kebab - Stand  12 Skewers
+💰 Price: $37.99
+✅ Images loaded, ads should be visible
+[Debug] SpyFu API for quiz.dressly.world: Status 200
+[Debug] Raw response: {"resultCount":1,"domain":"dressly.world","results":[{"searchMonth":7,"searchYear":2024,"averageOrganicRank":3,"monthlyPaidClicks":0,"averageAdRank":0,"totalOrganicResults":1,"monthlyBudget":0,"monthlyOrganicValue":0,"totalAdsPurchased":0,"monthlyOrganicClicks":16,"strength":0,"totalInverseRank":48},{"searchMonth":8,"searchYear":2024,"averageOrganicRank":0,"monthlyPaidClicks":0,"averageAdRank":0,"totalOrganicResults":0,"monthlyBudget":0,"monthlyOrganicValue":0,"totalAdsPurchased":0,"monthlyOrgan...
+📊 SpyFu: quiz.dressly.world → 3 SEO clicks (low tier) → 255 est. visits
+✅ Images loaded, ads should be visible
+[Debug] Added Basic Auth header
+📄 Product (from page): SleepQueens - Natural Sleep Gummies
+💰 Price: $39.95
+🛒 Platform: Shopify
+[Debug] SpyFu API for properlyon.com: Status 200
+[Debug] Raw response: {"resultCount":1,"domain":"properlyon.com","results":[{"searchMonth":8,"searchYear":2025,"averageOrganicRank":45.8,"monthlyPaidClicks":0,"averageAdRank":0,"totalOrganicResults":5,"monthlyBudget":0,"monthlyOrganicValue":0,"totalAdsPurchased":0,"monthlyOrganicClicks":0,"strength":1,"totalInverseRank":79},{"searchMonth":9,"searchYear":2025,"averageOrganicRank":42.1,"monthlyPaidClicks":0,"averageAdRank":0,"totalOrganicResults":7,"monthlyBudget":0,"monthlyOrganicValue":0,"totalAdsPurchased":0,"monthl...
+⚠️ SpyFu: No SEO data for properlyon.com
+⚠️ No images found, continuing...
+[Debug] Added Basic Auth header
+[Debug] SpyFu API for sleepqueens.com: Status 200
+[Debug] Raw response: {"resultCount":0,"domain":"","results":[]}...
+[Debug] No valid results: {'resultCount': 0, 'domain': '', 'results': []}
+⚠️ SpyFu: No SEO data for sleepqueens.com
+📄 Product (from page): Before and After Image Library
+🚫 Spam detected in caption (found: mate, crown) - skipping
+📄 Product (from page): The Heartbreak Prescription
+🚫 Spam detected (advertiser: Novels Lover) - skipping
+  ⚠️ Extraction error (attempt 1/2, 48.3s): Page.goto: Timeout 20000ms exceeded.
+Call log:
+  -
+📄 Product (from page): Moonlight In Chains
+🚫 Spam detected (advertiser: Romance Stories) - skipping
+✅ Images loaded, ads should be visible
+📄 Product (from page):  Multifunctional Wireless Fast Charger Phone Stand
+💰 Price: $43.99
+📄 Product (from page): Over 99 readers recommend
+🚫 Spam keyword in advertiser name: NovelBar-new-J1 - skipping
+📄 Product (from page): The Heartbreak Prescription
+🚫 Spam detected (advertiser: Novels Lover) - skipping
+[Debug] Added Basic Auth header
+📄 Product (from page): Outdoor Foldable Solar Large Capacity Charger Mobile Power Bank
+💰 Price: $116.99
+[Debug] SpyFu API for brightmeteors.com: Status 200
+[Debug] Raw response: {"resultCount":1,"domain":"brightmeteors.com","results":[{"searchMonth":3,"searchYear":2022,"averageOrganicRank":72.5,"monthlyPaidClicks":0,"averageAdRank":0,"totalOrganicResults":2,"monthlyBudget":0,"monthlyOrganicValue":0,"totalAdsPurchased":0,"monthlyOrganicClicks":0,"strength":0,"totalInverseRank":0},{"searchMonth":4,"searchYear":2022,"averageOrganicRank":68.8,"monthlyPaidClicks":0,"averageAdRank":0,"totalOrganicResults":17,"monthlyBudget":0,"monthlyOrganicValue":0,"totalAdsPurchased":0,"mon...
+📊 SpyFu: brightmeteors.com (redirect: t.site → brightmeteors.com) → 2 SEO clicks (low tier) → 170 est. visits
+📄 Product (from page): Last Day 49OFF - Wireless Food Chopper - M
+💰 Price: $35
