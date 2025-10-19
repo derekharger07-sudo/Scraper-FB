@@ -100,6 +100,11 @@ async def scrape_advertiser_all_ads(page: Page, page_id: str, advertiser_name: s
             advertiser_ads.extend(batch)
             print(f"  📥 Found {len(batch)} ads (total: {len(advertiser_ads)})")
             
+            # 🆕 Check if we've hit the max advertiser limit
+            if len(advertiser_ads) >= MAX_ADVERTISER_ADS:
+                print(f"  🎯 Reached limit of {MAX_ADVERTISER_ADS} ads for {advertiser_name}, stopping...")
+                break
+            
             # If we found ads, keep scrolling for more
             # Scroll to load more
             await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
@@ -116,6 +121,7 @@ async def scrape_advertiser_all_ads(page: Page, page_id: str, advertiser_name: s
 # ---------- settings ----------
 MAX_TEST_ADS = 10000  # High limit - scrape until no more ads found
 SCRAPE_ADVERTISER_ADS = True  # 🆕 Automatically scrapes all ads from each advertiser (set to False to disable)
+MAX_ADVERTISER_ADS = 200  # 🆕 Maximum ads to collect per advertiser (prevents spending too much time on one advertiser)
 
 # ---------- redirect resolver ----------
 def resolve_final_domain(url: str, timeout: int = 5) -> str:
