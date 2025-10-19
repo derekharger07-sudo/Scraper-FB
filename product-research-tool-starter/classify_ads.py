@@ -13,9 +13,11 @@ This is a gentle add-on that:
 
 import re
 from typing import Optional, List
+from multiprocessing import Pool, cpu_count
 from sqlmodel import Session, select
 from app.db.models import AdCreative
 from app.db.repo import engine
+import time
 
 # 🎯 Category definitions with keyword patterns
 CATEGORY_KEYWORDS = {
@@ -267,67 +269,150 @@ def classify_ad(ad: AdCreative) -> Optional[str]:
     return "Other"  # Default category if no matches
 
 
-def classify_all_ads(batch_size: int = 100, limit: Optional[int] = None):
+def classify_ad_batch(ad_data_list):
     """
-    Classify all ads in the database and update the category field.
+    Classify a batch of ads (for parallel processing).
+    
+    Args:
+        ad_data_list: List of tuples (id, caption, product_name, account_name, landing_url)
+    
+    Returns:
+        List of tuples (id, category)
+    """
+    results = []
+    for ad_data in ad_data_list:
+        ad_id, caption, product_name, account_name, landing_url = ad_data
+        
+        # Gather text fields
+        text_parts = []
+        if caption:
+            text_parts.append(caption.lower())
+        if product_name:
+            text_parts.append(product_name.lower())
+        if account_name:
+            text_parts.append(account_name.lower())
+        if landing_url:
+            text_parts.append(landing_url.lower())
+        
+        if not text_parts:
+            results.append((ad_id, "Other"))
+            continue
+        
+        combined_text = " ".join(text_parts)
+        
+        # Score categories
+        category_scores = {}
+        for category, keywords in CATEGORY_KEYWORDS.items():
+            score = 0
+            for keyword in keywords:
+                pattern = r'\b' + re.escape(keyword.lower()) + r'\b'
+                matches = len(re.findall(pattern, combined_text))
+                if matches > 0:
+                    keyword_weight = len(keyword.split())
+                    score += matches * keyword_weight
+            
+            if score > 0:
+                category_scores[category] = score
+        
+        # Get best category
+        if category_scores:
+            best_category = max(category_scores.items(), key=lambda x: x[1])[0]
+            results.append((ad_id, best_category))
+        else:
+            results.append((ad_id, "Other"))
+    
+    return results
+
+
+def classify_all_ads(batch_size: int = 1000, limit: Optional[int] = None, workers: Optional[int] = None):
+    """
+    Classify all ads in the database using parallel processing.
     
     Args:
         batch_size: Number of ads to process per batch
         limit: Maximum number of ads to classify (None = all)
+        workers: Number of parallel workers (None = use all CPU cores)
     """
+    start_time = time.time()
+    
+    # Use all available CPU cores if not specified
+    if workers is None:
+        workers = cpu_count()
+    
     print("=" * 80)
-    print("🏷️  AD CATEGORY CLASSIFIER - Starting")
+    print("🏷️  AD CATEGORY CLASSIFIER - TURBO MODE")
+    print("=" * 80)
+    print(f"🚀 CPU Cores: {cpu_count()} available, using {workers} workers")
+    print(f"💾 Batch size: {batch_size:,} ads per batch")
     print("=" * 80)
     
     with Session(engine) as session:
         # Get all ads without a category
-        stmt = select(AdCreative).where(
+        stmt = select(
+            AdCreative.id,
+            AdCreative.caption,
+            AdCreative.product_name,
+            AdCreative.account_name,
+            AdCreative.landing_url
+        ).where(
             (AdCreative.category.is_(None)) | (AdCreative.category == '')
         )
         
         if limit:
             stmt = stmt.limit(limit)
         
-        ads = session.exec(stmt).all()
+        ads_data = session.exec(stmt).all()
         
-        if not ads:
+        if not ads_data:
             print("✅ All ads are already classified!")
             return
         
-        total = len(ads)
+        total = len(ads_data)
         print(f"📊 Found {total:,} ads to classify")
-        print(f"📦 Processing in batches of {batch_size}")
         print()
         
-        # Process in batches
+        # Split into chunks for parallel processing
+        chunk_size = max(1, total // (workers * 4))  # Create 4x chunks per worker for load balancing
+        chunks = [ads_data[i:i+chunk_size] for i in range(0, total, chunk_size)]
+        
+        print(f"⚡ Processing {len(chunks)} chunks across {workers} CPU cores...")
+        print()
+        
+        # Parallel processing
+        all_results = []
+        with Pool(processes=workers) as pool:
+            for i, results in enumerate(pool.imap_unordered(classify_ad_batch, chunks), 1):
+                all_results.extend(results)
+                progress = (len(all_results) / total) * 100
+                print(f"✅ Progress: {len(all_results):,}/{total:,} ads ({progress:.1f}%) - Chunk {i}/{len(chunks)}")
+        
+        # Update database in batches
+        print("\n💾 Saving results to database...")
         category_counts = {}
-        classified_count = 0
         
-        for i, ad in enumerate(ads, 1):
-            # Classify the ad
-            category = classify_ad(ad)
+        for i in range(0, len(all_results), batch_size):
+            batch = all_results[i:i+batch_size]
             
-            if category:
-                ad.category = category
-                session.add(ad)
-                classified_count += 1
-                
-                # Track category distribution
-                category_counts[category] = category_counts.get(category, 0) + 1
-                
-                # Progress indicator
-                if i % batch_size == 0:
-                    session.commit()
-                    print(f"✅ Processed {i:,}/{total:,} ads ({i/total*100:.1f}%)")
+            for ad_id, category in batch:
+                ad = session.get(AdCreative, ad_id)
+                if ad:
+                    ad.category = category
+                    session.add(ad)
+                    category_counts[category] = category_counts.get(category, 0) + 1
+            
+            session.commit()
+            print(f"  💾 Saved {min(i+batch_size, len(all_results)):,}/{len(all_results):,} ads")
         
-        # Final commit
-        session.commit()
+        elapsed = time.time() - start_time
+        ads_per_sec = total / elapsed if elapsed > 0 else 0
         
         # Print results
         print("\n" + "=" * 80)
         print("🎯 CLASSIFICATION COMPLETE")
         print("=" * 80)
-        print(f"✅ Total ads classified: {classified_count:,}")
+        print(f"✅ Total ads classified: {len(all_results):,}")
+        print(f"⏱️  Time elapsed: {elapsed:.1f} seconds")
+        print(f"⚡ Speed: {ads_per_sec:.0f} ads/second")
         print()
         print("📊 Category Distribution:")
         print("-" * 80)
@@ -336,7 +421,7 @@ def classify_all_ads(batch_size: int = 100, limit: Optional[int] = None):
         sorted_categories = sorted(category_counts.items(), key=lambda x: x[1], reverse=True)
         
         for category, count in sorted_categories:
-            percentage = (count / classified_count * 100) if classified_count > 0 else 0
+            percentage = (count / len(all_results) * 100) if all_results else 0
             bar = "█" * int(percentage / 2)
             print(f"{category:30s} {count:5,} ads ({percentage:5.1f}%) {bar}")
         
@@ -346,10 +431,11 @@ def classify_all_ads(batch_size: int = 100, limit: Optional[int] = None):
 if __name__ == "__main__":
     import argparse
     
-    parser = argparse.ArgumentParser(description="Classify Facebook ads into product categories")
+    parser = argparse.ArgumentParser(description="Classify Facebook ads into product categories - TURBO MODE")
     parser.add_argument("--limit", type=int, default=None, help="Max ads to classify (default: all)")
-    parser.add_argument("--batch-size", type=int, default=100, help="Batch size (default: 100)")
+    parser.add_argument("--batch-size", type=int, default=1000, help="Batch size for DB writes (default: 1000)")
+    parser.add_argument("--workers", type=int, default=None, help="Number of parallel workers (default: all CPU cores)")
     
     args = parser.parse_args()
     
-    classify_all_ads(batch_size=args.batch_size, limit=args.limit)
+    classify_all_ads(batch_size=args.batch_size, limit=args.limit, workers=args.workers)
