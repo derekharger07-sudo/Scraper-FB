@@ -55,6 +55,9 @@ class AdCreative(SQLModel, table=True):
     is_spark_ad: bool = Field(default=False)  # True if brand site is Instagram (UGC/Spark ad)
     platform_type: Optional[str] = Field(default=None)  # E-commerce platform: shopify, wix, woocommerce, custom, etc.
     page_type: Optional[str] = Field(default="product_page")  # Always "product_page" (quiz detection removed for simplicity)
+    
+    # 🏷️ Niche Classification (AI-driven)
+    category: Optional[str] = Field(default=None)  # Product niche/category (e.g., "Beauty & Health", "Women's Clothing")
 
     # 🆕 Creative-level fingerprint tracking
     creative_hash: Optional[str] = Field(default=None, index=True)
