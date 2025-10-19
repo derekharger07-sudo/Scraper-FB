@@ -23,6 +23,10 @@ sys.path.insert(0, str(Path(__file__).parent))
 from app.workers.run_test_scraper import main as run_test_scraper
 from app.db.repo import db_get_ad_by_hash, db_insert_ad, db_domain_exists, db_insert_domain, make_creative_hash
 from app.workers.spyfu_api import get_seo_clicks
+from sqlmodel import Session, select
+from app.db.repo import engine
+from app.db.models import AdCreative
+import re
 
 # Configuration
 NUM_WORKERS = 1  # 1 worker (updated by installer)
@@ -34,6 +38,11 @@ RETRY_DELAY = 0.5  # seconds
 
 # 🆕 ADVERTISER SCRAPING: Automatically scrapes ALL ads from each advertiser's page
 ENABLE_ADVERTISER_SCRAPING = True  # Set to False to disable advertiser deep scraping
+
+# 🆕 POST-PROCESSING: Automatically run after scraping
+ENABLE_AUTO_CLASSIFICATION = True  # Classify ads into categories
+ENABLE_AUTO_TRAFFIC_SHARING = True  # Share traffic across same domains
+ENABLE_AUTO_PRICE_SHARING = True  # Share prices across same URLs
 
 def retry_on_db_locked(func, *args, max_retries=MAX_RETRIES, delay=RETRY_DELAY, **kwargs):
     """Retry a database operation if it fails due to database lock."""
@@ -204,6 +213,156 @@ def split_keywords(keywords: List[str], num_batches: int) -> List[List[str]]:
     
     return batches
 
+
+def classify_ad_text(caption: str, product_name: str, account_name: str, landing_url: str) -> str:
+    """
+    Lightweight category classification using keyword matching.
+    Returns category name or 'Other' if no match found.
+    """
+    # Import category keywords (simplified version)
+    CATEGORIES = {
+        "Beauty & Health": ["skincare", "makeup", "beauty", "cosmetic", "serum", "cream", "wellness", "vitamin", "supplement"],
+        "Women's Clothing": ["dress", "blouse", "skirt", "women's", "ladies", "gown", "leggings", "cardigan"],
+        "Sports & Entertainment": ["fitness", "exercise", "workout", "gym", "sports", "yoga", "athletic"],
+        "Pet Products": ["pet", "dog", "cat", "puppy", "kitten", "pet food", "pet toy"],
+        "Jewelry & Accessories": ["jewelry", "necklace", "bracelet", "earring", "ring", "accessory"],
+        "Food": ["snack", "chocolate", "candy", "coffee", "tea", "nutrition", "meal"],
+        "Mother & Kids": ["baby", "infant", "toddler", "children", "maternity", "diaper", "stroller"],
+        "Shoes": ["shoes", "sneakers", "boots", "sandals", "heels", "flats", "footwear"],
+        "Home & Garden": ["plant", "garden", "outdoor", "patio", "lawn", "flower"],
+        "Furniture": ["sofa", "couch", "chair", "table", "desk", "bed", "mattress"],
+    }
+    
+    # Combine all text
+    text_parts = [caption or "", product_name or "", account_name or "", landing_url or ""]
+    combined = " ".join(text_parts).lower()
+    
+    # Score categories
+    best_category = "Other"
+    best_score = 0
+    
+    for category, keywords in CATEGORIES.items():
+        score = sum(1 for kw in keywords if kw in combined)
+        if score > best_score:
+            best_score = score
+            best_category = category
+    
+    return best_category
+
+
+def run_post_processing():
+    """
+    Run post-processing tasks after scraping:
+    1. Classify ads into categories
+    2. Share traffic data across same domains
+    3. Share prices across same landing URLs
+    """
+    print("\n" + "=" * 80)
+    print("🔄 POST-PROCESSING - Starting automated data enhancement")
+    print("=" * 80)
+    
+    with Session(engine) as session:
+        # 1. CATEGORY CLASSIFICATION
+        if ENABLE_AUTO_CLASSIFICATION:
+            print("\n📊 Step 1/3: Classifying ads into product categories...")
+            stmt = select(AdCreative).where((AdCreative.category.is_(None)) | (AdCreative.category == ''))
+            unclassified = session.exec(stmt).all()
+            
+            if unclassified:
+                classified_count = 0
+                for ad in unclassified:
+                    category = classify_ad_text(
+                        ad.caption or "",
+                        ad.product_name or "",
+                        ad.account_name or "",
+                        ad.landing_url or ""
+                    )
+                    ad.category = category
+                    session.add(ad)
+                    classified_count += 1
+                    
+                    if classified_count % 500 == 0:
+                        session.commit()
+                        print(f"  ✅ Classified {classified_count}/{len(unclassified)} ads...")
+                
+                session.commit()
+                print(f"  ✅ Classified {classified_count} ads into categories")
+            else:
+                print("  ✅ All ads already classified")
+        
+        # 2. TRAFFIC SHARING (share across same domains)
+        if ENABLE_AUTO_TRAFFIC_SHARING:
+            print("\n🌐 Step 2/3: Sharing traffic data across same domains...")
+            
+            # Get all ads with traffic data
+            stmt = select(AdCreative).where(AdCreative.monthly_visits.is_not(None), AdCreative.monthly_visits > 0)
+            ads_with_traffic = session.exec(stmt).all()
+            
+            # Build domain -> traffic mapping
+            domain_traffic_map = {}
+            for ad in ads_with_traffic:
+                if ad.landing_url:
+                    from urllib.parse import urlparse
+                    try:
+                        domain = urlparse(ad.landing_url).netloc.replace("www.", "")
+                        if domain and ad.monthly_visits:
+                            if domain not in domain_traffic_map or ad.monthly_visits > domain_traffic_map[domain]:
+                                domain_traffic_map[domain] = ad.monthly_visits
+                    except:
+                        pass
+            
+            # Share traffic to ads without it
+            stmt = select(AdCreative).where((AdCreative.monthly_visits.is_(None)) | (AdCreative.monthly_visits == 0))
+            ads_without_traffic = session.exec(stmt).all()
+            
+            shared_count = 0
+            for ad in ads_without_traffic:
+                if ad.landing_url:
+                    from urllib.parse import urlparse
+                    try:
+                        domain = urlparse(ad.landing_url).netloc.replace("www.", "")
+                        if domain in domain_traffic_map:
+                            ad.monthly_visits = domain_traffic_map[domain]
+                            session.add(ad)
+                            shared_count += 1
+                    except:
+                        pass
+            
+            session.commit()
+            print(f"  ✅ Shared traffic to {shared_count} ads from {len(domain_traffic_map)} domains")
+        
+        # 3. PRICE SHARING (share across same landing URLs)
+        if ENABLE_AUTO_PRICE_SHARING:
+            print("\n💰 Step 3/3: Sharing prices across same landing URLs...")
+            
+            # Get all ads with prices
+            stmt = select(AdCreative).where(AdCreative.product_price.is_not(None), AdCreative.product_price != '')
+            ads_with_prices = session.exec(stmt).all()
+            
+            # Build URL -> price mapping
+            url_price_map = {}
+            for ad in ads_with_prices:
+                if ad.landing_url and ad.product_price:
+                    url_price_map[ad.landing_url] = ad.product_price
+            
+            # Share prices to ads without them
+            stmt = select(AdCreative).where((AdCreative.product_price.is_(None)) | (AdCreative.product_price == ''))
+            ads_without_prices = session.exec(stmt).all()
+            
+            shared_count = 0
+            for ad in ads_without_prices:
+                if ad.landing_url and ad.landing_url in url_price_map:
+                    ad.product_price = url_price_map[ad.landing_url]
+                    session.add(ad)
+                    shared_count += 1
+            
+            session.commit()
+            print(f"  ✅ Shared prices to {shared_count} ads from {len(url_price_map)} unique URLs")
+    
+    print("\n" + "=" * 80)
+    print("✅ POST-PROCESSING COMPLETE")
+    print("=" * 80)
+
 def main():
     """Main orchestrator for distributed scraping."""
     print("=" * 60)
@@ -276,6 +435,10 @@ def main():
     print(f"⏱️  Duration: {duration:.1f} seconds")
     print(f"📁 Logs saved to: ./{LOGS_DIR}/worker_*.log")
     print("=" * 60)
+    
+    # 🆕 Run automatic post-processing
+    if ENABLE_AUTO_CLASSIFICATION or ENABLE_AUTO_TRAFFIC_SHARING or ENABLE_AUTO_PRICE_SHARING:
+        run_post_processing()
 
 if __name__ == "__main__":
     main()
