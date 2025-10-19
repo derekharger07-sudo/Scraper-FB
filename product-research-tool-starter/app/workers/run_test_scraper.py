@@ -984,6 +984,12 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             except Exception as e:
                                 print(f"❌ SpyFu error for {ad.get('landing_url')}: {e}")
 
+                        # 🆕 Extract and set page_id for main ad BEFORE scoring
+                        if ad.get("advertiser_url"):
+                            main_page_id = extract_page_id_from_url(ad["advertiser_url"])
+                            if main_page_id:
+                                ad["page_id"] = main_page_id
+                        
                         ad_scored = score_ad(ad)
                         save_ads([ad_scored])
                         results.append(ad_scored)
