@@ -91,10 +91,11 @@ echo ----------------------------------------
 echo Recommended settings based on your system:
 echo 1) Laptop/8GB RAM: 2 workers × 5 threads = 10 browsers
 echo 2) Desktop/16GB RAM: 3 workers × 10 threads = 30 browsers
-echo 3) Server/32GB+: 5 workers × 20 threads = 100 browsers
-echo 4) Custom configuration
+echo 3) High-End PC/40GB RAM: 4 workers × 20 threads = 80 browsers
+echo 4) Server/64GB+: 5 workers × 20 threads = 100 browsers
+echo 5) Custom configuration
 echo.
-set /p perf_choice="Enter choice (1-4): "
+set /p perf_choice="Enter choice (1-5): "
 
 if "!perf_choice!"=="1" (
     set workers=2
@@ -105,10 +106,14 @@ if "!perf_choice!"=="1" (
     set threads=10
     echo ✅ Desktop config: 3 workers × 10 threads
 ) else if "!perf_choice!"=="3" (
+    set workers=4
+    set threads=20
+    echo ✅ High-End PC config: 4 workers × 20 threads
+) else if "!perf_choice!"=="4" (
     set workers=5
     set threads=20
     echo ✅ Server config: 5 workers × 20 threads
-) else if "!perf_choice!"=="4" (
+) else if "!perf_choice!"=="5" (
     set /p workers="Number of workers: "
     set /p threads="Threads per worker: "
     echo ✅ Custom config: !workers! workers × !threads! threads
