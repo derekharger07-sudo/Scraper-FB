@@ -48,7 +48,7 @@ from app.scoring.ad_scoring import score_ad
 
 # ========== CONFIGURATION ==========
 MAX_ADVERTISERS = None  # Set to a number (e.g., 50) to limit for testing, None for all
-NUM_PARALLEL_BROWSERS = 25  # Number of browsers to run in parallel (25 optimized for 40GB RAM i7)
+NUM_PARALLEL_BROWSERS = 50  # Number of browsers to run in parallel (50 optimized for 40GB RAM i7 - backfill is more intensive than distributed scraper)
 VERBOSE = True  # Set to False to reduce output
 
 # Increased timeouts for better success rate
