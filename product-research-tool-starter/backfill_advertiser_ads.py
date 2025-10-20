@@ -49,6 +49,7 @@ from app.scoring.ad_scoring import score_ad
 # ========== CONFIGURATION ==========
 MAX_ADVERTISERS = None  # Set to a number (e.g., 50) to limit for testing, None for all
 NUM_PARALLEL_BROWSERS = 50  # Number of browsers to run in parallel (50 optimized for 40GB RAM i7 - backfill is more intensive than distributed scraper)
+MAX_ADS_PER_ADVERTISER = 200  # Maximum ads to scrape per advertiser (prevents spending too much time on large advertisers)
 VERBOSE = True  # Set to False to reduce output
 
 # Increased timeouts for better success rate
@@ -147,7 +148,7 @@ async def scrape_advertiser_with_retries(page_identifier: str, info: Dict[str, A
             scroll_attempts = 0
             max_scrolls = 10
             
-            while scroll_attempts < max_scrolls:
+            while scroll_attempts < max_scrolls and len(advertiser_ads) < MAX_ADS_PER_ADVERTISER:
                 # Extract ads from current view
                 batch = await extract_ads_from_page(page)
                 
@@ -165,6 +166,12 @@ async def scrape_advertiser_with_retries(page_identifier: str, info: Dict[str, A
                 
                 advertiser_ads.extend(batch)
                 print(f"[Browser {browser_id}]   📥 Found {len(batch)} ads (total: {len(advertiser_ads)})")
+                
+                # Check if we hit the limit
+                if len(advertiser_ads) >= MAX_ADS_PER_ADVERTISER:
+                    print(f"[Browser {browser_id}]   ⚠️ Reached {MAX_ADS_PER_ADVERTISER} ad limit for {advertiser_name}")
+                    advertiser_ads = advertiser_ads[:MAX_ADS_PER_ADVERTISER]  # Trim to exactly MAX_ADS_PER_ADVERTISER
+                    break
                 
                 # Scroll for more with increased wait time
                 await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
