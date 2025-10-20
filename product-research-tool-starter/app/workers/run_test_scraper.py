@@ -727,12 +727,19 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                 scroll_attempts = 0
                 max_scrolls = 500  # Increased to allow more scrolling
                 new_count = 0
+                consecutive_filtered = 0  # Track consecutive spam-filtered ads
+                MAX_CONSECUTIVE_FILTERED = 20  # Skip keyword after 20 consecutive filtered ads
 
                 while total_ads < max_ads and scroll_attempts < max_scrolls:
                     batch = await extract_ads_from_page(page)
 
                     if scroll_attempts > 0 and len(batch) == 0:
                         print(f"⏭️ No new ads found, moving to next query")
+                        break
+                    
+                    # Check if too many consecutive ads have been filtered
+                    if consecutive_filtered >= MAX_CONSECUTIVE_FILTERED:
+                        print(f"⏭️ Skipping keyword '{query}' - {MAX_CONSECUTIVE_FILTERED} consecutive spam ads detected")
                         break
 
                     for ad in batch:
@@ -759,6 +766,7 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         
                         if not ad.get("landing_url"):
                             print(f"⏭️ Skipping ad - no landing URL")
+                            consecutive_filtered += 1
                             continue
                         
                         landing_url = ad["landing_url"]
@@ -826,6 +834,7 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         landing_url_lower = ad.get("landing_url", "").lower()
                         if "facebook.com" in landing_url_lower or "fb.me" in landing_url_lower:
                             print(f"🚫 Facebook landing page detected (advertiser: {ad.get('advertiser_name')}) - skipping")
+                            consecutive_filtered += 1
                             continue
                         
                         # FILTER 2: Skip romance/fantasy novel ads
@@ -899,16 +908,19 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         advertiser_lower = ad.get("advertiser_name", "").lower()
                         if any(spam in advertiser_lower for spam in spam_advertisers):
                             print(f"🚫 Spam detected (advertiser: {ad.get('advertiser_name')}) - skipping")
+                            consecutive_filtered += 1
                             continue
                         # Also check if advertiser name contains spam keywords
                         if any(keyword in advertiser_lower for keyword in spam_keywords):
                             print(f"🚫 Spam keyword in advertiser name: {ad.get('advertiser_name')} - skipping")
+                            consecutive_filtered += 1
                             continue
                         
                         # Check product name
                         product_lower = ad.get("product_name", "").lower()
                         if any(keyword in product_lower for keyword in spam_keywords):
                             print(f"🚫 Spam detected (product: {ad.get('product_name')}) - skipping")
+                            consecutive_filtered += 1
                             continue
                         
                         # Check caption content - now checks for ANY spam keyword or advertiser name
@@ -918,12 +930,14 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         caption_spam_keywords = [kw for kw in spam_keywords if kw in caption_lower]
                         if caption_spam_keywords:
                             print(f"🚫 Spam detected in caption (found: {', '.join(caption_spam_keywords[:3])}) - skipping")
+                            consecutive_filtered += 1
                             continue
                         
                         # Also check if caption contains any spam advertiser names
                         caption_spam_advertisers = [adv for adv in spam_advertisers if adv in caption_lower]
                         if caption_spam_advertisers:
                             print(f"🚫 Spam detected in caption (advertiser name: {caption_spam_advertisers[0]}) - skipping")
+                            consecutive_filtered += 1
                             continue
                         
                         # Check landing URL domain for spam domains
@@ -936,12 +950,14 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                 print(f"🚫 Large marketplace detected (Walmart/Temu) - skipping")
                             else:
                                 print(f"🚫 Spam detected (domain: novel/story platform) - skipping")
+                            consecutive_filtered += 1
                             continue
                         
                         # Check full landing URL for spam keywords (chapter, novel, love stories, etc.)
                         url_spam_keywords = [kw for kw in spam_keywords if kw in landing_url_lower]
                         if url_spam_keywords:
                             print(f"🚫 Spam detected in URL (found: {', '.join(url_spam_keywords[:3])}) - skipping")
+                            consecutive_filtered += 1
                             continue
                         # ========== END SPAM FILTER ==========
 
@@ -1002,6 +1018,7 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         all_results.append(ad_scored)  # Collect for return
                         total_ads += 1
                         new_count += 1
+                        consecutive_filtered = 0  # Reset counter on successful ad acceptance
                         
                         # 🆕 ADVERTISER SCRAPING: Scrape all ads from this advertiser's page
                         if SCRAPE_ADVERTISER_ADS and ad_scored.get("advertiser_url"):
@@ -1037,8 +1054,13 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                                 adv_ad["platform_type"] = "instagram"
                                                 adv_ad["page_type"] = "product_page"
                                                 try:
-                                                    username = extract_instagram_username(landing_url)
-                                                    adv_ad["product_name"] = username if username else "Instagram Profile"
+                                                    parsed = urlparse(landing_url)
+                                                    path_parts = [p for p in parsed.path.split('/') if p]
+                                                    if path_parts:
+                                                        instagram_username = path_parts[0].rstrip('_')
+                                                        adv_ad["product_name"] = instagram_username
+                                                    else:
+                                                        adv_ad["product_name"] = "Instagram Profile"
                                                 except Exception as e:
                                                     adv_ad["product_name"] = "Instagram Profile"
                                             else:
