@@ -716,6 +716,7 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
 
         total_ads = 0
         domain_cache = {}  # Cache for SpyFu API calls
+        scraped_advertisers = set()  # Track already-scraped advertiser page_ids
         all_results = []  # Collect all ads to return
         print(f"🚀 Running TEST scrape (max {max_ads} ads)")
 
@@ -1021,6 +1022,10 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                             print(f"\n🔍 Extracting page_id from {advertiser_name}...")
                             page_id = await extract_page_id_from_html(page, ad_scored["advertiser_url"])
                             if page_id:
+                                # ✅ Check if we've already scraped this advertiser
+                                if page_id in scraped_advertisers:
+                                    print(f"  ⏭️ Already scraped {advertiser_name} (page_id: {page_id}), skipping...")
+                                    continue
                                 
                                 # Scrape all ads from this advertiser
                                 advertiser_ads = await scrape_advertiser_all_ads(page, page_id, advertiser_name, ad_scored)
@@ -1081,6 +1086,10 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                         new_count += 1
                                     
                                     print(f"  💾 Saved {len(advertiser_ads)} ads from {advertiser_name}")
+                                
+                                # Mark this advertiser as scraped to prevent re-scraping
+                                scraped_advertisers.add(page_id)
+                                print(f"  ✅ Marked {advertiser_name} as scraped (page_id: {page_id})")
                                 
                                 # Navigate back to original search page (re-navigate instead of go_back to avoid timeout)
                                 print(f"\n🔙 Returning to search results...")
