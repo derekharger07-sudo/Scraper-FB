@@ -283,11 +283,8 @@
                     const brandName = ad.account_name || 'Unknown Brand';
                     const initial = brandName.charAt(0).toUpperCase();
                     
-                    // Profile icon: use advertiser_favicon if available, otherwise show initial
-                    const profileIcon = ad.advertiser_favicon 
-                        ? `<img src="${ad.advertiser_favicon}" alt="${brandName}" class="advertiser-icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                           <div class="advertiser-icon-fallback" style="display:none;">${initial}</div>`
-                        : `<div class="advertiser-icon-fallback">${initial}</div>`;
+                    // Always use fallback icon to avoid 403 errors from Facebook CDN
+                    const profileIcon = `<div class="advertiser-icon-fallback">${initial}</div>`;
                     
                     return `
                         <div class="ad-card">

@@ -14,7 +14,7 @@ This project is a Product Research Tool designed to discover ads and analyze pro
 The application is built with FastAPI for the web API, SQLModel as the ORM, and Playwright for web scraping. PostgreSQL is used as the primary database. User authentication is implemented with session-based cookies and scrypt password hashing.
 
 ### UI/UX Decisions
-The system focuses on providing clear, actionable product opportunity cards. Ads are scored and categorized with star ratings (1-5 stars) based on a weighted formula. Filters are implemented to ensure only high-quality, relevant product ads are displayed.
+The system focuses on providing clear, actionable product opportunity cards. Ads are scored and categorized with star ratings (1-5 stars) based on a weighted formula. Filters are implemented to ensure only high-quality, relevant product ads are displayed. Profile icons use letter initials instead of Facebook CDN images to avoid 403 blocking issues.
 
 ### Authentication System
 -   **User Authentication**: Session-based authentication with HTTPOnly cookies for secure credential storage.
