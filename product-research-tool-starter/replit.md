@@ -9,10 +9,21 @@ This project is a Product Research Tool designed to discover ads and analyze pro
 - **Product extraction must NEVER return "Unknown Product"** - always extract something from URL if page scan fails
 
 ## System Architecture
-The application is built with FastAPI for the web API, SQLModel as the ORM, and Playwright for web scraping. PostgreSQL is used as the primary database.
+The application is built with FastAPI for the web API, SQLModel as the ORM, and Playwright for web scraping. PostgreSQL is used as the primary database. User authentication is implemented with session-based cookies and scrypt password hashing.
 
 ### UI/UX Decisions
 The system focuses on providing clear, actionable product opportunity cards. Ads are scored and categorized with star ratings (1-5 stars) based on a weighted formula. Filters are implemented to ensure only high-quality, relevant product ads are displayed.
+
+### Authentication System
+-   **User Authentication**: Session-based authentication with HTTPOnly cookies for secure credential storage.
+-   **Password Security**: Passwords are hashed using Python's built-in scrypt algorithm (N=16384, r=8, p=1) with per-user 32-byte salts and constant-time comparison to prevent timing attacks.
+-   **Session Management**: Stateless signed tokens using itsdangerous with 7-day expiration. Tokens contain user_id and creation timestamp.
+-   **Cookie Security**: HTTPOnly cookies with SameSite=lax for CSRF protection. Secure flag enabled in production (Replit deployments).
+-   **CORS Configuration**: Restricted to specific frontend origins (configured via FRONTEND_URL environment variable) to prevent unauthorized cross-origin requests.
+-   **API Endpoints**: POST /api/signup (create account), POST /api/login (authenticate), POST /api/logout (clear session), GET /api/user (get current user info).
+-   **Protected Routes**: GET /ads endpoint requires authentication. Access without valid session returns 401 Unauthorized.
+-   **Database**: User table stores id, username (unique), email (unique), password_hash, created_at, and updated_at fields.
+-   **Environment Requirements**: Requires SESSION_SECRET environment variable (fails to start if not set). Frontend URL can be configured via FRONTEND_URL env var (defaults to http://localhost:3000).
 
 ### Technical Implementations
 -   **AI-Driven Category Classification**: Lightweight keyword-based classification that automatically assigns each ad to one of 32 product niches (e.g., Beauty & Health, Women's Clothing, Electronics, etc.). Analyzes caption, product_name, account_name, and landing_url fields using weighted keyword matching. Non-intrusive add-on that enriches existing ads with a `category` field without modifying scraping logic. Run `classify_ads.py` to classify all ads in the database.

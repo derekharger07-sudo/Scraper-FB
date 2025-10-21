@@ -1,30 +1,160 @@
 import sys, os
-from fastapi import FastAPI, Query, BackgroundTasks, Request
+from fastapi import FastAPI, Query, BackgroundTasks, Request, HTTPException, Depends, Cookie, Response
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 from typing import List, Optional
 from sqlmodel import select, desc
 from sqlalchemy import or_, String, cast
 from app.db.repo import get_session, init_db
-from app.db.models import OpportunityCard, AdCreative
+from app.db.models import OpportunityCard, AdCreative, User
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.encoders import jsonable_encoder
 
 # 🧠 Import the analyzer
 from app.api.analyze_ad import analyze_video
 
+# 🔐 Import authentication utilities
+from app.api.auth import (
+    create_user,
+    authenticate_user,
+    get_user_by_username,
+    get_user_by_email,
+    get_user_by_id,
+    create_session_token,
+    verify_session_token
+)
+
 # Add project root to path for imports
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 app = FastAPI(title="Product Research Tool — Thin Slice API")
 
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
+allowed_origins = [FRONTEND_URL]
+if os.environ.get("REPLIT_DEV_DOMAIN"):
+    allowed_origins.append(f"https://{os.environ['REPLIT_DEV_DOMAIN']}")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
+
+
+async def get_current_user(session_token: Optional[str] = Cookie(None)) -> Optional[User]:
+    if not session_token:
+        return None
+    user_id = verify_session_token(session_token)
+    if not user_id:
+        return None
+    return get_user_by_id(user_id)
+
+
+async def require_auth(current_user: Optional[User] = Depends(get_current_user)) -> User:
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return current_user
+
+
+class SignupRequest(BaseModel):
+    username: str
+    email: str
+    password: str
+
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+
+@app.post("/api/signup")
+async def signup(request: SignupRequest, response: Response):
+    if get_user_by_username(request.username):
+        raise HTTPException(status_code=400, detail="Username already exists")
+    if get_user_by_email(request.email):
+        raise HTTPException(status_code=400, detail="Email already exists")
+    
+    user = create_user(request.username, request.email, request.password)
+    
+    if not user.id:
+        raise HTTPException(status_code=500, detail="Failed to create user")
+    
+    token = create_session_token(user.id)
+    is_production = os.environ.get("REPLIT_DEPLOYMENT") == "1"
+    response.set_cookie(
+        key="session_token",
+        value=token,
+        httponly=True,
+        secure=is_production,
+        samesite="lax",
+        max_age=86400 * 7
+    )
+    
+    return {
+        "success": True,
+        "user": {
+            "id": user.id,
+            "username": user.username,
+            "email": user.email
+        }
+    }
+
+
+@app.post("/api/login")
+async def login(request: LoginRequest, response: Response):
+    user = authenticate_user(request.username, request.password)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid username or password")
+    
+    if not user.id:
+        raise HTTPException(status_code=500, detail="Invalid user data")
+    
+    token = create_session_token(user.id)
+    is_production = os.environ.get("REPLIT_DEPLOYMENT") == "1"
+    response.set_cookie(
+        key="session_token",
+        value=token,
+        httponly=True,
+        secure=is_production,
+        samesite="lax",
+        max_age=86400 * 7
+    )
+    
+    return {
+        "success": True,
+        "user": {
+            "id": user.id,
+            "username": user.username,
+            "email": user.email
+        }
+    }
+
+
+@app.post("/api/logout")
+async def logout(response: Response):
+    is_production = os.environ.get("REPLIT_DEPLOYMENT") == "1"
+    response.delete_cookie(
+        key="session_token",
+        path="/",
+        samesite="lax",
+        secure=is_production
+    )
+    return {"success": True}
+
+
+@app.get("/api/user")
+async def get_user(current_user: Optional[User] = Depends(get_current_user)):
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    return {
+        "id": current_user.id,
+        "username": current_user.username,
+        "email": current_user.email
+    }
+
 
 # Scraper endpoint
 @app.post("/scrape")
@@ -176,6 +306,7 @@ def get_ads(
     ),
     limit: int = 20,
     offset: int = 0,
+    current_user: User = Depends(require_auth),
 ):
     with get_session() as s:
         stmt = select(AdCreative)
