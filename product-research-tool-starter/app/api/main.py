@@ -306,7 +306,6 @@ def get_ads(
     ),
     limit: int = 20,
     offset: int = 0,
-    current_user: User = Depends(require_auth),
 ):
     with get_session() as s:
         stmt = select(AdCreative)

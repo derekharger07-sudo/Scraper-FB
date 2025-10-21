@@ -23,7 +23,7 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Cookie Security**: HTTPOnly cookies with SameSite=lax for CSRF protection. Secure flag enabled in production (Replit deployments).
 -   **CORS Configuration**: Restricted to specific frontend origins (configured via FRONTEND_URL environment variable) to prevent unauthorized cross-origin requests.
 -   **API Endpoints**: POST /api/signup (create account), POST /api/login (authenticate), POST /api/logout (clear session), GET /api/user (get current user info).
--   **Protected Routes**: GET /ads endpoint requires authentication. Access without valid session returns 401 Unauthorized.
+-   **Protected Routes**: Authentication system available but /ads endpoint is public for easy access.
 -   **Database**: User table stores id, username (unique), email (unique), password_hash, created_at, and updated_at fields.
 -   **Environment Requirements**: Requires SESSION_SECRET environment variable (fails to start if not set). Frontend URL can be configured via FRONTEND_URL env var (defaults to http://localhost:3000).
 
