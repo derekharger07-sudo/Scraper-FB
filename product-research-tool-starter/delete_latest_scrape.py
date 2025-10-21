@@ -23,15 +23,15 @@ print("=" * 80)
 
 with engine.connect() as conn:
     # Show total ads
-    result = conn.execute(text("SELECT COUNT(*) FROM ad_creatives"))
+    result = conn.execute(text("SELECT COUNT(*) FROM adcreative"))
     total_count = result.scalar()
     print(f"📊 Total ads in database: {total_count}")
     
     # Show ads from today
     result = conn.execute(text("""
         SELECT COUNT(*) 
-        FROM ad_creatives 
-        WHERE DATE(created_at) = CURRENT_DATE
+        FROM adcreative 
+        WHERE DATE(first_seen_ts) = CURRENT_DATE
     """))
     today_count = result.scalar()
     print(f"📅 Ads scraped today: {today_count}")
@@ -39,8 +39,8 @@ with engine.connect() as conn:
     # Show ads from last hour
     result = conn.execute(text("""
         SELECT COUNT(*) 
-        FROM ad_creatives 
-        WHERE created_at >= NOW() - INTERVAL '1 hour'
+        FROM adcreative 
+        WHERE first_seen_ts >= NOW() - INTERVAL '1 hour'
     """))
     last_hour_count = result.scalar()
     print(f"⏰ Ads scraped in last hour: {last_hour_count}")
@@ -48,8 +48,8 @@ with engine.connect() as conn:
     # Show ads from last 30 minutes
     result = conn.execute(text("""
         SELECT COUNT(*) 
-        FROM ad_creatives 
-        WHERE created_at >= NOW() - INTERVAL '30 minutes'
+        FROM adcreative 
+        WHERE first_seen_ts >= NOW() - INTERVAL '30 minutes'
     """))
     last_30min_count = result.scalar()
     print(f"⏱️  Ads scraped in last 30 minutes: {last_30min_count}")
@@ -65,15 +65,15 @@ with engine.connect() as conn:
     choice = input("\nEnter your choice (1-4): ").strip()
     
     if choice == "1":
-        delete_query = "DELETE FROM ad_creatives WHERE created_at >= NOW() - INTERVAL '30 minutes'"
+        delete_query = "DELETE FROM adcreative WHERE first_seen_ts >= NOW() - INTERVAL '30 minutes'"
         delete_count = last_30min_count
         timeframe = "last 30 minutes"
     elif choice == "2":
-        delete_query = "DELETE FROM ad_creatives WHERE created_at >= NOW() - INTERVAL '1 hour'"
+        delete_query = "DELETE FROM adcreative WHERE first_seen_ts >= NOW() - INTERVAL '1 hour'"
         delete_count = last_hour_count
         timeframe = "last hour"
     elif choice == "3":
-        delete_query = "DELETE FROM ad_creatives WHERE DATE(created_at) = CURRENT_DATE"
+        delete_query = "DELETE FROM adcreative WHERE DATE(first_seen_ts) = CURRENT_DATE"
         delete_count = today_count
         timeframe = "today"
     elif choice == "4":
@@ -99,7 +99,7 @@ with engine.connect() as conn:
     conn.commit()
     
     # Verify
-    result = conn.execute(text("SELECT COUNT(*) FROM ad_creatives"))
+    result = conn.execute(text("SELECT COUNT(*) FROM adcreative"))
     remaining = result.scalar()
     deleted = total_count - remaining
     
