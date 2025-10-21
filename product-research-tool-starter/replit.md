@@ -34,11 +34,9 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **GPT-5 AI Video Analyzer**: Extracts frames and performs OCR from ad videos, then uses GPT-5 for multimodal analysis of emotions, scene types, product focus, and creative structure.
 -   **Advertiser Favicon Extraction**: Scrapes and stores the advertiser's profile image.
 -   **Two-Layer Ad Inactive Detection System**: Combines Facebook's `ad_delivery_status` with a 3-miss disappearance detection fallback to accurately determine ad activity.
--   **Product Price Extraction**: Automatically extracts product prices in various formats and currencies.
--   **E-commerce Platform Detection**: Identifies platforms like Shopify, Wix, WooCommerce, etc., by analyzing HTML patterns. Instagram Spark Ads are also identified.
+-   **⚡ Fast Mode Scraping**: URL-only extraction mode that skips page loading for 10x faster performance. Product names extracted from URL patterns, prices and platform detection disabled to maximize speed.
 -   **Weighted Scoring Formula**: Replaces rule-based scoring with a data-driven approach, combining Duplicate Count (45%), Ad Age (35%), and Monthly Visits (20%) with saturating transforms, producing a 0-100 score and star rating.
--   **Hybrid Product Name Extraction (Two-Layer System)**: PRIMARY method scans landing page HTML for accurate product names. FALLBACK method uses aggressive URL-based extraction that ALWAYS succeeds - extracts from `/products/`, `/p/`, `/items/`, `/shop/` paths, Amazon `/dp/` patterns, path segments, or domain names without TLD (.com, .net, etc.). Guarantees 100% extraction rate with no "Unknown Product" entries. **Instagram Spark Ads**: Special handling extracts profile name directly from URL (e.g., `instagram.com/bearathleticaus` → "bearathleticaus"). Page scraping provides price extraction, platform detection, and survey classification.
--   **Optimized Page Loading**: Configurable 20s timeout (PAGE_TIMEOUT env var), resource blocking (images, fonts, media, stylesheets) for 3-5x faster loads, automatic retry logic (2 attempts), DOMContentLoaded wait mode, and detailed logging with elapsed time and retry count.
+-   **URL-Based Product Name Extraction**: Fast extraction directly from URL patterns without page loading. Extracts from `/products/`, `/p/`, `/items/`, `/shop/` paths, Amazon `/dp/` patterns, path segments, or domain names. Guarantees 100% extraction rate with no "Unknown Product" entries. **Instagram Spark Ads**: Special handling extracts profile name directly from URL (e.g., `instagram.com/bearathleticaus` → "bearathleticaus").
 -   **Playwright Configuration**: Uses a system-wide Chromium installation for scraping, ensuring compatibility and stability.
 
 ### Feature Specifications

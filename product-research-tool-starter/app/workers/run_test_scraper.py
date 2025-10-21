@@ -797,36 +797,16 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         
                         # STEP 2: For non-Spark Ads, extract product info normally
                         else:
-                            # PRIMARY: Load page and extract product name, price, and page type
-                            try:
-                                page_product_name, landing_html, product_price, page_type = await extract_product_name_from_url(page, landing_url)
-                                
-                                # If page extraction succeeded, use it
-                                if page_product_name and page_product_name.strip():
-                                    ad["product_name"] = page_product_name
-                                    print(f"📄 Product (from page): {page_product_name}")
-                                else:
-                                    # FALLBACK: Extract from URL if page scan failed
-                                    from app.workers.url_product_extractor import extract_product_name_from_url_path
-                                    url_extracted_name = extract_product_name_from_url_path(landing_url)
-                                    ad["product_name"] = url_extracted_name
-                                    print(f"🔗 Product (from URL fallback): {url_extracted_name}")
-                                
-                                # Store price and page type from page scan
-                                ad["product_price"] = product_price
-                                ad["page_type"] = page_type
-                                
-                                if product_price:
-                                    print(f"💰 Price: {product_price}")
-                                    
-                            except Exception as e:
-                                # If page loading completely failed, use URL extraction
-                                print(f"⚠️ Page extraction failed: {e}")
-                                from app.workers.url_product_extractor import extract_product_name_from_url_path
-                                url_extracted_name = extract_product_name_from_url_path(landing_url)
-                                ad["product_name"] = url_extracted_name
-                                ad["page_type"] = "product_page"
-                                print(f"🔗 Product (from URL fallback): {url_extracted_name}")
+                            # ⚡ FAST MODE: Extract from URL only (no page loading)
+                            from app.workers.url_product_extractor import extract_product_name_from_url_path
+                            url_extracted_name = extract_product_name_from_url_path(landing_url)
+                            ad["product_name"] = url_extracted_name
+                            print(f"⚡ Product (URL-only): {url_extracted_name}")
+                            
+                            # Skip price, platform, and survey detection (requires page load)
+                            ad["product_price"] = None
+                            ad["page_type"] = "product_page"  # Default assumption
+                            ad["platform_type"] = None
 
                         # ========== SPAM FILTER: Skip low-quality/irrelevant ads ==========
                         
@@ -1064,25 +1044,12 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                                 except Exception as e:
                                                     adv_ad["product_name"] = "Instagram Profile"
                                             else:
-                                                # Extract product name, price, and page type from landing page
-                                                try:
-                                                    page_product_name, landing_html, product_price, page_type = await extract_product_name_from_url(page, landing_url)
-                                                    
-                                                    if page_product_name and page_product_name.strip():
-                                                        adv_ad["product_name"] = page_product_name
-                                                    else:
-                                                        # Fallback to URL extraction
-                                                        from app.workers.url_product_extractor import extract_product_name_from_url_path
-                                                        url_extracted_name = extract_product_name_from_url_path(landing_url)
-                                                        adv_ad["product_name"] = url_extracted_name
-                                                    
-                                                    adv_ad["product_price"] = product_price
-                                                    adv_ad["page_type"] = page_type
-                                                    
-                                                except Exception as e:
-                                                    # If extraction fails, use URL fallback
-                                                    from app.workers.url_product_extractor import extract_product_name_from_url_path
-                                                    adv_ad["product_name"] = extract_product_name_from_url_path(landing_url)
+                                                # ⚡ FAST MODE: Extract from URL only (no page loading)
+                                                from app.workers.url_product_extractor import extract_product_name_from_url_path
+                                                adv_ad["product_name"] = extract_product_name_from_url_path(landing_url)
+                                                adv_ad["product_price"] = None
+                                                adv_ad["page_type"] = "product_page"
+                                                adv_ad["platform_type"] = None
                                             
                                             # Extract domain
                                             try:
