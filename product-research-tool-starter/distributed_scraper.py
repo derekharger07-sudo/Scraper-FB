@@ -256,6 +256,7 @@ def run_post_processing():
     1. Classify ads into categories
     2. Share traffic data across same domains
     3. Share prices across same landing URLs
+    4. Share platform types across same advertisers
     """
     print("\n" + "=" * 80)
     print("🔄 POST-PROCESSING - Starting automated data enhancement")
@@ -264,7 +265,7 @@ def run_post_processing():
     with Session(engine) as session:
         # 1. CATEGORY CLASSIFICATION
         if ENABLE_AUTO_CLASSIFICATION:
-            print("\n📊 Step 1/3: Classifying ads into product categories...")
+            print("\n📊 Step 1/4: Classifying ads into product categories...")
             stmt = select(AdCreative).where((AdCreative.category.is_(None)) | (AdCreative.category == ''))
             unclassified = session.exec(stmt).all()
             
@@ -292,7 +293,7 @@ def run_post_processing():
         
         # 2. TRAFFIC SHARING (share across same domains)
         if ENABLE_AUTO_TRAFFIC_SHARING:
-            print("\n🌐 Step 2/3: Sharing traffic data across same domains...")
+            print("\n🌐 Step 2/4: Sharing traffic data across same domains...")
             
             # Get all ads with traffic data
             stmt = select(AdCreative).where(AdCreative.monthly_visits.is_not(None), AdCreative.monthly_visits > 0)
@@ -333,7 +334,7 @@ def run_post_processing():
         
         # 3. PRICE SHARING (share across same landing URLs)
         if ENABLE_AUTO_PRICE_SHARING:
-            print("\n💰 Step 3/3: Sharing prices across same landing URLs...")
+            print("\n💰 Step 3/4: Sharing prices across same landing URLs...")
             
             # Get all ads with prices
             stmt = select(AdCreative).where(AdCreative.product_price.is_not(None), AdCreative.product_price != '')
@@ -358,6 +359,51 @@ def run_post_processing():
             
             session.commit()
             print(f"  ✅ Shared prices to {shared_count} ads from {len(url_price_map)} unique URLs")
+        
+        # 4. PLATFORM SHARING (share across same advertisers)
+        print("\n🛒 Step 4/4: Sharing platform types across same advertisers...")
+        
+        # Get all ads with platform_type detected (excluding 'custom' and None)
+        stmt = select(AdCreative).where(
+            AdCreative.platform_type.is_not(None),
+            AdCreative.platform_type != '',
+            AdCreative.platform_type != 'custom',
+            AdCreative.page_id.is_not(None),
+            AdCreative.page_id != ''
+        )
+        ads_with_platform = session.exec(stmt).all()
+        
+        # Build advertiser (page_id) -> platform mapping
+        advertiser_platform_map = {}
+        for ad in ads_with_platform:
+            if ad.page_id and ad.platform_type:
+                # Keep the most specific platform (not 'custom')
+                if ad.page_id not in advertiser_platform_map:
+                    advertiser_platform_map[ad.page_id] = ad.platform_type
+                elif advertiser_platform_map[ad.page_id] == 'custom' and ad.platform_type != 'custom':
+                    # Upgrade from 'custom' to specific platform
+                    advertiser_platform_map[ad.page_id] = ad.platform_type
+        
+        # Share platform to ads without it (or with 'custom')
+        stmt = select(AdCreative).where(
+            AdCreative.page_id.is_not(None),
+            AdCreative.page_id != ''
+        ).where(
+            (AdCreative.platform_type.is_(None)) | 
+            (AdCreative.platform_type == '') | 
+            (AdCreative.platform_type == 'custom')
+        )
+        ads_needing_platform = session.exec(stmt).all()
+        
+        shared_count = 0
+        for ad in ads_needing_platform:
+            if ad.page_id and ad.page_id in advertiser_platform_map:
+                ad.platform_type = advertiser_platform_map[ad.page_id]
+                session.add(ad)
+                shared_count += 1
+        
+        session.commit()
+        print(f"  ✅ Shared platform types to {shared_count} ads from {len(advertiser_platform_map)} advertisers")
     
     print("\n" + "=" * 80)
     print("✅ POST-PROCESSING COMPLETE")
