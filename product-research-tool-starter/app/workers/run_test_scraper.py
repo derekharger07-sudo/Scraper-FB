@@ -36,21 +36,32 @@ async def extract_page_id_from_html(page: Page, advertiser_url: str) -> str | No
         return None
     
     try:
-        # Navigate to the advertiser's Facebook page
-        await page.goto(advertiser_url, wait_until='domcontentloaded', timeout=15000)
-        await page.wait_for_timeout(2000)
+        # Navigate to the advertiser's Facebook page (fast timeout to avoid long pauses)
+        await page.goto(advertiser_url, wait_until='domcontentloaded', timeout=8000)
+        await page.wait_for_timeout(1000)  # Quick wait - page ID is in initial HTML
         
         # Get the HTML source
         html_content = await page.content()
         
-        # Search for "associated_page_id":"NUMERIC_ID"
-        associated_match = re.search(r'"associated_page_id":"(\d+)"', html_content)
-        if associated_match:
-            page_id = associated_match.group(1)
-            print(f"  ✅ Found associated_page_id: {page_id}")
-            return page_id
+        # Try multiple regex patterns to find page_id (Facebook changes formats)
+        patterns = [
+            r'"associated_page_id"\s*:\s*"(\d+)"',  # "associated_page_id":"123456"
+            r'"associated_page_id"\s*:\s*(\d+)',     # "associated_page_id":123456 (no quotes)
+            r'associated_page_id["\s:]+(\d+)',       # Flexible spacing/quotes
+            r'"pageID"\s*:\s*"(\d+)"',               # Alternative: "pageID":"123456"
+            r'"page_id"\s*:\s*"(\d+)"',              # Alternative: "page_id":"123456"
+            r'page_id=(\d+)',                        # URL param: page_id=123456
+        ]
         
-        print(f"  ⚠️ Could not find associated_page_id in HTML for {advertiser_url}")
+        for pattern in patterns:
+            match = re.search(pattern, html_content)
+            if match:
+                page_id = match.group(1)
+                print(f"  ✅ Found page_id: {page_id} (pattern: {pattern[:30]}...)")
+                return page_id
+        
+        print(f"  ⚠️ Could not find page_id in HTML for {advertiser_url}")
+        print(f"  💡 Tip: View source and search for 'page' or 'associated' to debug")
         return None
         
     except Exception as e:
@@ -1098,6 +1109,8 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                                     await page.wait_for_timeout(2000)
                                 except Exception as e:
                                     print(f"  ⚠️ Error returning to search: {e}")
+                            else:
+                                print(f"  ⏭️ Skipping {advertiser_name} - couldn't extract page_id, continuing...")
 
                         await asyncio.sleep(random.uniform(0.1, 0.3))
 
