@@ -743,7 +743,7 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                 max_scrolls = 500  # Increased to allow more scrolling
                 new_count = 0
                 consecutive_filtered = 0  # Track consecutive spam-filtered ads
-                MAX_CONSECUTIVE_FILTERED = 20  # Skip keyword after 20 consecutive filtered ads
+                MAX_CONSECUTIVE_FILTERED = 100  # Skip keyword after 100 consecutive filtered ads
 
                 while total_ads < max_ads and scroll_attempts < max_scrolls:
                     batch = await extract_ads_from_page(page)
