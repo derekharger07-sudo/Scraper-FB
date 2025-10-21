@@ -1,0 +1,110 @@
+"""
+Delete ads from latest scrape only (by date)
+Safe: Keeps all older ads, only removes recent ones
+"""
+
+import os
+from datetime import datetime, timedelta
+from dotenv import load_dotenv
+from sqlalchemy import create_engine, text
+
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+if not DATABASE_URL:
+    print("❌ DATABASE_URL not found in .env file")
+    exit(1)
+
+engine = create_engine(DATABASE_URL)
+
+print("🗑️  DELETE LATEST SCRAPE")
+print("=" * 80)
+
+with engine.connect() as conn:
+    # Show total ads
+    result = conn.execute(text("SELECT COUNT(*) FROM ad_creatives"))
+    total_count = result.scalar()
+    print(f"📊 Total ads in database: {total_count}")
+    
+    # Show ads from today
+    result = conn.execute(text("""
+        SELECT COUNT(*) 
+        FROM ad_creatives 
+        WHERE DATE(created_at) = CURRENT_DATE
+    """))
+    today_count = result.scalar()
+    print(f"📅 Ads scraped today: {today_count}")
+    
+    # Show ads from last hour
+    result = conn.execute(text("""
+        SELECT COUNT(*) 
+        FROM ad_creatives 
+        WHERE created_at >= NOW() - INTERVAL '1 hour'
+    """))
+    last_hour_count = result.scalar()
+    print(f"⏰ Ads scraped in last hour: {last_hour_count}")
+    
+    # Show ads from last 30 minutes
+    result = conn.execute(text("""
+        SELECT COUNT(*) 
+        FROM ad_creatives 
+        WHERE created_at >= NOW() - INTERVAL '30 minutes'
+    """))
+    last_30min_count = result.scalar()
+    print(f"⏱️  Ads scraped in last 30 minutes: {last_30min_count}")
+    
+    print("\n" + "=" * 80)
+    print("DELETE OPTIONS:")
+    print("1. Last 30 minutes only")
+    print("2. Last hour only")
+    print("3. Today only")
+    print("4. Cancel (don't delete anything)")
+    print("=" * 80)
+    
+    choice = input("\nEnter your choice (1-4): ").strip()
+    
+    if choice == "1":
+        delete_query = "DELETE FROM ad_creatives WHERE created_at >= NOW() - INTERVAL '30 minutes'"
+        delete_count = last_30min_count
+        timeframe = "last 30 minutes"
+    elif choice == "2":
+        delete_query = "DELETE FROM ad_creatives WHERE created_at >= NOW() - INTERVAL '1 hour'"
+        delete_count = last_hour_count
+        timeframe = "last hour"
+    elif choice == "3":
+        delete_query = "DELETE FROM ad_creatives WHERE DATE(created_at) = CURRENT_DATE"
+        delete_count = today_count
+        timeframe = "today"
+    elif choice == "4":
+        print("❌ Cancelled - no ads deleted")
+        exit(0)
+    else:
+        print("❌ Invalid choice")
+        exit(1)
+    
+    # Confirm deletion
+    print(f"\n⚠️  WARNING: This will delete {delete_count} ads from {timeframe}")
+    print(f"📊 {total_count - delete_count} older ads will be kept safe")
+    confirm = input(f"\nType 'DELETE {timeframe.upper()}' to confirm: ")
+    
+    expected_confirm = f"DELETE {timeframe.upper()}"
+    if confirm != expected_confirm:
+        print("❌ Deletion cancelled")
+        exit(0)
+    
+    # Delete ads
+    print(f"\n🗑️  Deleting ads from {timeframe}...")
+    conn.execute(text(delete_query))
+    conn.commit()
+    
+    # Verify
+    result = conn.execute(text("SELECT COUNT(*) FROM ad_creatives"))
+    remaining = result.scalar()
+    deleted = total_count - remaining
+    
+    print(f"\n✅ Successfully deleted {deleted} ads from {timeframe}")
+    print(f"📊 Remaining ads in database: {remaining}")
+
+print("\n" + "=" * 80)
+print("✅ Done!")
