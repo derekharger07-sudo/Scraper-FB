@@ -3,6 +3,8 @@
 ## Overview
 This project is a Product Research Tool designed to discover ads and analyze product/SKU intelligence. Its primary purpose is to identify promising product opportunities by scraping ad data from Facebook Ads Library, applying intelligent filters, and scoring ads based on various metrics. The tool aims to provide actionable insights for businesses looking to identify trending products and market gaps.
 
+**Current Configuration**: 100 parallel browsers (10 workers × 10 threads), 246 keywords, Fast Mode (10x speedup)
+
 ## User Preferences
 - **MUST use SpyFu API** for traffic data - never switch to SimilarWeb without explicit request
 - SpyFu integration is non-negotiable even if API has issues

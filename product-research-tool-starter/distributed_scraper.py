@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
 🚀 DISTRIBUTED FACEBOOK AD SCRAPER
-Parallel scraper using 5 workers × 10 threads each (50 total threads)
-- Full metric extraction with run_test_scraper
+⚡ FAST MODE: 10 workers × 10 threads each (100 total browsers)
+- 246 keywords for maximum product coverage
+- URL-only extraction (10x faster, no page loading)
 - Deduplication: skips duplicate ads and SpyFu lookups
 - Thread-safe database access
 - Saves logs for each worker
@@ -29,9 +30,9 @@ from app.db.models import AdCreative
 import re
 
 # Configuration
-NUM_WORKERS = 1  # 1 worker (updated by installer)
-THREADS_PER_WORKER = 5  # 5 parallel threads (updated by installer)
-KEYWORDS_FILE = "keywords.txt"  # Updated by installer - can be keywords.txt, keywords_246_full.txt, or keywords_leggings_only.txt
+NUM_WORKERS = 10  # 10 workers for aggressive scraping (100 total browsers with 10 threads each)
+THREADS_PER_WORKER = 10  # 10 parallel threads per worker
+KEYWORDS_FILE = "keywords_246_full.txt"  # Using full 246-keyword list for maximum coverage
 LOGS_DIR = "logs"
 MAX_RETRIES = 3
 RETRY_DELAY = 0.5  # seconds

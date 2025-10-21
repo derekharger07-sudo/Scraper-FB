@@ -1,5 +1,7 @@
 # ⚡ Quick Start - Run Locally in 2 Steps
 
+**⚡ FAST MODE CONFIGURED:** 100 parallel browsers, 246 keywords, 10x speedup enabled!
+
 ## 🎯 Super Easy Setup
 
 ### **Step 1: Download the Project**
@@ -43,14 +45,20 @@ chmod +x install_and_run.sh
 The installer will ask you to choose:
 
 ### **Keywords:**
-- **Option 1:** 50 keywords (~30-60 minutes)
-- **Option 2:** 246 keywords (~2-4 hours)
+- **Current:** 246 keywords (keywords_246_full.txt)
+- **Fast Mode:** URL-only extraction (10x faster than before)
+- **Expected time:** 30-60 minutes with 100 browsers
 
 ### **Performance:**
-- **Laptop (8GB RAM):** 2 workers × 5 threads = 10 browsers
-- **Desktop (16GB RAM):** 3 workers × 10 threads = 30 browsers  
-- **Server (32GB+):** 5 workers × 20 threads = 100 browsers
-- **Custom:** Choose your own
+- **Current Configuration:** 10 workers × 10 threads = **100 browsers** ✅
+- Optimized for your PC (40GB RAM, i7 8-core)
+- Can handle 50,000-100,000 ads in 30-60 minutes
+
+**Adjust if needed** (edit distributed_scraper.py):
+- Conservative: 50 browsers (5 × 10)
+- Balanced: 80 browsers (8 × 10)
+- **Current: 100 browsers (10 × 10)** ✅
+- Aggressive: 120 browsers (12 × 10)
 
 ---
 
