@@ -23,7 +23,7 @@ import requests
 async def extract_page_id_from_html(page: Page, advertiser_url: str) -> str | None:
     """
     Extract NUMERIC page ID from Facebook page HTML source.
-    Searches for "associated_page_id" in the page source.
+    Searches ONLY for "associated_page_id" in the page source.
     
     Args:
         page: Playwright page instance
@@ -43,28 +43,14 @@ async def extract_page_id_from_html(page: Page, advertiser_url: str) -> str | No
         # Get the HTML source
         html_content = await page.content()
         
-        # Pattern 1: Search for "associated_page_id":"NUMERIC_ID"
+        # Search for "associated_page_id":"NUMERIC_ID"
         associated_match = re.search(r'"associated_page_id":"(\d+)"', html_content)
         if associated_match:
             page_id = associated_match.group(1)
             print(f"  ✅ Found associated_page_id: {page_id}")
             return page_id
         
-        # Pattern 2: Search for "page_id":"NUMERIC_ID"
-        page_id_match = re.search(r'"page_id":"(\d+)"', html_content)
-        if page_id_match:
-            page_id = page_id_match.group(1)
-            print(f"  ✅ Found page_id: {page_id}")
-            return page_id
-        
-        # Pattern 3: Search for fb://page/NUMERIC_ID in meta tags
-        fb_url_match = re.search(r'fb://page/(\d+)', html_content)
-        if fb_url_match:
-            page_id = fb_url_match.group(1)
-            print(f"  ✅ Found page_id from fb:// URL: {page_id}")
-            return page_id
-        
-        print(f"  ⚠️ Could not find numeric page_id in HTML for {advertiser_url}")
+        print(f"  ⚠️ Could not find associated_page_id in HTML for {advertiser_url}")
         return None
         
     except Exception as e:
