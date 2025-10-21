@@ -39,7 +39,7 @@ MAX_RETRIES = 3
 RETRY_DELAY = 0.5  # seconds
 
 # 🆕 ADVERTISER SCRAPING: Automatically scrapes ALL ads from each advertiser's page
-ENABLE_ADVERTISER_SCRAPING = True  # Set to False to disable advertiser deep scraping
+ENABLE_ADVERTISER_SCRAPING = False  # ⚡ DISABLED - Prevents rate limit pauses (set True to re-enable)
 
 # 🆕 POST-PROCESSING: Automatically run after scraping
 ENABLE_AUTO_CLASSIFICATION = True  # Classify ads into categories

@@ -12,7 +12,16 @@ except ImportError:
     pass  # dotenv not required in Replit
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///dev.db")
-engine = create_engine(DATABASE_URL, echo=False)
+
+# ⚡ Connection pool tuning for 100 parallel threads
+# Default pool_size=5 causes pauses - increased to 50 to prevent blocking
+engine = create_engine(
+    DATABASE_URL, 
+    echo=False,
+    pool_size=50,  # Allow 50 concurrent connections (was 5)
+    max_overflow=50,  # Allow 50 additional connections if pool is full (was 10)
+    pool_pre_ping=True  # Test connections before use
+)
 
 def get_session():
     return Session(engine)
