@@ -67,9 +67,9 @@ def setup_logging(worker_id: int) -> logging.Logger:
     logger = logging.getLogger(f"worker_{worker_id}")
     logger.setLevel(logging.INFO)
     
-    # File handler
+    # File handler with UTF-8 encoding (fixes Windows emoji errors)
     log_file = os.path.join(LOGS_DIR, f"worker_{worker_id}.log")
-    fh = logging.FileHandler(log_file, mode='w')
+    fh = logging.FileHandler(log_file, mode='w', encoding='utf-8')
     fh.setLevel(logging.INFO)
     
     # Console handler
