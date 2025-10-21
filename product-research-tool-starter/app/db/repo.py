@@ -169,47 +169,9 @@ def save_ads(ad_list: list[dict]) -> int:
             saved += 1
         s.commit()
 
-        # ✅ Update creative_variant_count after saving all ads
-        s.execute(text("""
-            UPDATE adcreative
-            SET creative_variant_count = (
-                SELECT COUNT(*)
-                FROM adcreative AS a2
-                WHERE a2.creative_hash = adcreative.creative_hash
-            )
-            WHERE creative_hash IS NOT NULL;
-        """))
-        s.commit()
-        
-        # 🎯 Rescore ads with updated variant counts using SQL for efficiency
-        from app.scoring.ad_scoring import calculate_ad_score
-        
-        # Get all unique creative hashes from this batch
-        batch_hashes = set()
-        for ad in ad_list:
-            creative_hash = make_creative_hash(ad)
-            if creative_hash:
-                batch_hashes.add(creative_hash)
-        
-        # Rescore all ads that share these creative hashes
-        if batch_hashes:
-            ads_to_rescore = s.exec(
-                select(AdCreative).where(AdCreative.creative_hash.in_(batch_hashes))  # type: ignore
-            ).all()
-            
-            for ad_row in ads_to_rescore:
-                monthly_visits = ad_row.monthly_visits or 0
-                days_running = ad_row.days_running or 0
-                duplicate_count = max(0, (ad_row.creative_variant_count or 1) - 1)
-                
-                new_score = calculate_ad_score(monthly_visits, days_running, duplicate_count)
-                ad_row.total_score = new_score
-                
-                # Also update stars field
-                from app.scoring.ad_scoring import stars_from_score
-                ad_row.stars = stars_from_score(new_score)
-            
-            s.commit()
+        # ⚡ PERFORMANCE FIX: Removed full-table UPDATE and rescoring that caused deadlocks
+        # creative_variant_count and scoring will be calculated in post-processing instead
+        # Run after scraping: python update_variant_counts.py
 
     return saved
 

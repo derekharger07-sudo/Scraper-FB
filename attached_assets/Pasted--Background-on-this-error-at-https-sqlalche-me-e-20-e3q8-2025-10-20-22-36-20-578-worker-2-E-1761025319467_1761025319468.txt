@@ -1,0 +1,100 @@
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2025-10-20 22:36:20,578 - worker_2 - ERROR - ❌ Error processing 'cargo pants': (psycopg2.errors.DeadlockDetected) deadlock detected
+DETAIL:  Process 553 waits for ShareLock on transaction 140355; blocked by process 1140.
+Process 1140 waits for ShareLock on transaction 140349; blocked by process 553.
+HINT:  See server log for query details.
+CONTEXT:  while rechecking updated tuple (119343,5) in relation "adcreative"
+
+[SQL:
+            UPDATE adcreative
+            SET creative_variant_count = (
+                SELECT COUNT(*)
+                FROM adcreative AS a2
+                WHERE a2.creative_hash = adcreative.creative_hash
+            )
+            WHERE creative_hash IS NOT NULL;
+        ]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2025-10-20 22:36:21,540 - worker_1 - ERROR - ❌ Error processing 'fleece lined leggings': (psycopg2.errors.DeadlockDetected) deadlock detected
+DETAIL:  Process 1140 waits for ShareLock on transaction 140347; blocked by process 1156.
+Process 1156 waits for ShareLock on transaction 140355; blocked by process 1140.
+HINT:  See server log for query details.
+CONTEXT:  while rechecking updated tuple (119299,5) in relation "adcreative"
+
+[SQL:
+            UPDATE adcreative
+            SET creative_variant_count = (
+                SELECT COUNT(*)
+                FROM adcreative AS a2
+                WHERE a2.creative_hash = adcreative.creative_hash
+            )
+            WHERE creative_hash IS NOT NULL;
+        ]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2025-10-20 22:36:22,554 - worker_4 - ERROR - ❌ Error processing 'lash serum': (psycopg2.errors.DeadlockDetected) deadlock detected
+DETAIL:  Process 1156 waits for ShareLock on transaction 140354; blocked by process 681.
+Process 681 waits for ShareLock on transaction 140347; blocked by process 1156.
+HINT:  See server log for query details.
+CONTEXT:  while rechecking updated tuple (119343,5) in relation "adcreative"
+
+[SQL:
+            UPDATE adcreative
+            SET creative_variant_count = (
+                SELECT COUNT(*)
+                FROM adcreative AS a2
+                WHERE a2.creative_hash = adcreative.creative_hash
+            )
+            WHERE creative_hash IS NOT NULL;
+        ]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2025-10-20 22:36:22,555 - worker_4 - INFO - ✅ Worker 4 finished: 0 ads saved, 2 duplicates skipped
+2025-10-20 22:36:23,557 - worker_2 - ERROR - ❌ Error processing 'heated vest': (psycopg2.errors.DeadlockDetected) deadlock detected
+DETAIL:  Process 1131 waits for ShareLock on transaction 140354; blocked by process 681.
+Process 681 waits for ShareLock on transaction 140339; blocked by process 1131.
+HINT:  See server log for query details.
+CONTEXT:  while rechecking updated tuple (119343,5) in relation "adcreative"
+
+[SQL:
+            UPDATE adcreative
+            SET creative_variant_count = (
+                SELECT COUNT(*)
+                FROM adcreative AS a2
+                WHERE a2.creative_hash = adcreative.creative_hash
+            )
+            WHERE creative_hash IS NOT NULL;
+        ]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2025-10-20 22:36:23,558 - worker_2 - INFO - ✅ Worker 2 finished: 0 ads saved, 0 duplicates skipped
+2025-10-20 22:36:24,576 - worker_1 - ERROR - ❌ Error processing 'shapewear': (psycopg2.errors.DeadlockDetected) deadlock detected
+DETAIL:  Process 681 waits for ShareLock on transaction 140357; blocked by process 1167.
+Process 1167 waits for ShareLock on transaction 140354; blocked by process 681.
+HINT:  See server log for query details.
+CONTEXT:  while rechecking updated tuple (63,5) in relation "adcreative"
+
+[SQL:
+            UPDATE adcreative
+            SET creative_variant_count = (
+                SELECT COUNT(*)
+                FROM adcreative AS a2
+                WHERE a2.creative_hash = adcreative.creative_hash
+            )
+            WHERE creative_hash IS NOT NULL;
+        ]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2025-10-20 22:39:38,546 - worker_1 - ERROR - ❌ Error processing 'leggings': (psycopg2.errors.DeadlockDetected) deadlock detected
+DETAIL:  Process 569 waits for ShareLock on transaction 140582; blocked by process 583.
+Process 583 waits for ShareLock on transaction 140583; blocked by process 569.
+HINT:  See server log for query details.
+CONTEXT:  while updating tuple (71845,11) in relation "adcreative"
+
+[SQL:
+            UPDATE adcreative
+            SET creative_variant_count = (
+                SELECT COUNT(*)
+                FROM adcreative AS a2
+                WHERE a2.creative_hash = adcreative.creative_hash
+            )
+            WHERE creative_hash IS NOT NULL;
+        ]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2025-10-20 22:39:38,547 - worker_1 - INFO - ✅ Worker 1 finished: 0 ads saved, 0 duplicates skipped
