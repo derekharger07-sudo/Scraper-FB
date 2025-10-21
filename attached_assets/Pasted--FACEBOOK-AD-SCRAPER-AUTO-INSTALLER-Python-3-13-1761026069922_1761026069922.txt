@@ -1,0 +1,93 @@
+≡ƒÜÇ FACEBOOK AD SCRAPER - AUTO INSTALLER
+==========================================
+
+Python 3.13.9
+
+≡ƒôª Installing Python packages...
+Γ£à Python packages installed
+
+≡ƒîÉ Installing Chromium browser...
+Γ£à Chromium installed
+
+≡ƒöæ API KEY SETUP
+----------------------------------------
+ΓÜá∩╕Å  .env file already exists
+Do you want to update it? (y/n): n
+Skipping API key setup...
+≡ƒôï KEYWORD SELECTION
+----------------------------------------
+Choose your keyword file:
+1) keywords.txt (50 test keywords - ~30 min)
+2) keywords_246_full.txt (246 keywords - ~2-4 hours)
+3) keywords_leggings_only.txt (1 keyword - quick test for advertiser scraping)
+
+Enter choice (1, 2, or 3): 2
+Γ£à Selected: 246 keywords (comprehensive scan
+Γ£à Selected: 1 keyword "leggings" (test advertiser scraping)
+Γ£à Selected: 50 keywords (quick test)
+
+ΓÜÖ∩╕Å  PERFORMANCE CONFIGURATION
+----------------------------------------
+Recommended settings based on your system:
+1) Laptop/8GB RAM: 2 workers ├ù 5 threads = 10 browsers
+2) Desktop/16GB RAM: 3 workers ├ù 10 threads = 30 browsers
+3) High-End PC/40GB RAM: 4 workers ├ù 20 threads = 80 browsers
+4) Server/64GB+: 5 workers ├ù 20 threads = 100 browsers
+5) Custom configuration
+
+Enter choice (1-5): 5
+Number of workers: 10
+Threads per worker: 10
+Γ£à Custom config: 10 workers ├ù 10 threads
+
+≡ƒöº Configuring scraper settings...
+
+Γ£à Scraper configured with:
+  Keyword file: keywords.txt
+
+KEYWORDS_FILE = "keywords.txt"  # Using full 246-keyword list for maximum coverage
+
+
+
+≡ƒöº Initializing database...
+🔧 Initializing database...
+✅ Database tables created successfully!
+
+Tables created:
+  - adcreative (main ads table)
+  - domaintraffic (traffic cache)
+
+🚀 Database is ready! You can now run the scraper.
+
+==========================================
+≡ƒÄ» STARTING SCRAPER
+==========================================
+Configuration:
+  Workers: 10
+  Threads per worker: 10
+  Total browsers: 100
+  Keyword file: keywords.txt
+
+≡ƒôï Keyword file loaded: keywords.txt
+Γ£à Total keywords: 50
+
+Press Ctrl+C to stop at any time
+Logs: scraper_main.log and logs\worker_*.log
+
+Starting in 3 seconds...
+  File "C:\Users\derek\Downloads\Python (2)\Python\product-research-tool-starter\distributed_scraper.py", line 35
+    THREADS_PER_WORKER =   # 10 parallel threads per worker
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: invalid syntax
+
+==========================================
+Γ£à SCRAPING COMPLETE
+==========================================
+
+≡ƒôè View your data:
+  python -c "from app.db.repo import get_session; from app.db.models import AdCreative; print(f'Total ads: {next(get_session()).query(AdCreative).count()}')"
+
+≡ƒÜÇ Start API server:
+  uvicorn app.api.main:app --host 0.0.0.0 --port 5000
+
+Press any key to continue . . .
