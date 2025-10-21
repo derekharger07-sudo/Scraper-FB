@@ -360,10 +360,71 @@ def run_post_processing():
             session.commit()
             print(f"  ✅ Shared prices to {shared_count} ads from {len(url_price_map)} unique URLs")
         
-        # 4. PLATFORM SHARING (share across same advertisers)
-        print("\n🛒 Step 4/4: Sharing platform types across same advertisers...")
+        # 4. PLATFORM SHARING (share across same domains, then advertisers)
+        print("\n🛒 Step 4/4: Sharing platform types across same domains and advertisers...")
         
-        # Get all ads with platform_type detected (excluding 'custom' and None)
+        # LAYER 1: Domain-level sharing (most accurate)
+        from urllib.parse import urlparse
+        
+        # Get all ads with platform_type detected (exclude 'custom', social platforms, and None)
+        SOCIAL_PLATFORMS = ['instagram', 'facebook', 'tiktok', 'twitter', 'snapchat']
+        stmt = select(AdCreative).where(
+            AdCreative.platform_type.is_not(None),
+            AdCreative.platform_type != '',
+            AdCreative.platform_type != 'custom',
+            AdCreative.landing_url.is_not(None),
+            AdCreative.landing_url != ''
+        )
+        ads_with_platform = session.exec(stmt).all()
+        
+        # Build domain -> platform mapping (prioritize specific platforms over generic)
+        domain_platform_map = {}
+        PLATFORM_PRIORITY = ['shopify', 'wix', 'woocommerce', 'squarespace', 'bigcommerce', 'magento', 'prestashop', 'webflow', 'wordpress']
+        
+        for ad in ads_with_platform:
+            if ad.landing_url and ad.platform_type and ad.platform_type not in SOCIAL_PLATFORMS:
+                try:
+                    domain = urlparse(ad.landing_url).netloc.replace("www.", "")
+                    if domain:
+                        # Keep the most specific platform (e.g., shopify > wordpress)
+                        if domain not in domain_platform_map:
+                            domain_platform_map[domain] = ad.platform_type
+                        elif ad.platform_type in PLATFORM_PRIORITY:
+                            current_priority = PLATFORM_PRIORITY.index(domain_platform_map[domain]) if domain_platform_map[domain] in PLATFORM_PRIORITY else 999
+                            new_priority = PLATFORM_PRIORITY.index(ad.platform_type)
+                            if new_priority < current_priority:
+                                domain_platform_map[domain] = ad.platform_type
+                except:
+                    pass
+        
+        # Share platform by domain to ads without it (or with 'custom')
+        stmt = select(AdCreative).where(
+            AdCreative.landing_url.is_not(None),
+            AdCreative.landing_url != ''
+        ).where(
+            (AdCreative.platform_type.is_(None)) | 
+            (AdCreative.platform_type == '') | 
+            (AdCreative.platform_type == 'custom')
+        )
+        ads_needing_platform = session.exec(stmt).all()
+        
+        domain_shared_count = 0
+        for ad in ads_needing_platform:
+            if ad.landing_url:
+                try:
+                    domain = urlparse(ad.landing_url).netloc.replace("www.", "")
+                    if domain and domain in domain_platform_map:
+                        ad.platform_type = domain_platform_map[domain]
+                        session.add(ad)
+                        domain_shared_count += 1
+                except:
+                    pass
+        
+        session.commit()
+        print(f"  ✅ Domain-level: Shared platforms to {domain_shared_count} ads from {len(domain_platform_map)} domains")
+        
+        # LAYER 2: Advertiser-level sharing (for ads from same advertiser with consensus)
+        # Re-query ads still needing platforms after domain sharing
         stmt = select(AdCreative).where(
             AdCreative.platform_type.is_not(None),
             AdCreative.platform_type != '',
@@ -373,18 +434,24 @@ def run_post_processing():
         )
         ads_with_platform = session.exec(stmt).all()
         
-        # Build advertiser (page_id) -> platform mapping
-        advertiser_platform_map = {}
+        # Build advertiser -> platforms mapping (with consensus check)
+        from collections import Counter
+        advertiser_platforms = {}
         for ad in ads_with_platform:
-            if ad.page_id and ad.platform_type:
-                # Keep the most specific platform (not 'custom')
-                if ad.page_id not in advertiser_platform_map:
-                    advertiser_platform_map[ad.page_id] = ad.platform_type
-                elif advertiser_platform_map[ad.page_id] == 'custom' and ad.platform_type != 'custom':
-                    # Upgrade from 'custom' to specific platform
-                    advertiser_platform_map[ad.page_id] = ad.platform_type
+            if ad.page_id and ad.platform_type and ad.platform_type not in SOCIAL_PLATFORMS:
+                if ad.page_id not in advertiser_platforms:
+                    advertiser_platforms[ad.page_id] = []
+                advertiser_platforms[ad.page_id].append(ad.platform_type)
         
-        # Share platform to ads without it (or with 'custom')
+        # Only share if advertiser has consensus (80%+ same platform)
+        advertiser_platform_map = {}
+        for page_id, platforms in advertiser_platforms.items():
+            counter = Counter(platforms)
+            most_common_platform, count = counter.most_common(1)[0]
+            if count / len(platforms) >= 0.8:  # 80% consensus
+                advertiser_platform_map[page_id] = most_common_platform
+        
+        # Share platform by advertiser
         stmt = select(AdCreative).where(
             AdCreative.page_id.is_not(None),
             AdCreative.page_id != ''
@@ -395,15 +462,15 @@ def run_post_processing():
         )
         ads_needing_platform = session.exec(stmt).all()
         
-        shared_count = 0
+        advertiser_shared_count = 0
         for ad in ads_needing_platform:
             if ad.page_id and ad.page_id in advertiser_platform_map:
                 ad.platform_type = advertiser_platform_map[ad.page_id]
                 session.add(ad)
-                shared_count += 1
+                advertiser_shared_count += 1
         
         session.commit()
-        print(f"  ✅ Shared platform types to {shared_count} ads from {len(advertiser_platform_map)} advertisers")
+        print(f"  ✅ Advertiser-level: Shared platforms to {advertiser_shared_count} ads from {len(advertiser_platform_map)} advertisers (with 80% consensus)")
     
     print("\n" + "=" * 80)
     print("✅ POST-PROCESSING COMPLETE")
