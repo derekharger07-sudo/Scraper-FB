@@ -12,6 +12,7 @@
 import os
 import sys
 import logging
+import argparse
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import List, Dict, Any
@@ -165,7 +166,7 @@ def process_keyword(keyword: str, worker_id: int, logger: logging.Logger) -> Dic
             "error": str(e)
         }
 
-def run_worker(worker_id: int, keywords: List[str]) -> Dict[str, Any]:
+def run_worker(worker_id: int, keywords: List[str], threads_per_worker: int) -> Dict[str, Any]:
     """Run a worker that processes keywords using thread pool."""
     logger = setup_logging(worker_id)
     logger.info(f"👷 Worker {worker_id} starting with {len(keywords)} keywords...")
@@ -175,7 +176,7 @@ def run_worker(worker_id: int, keywords: List[str]) -> Dict[str, Any]:
     total_duplicates = 0
     
     # Process keywords in parallel using thread pool
-    with ThreadPoolExecutor(max_workers=THREADS_PER_WORKER) as executor:
+    with ThreadPoolExecutor(max_workers=threads_per_worker) as executor:
         futures = {
             executor.submit(process_keyword, kw, worker_id, logger): kw 
             for kw in keywords
@@ -479,9 +480,45 @@ def run_post_processing():
 
 def main():
     """Main orchestrator for distributed scraping."""
+    # Parse command-line arguments
+    parser = argparse.ArgumentParser(
+        description="🚀 Distributed Facebook Ad Scraper",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  # Use defaults (10 workers × 10 threads = 100 browsers)
+  python distributed_scraper.py
+  
+  # Custom configuration (5 workers × 20 threads = 100 browsers)
+  python distributed_scraper.py --workers 5 --threads 20
+  
+  # More aggressive (15 workers × 15 threads = 225 browsers)
+  python distributed_scraper.py --workers 15 --threads 15
+        """
+    )
+    parser.add_argument(
+        '--workers', '-w',
+        type=int,
+        default=NUM_WORKERS,
+        help=f'Number of workers (default: {NUM_WORKERS})'
+    )
+    parser.add_argument(
+        '--threads', '-t',
+        type=int,
+        default=THREADS_PER_WORKER,
+        help=f'Threads per worker (default: {THREADS_PER_WORKER})'
+    )
+    
+    args = parser.parse_args()
+    
+    # Use command-line values or defaults
+    num_workers = args.workers
+    threads_per_worker = args.threads
+    total_browsers = num_workers * threads_per_worker
+    
     print("=" * 60)
     print("🚀 DISTRIBUTED FACEBOOK AD SCRAPER LAUNCHER")
-    print(f"Configuration: {NUM_WORKERS} workers × {THREADS_PER_WORKER} threads each")
+    print(f"Configuration: {num_workers} workers × {threads_per_worker} threads = {total_browsers} browsers")
     print("=" * 60)
     
     # Check for keywords file
@@ -505,7 +542,7 @@ def main():
     print(f"\n📋 Loaded {len(keywords)} keywords from {KEYWORDS_FILE}")
     
     # Split keywords into batches for workers
-    batches = split_keywords(keywords, NUM_WORKERS)
+    batches = split_keywords(keywords, num_workers)
     
     for i, batch in enumerate(batches, 1):
         print(f"   Worker {i}: {len(batch)} keywords")
@@ -513,13 +550,13 @@ def main():
     # Create logs directory
     os.makedirs(LOGS_DIR, exist_ok=True)
     
-    print(f"\n🚀 Launching {NUM_WORKERS} workers...\n")
+    print(f"\n🚀 Launching {num_workers} workers...\n")
     start_time = datetime.now()
     
     # Run workers in parallel
-    with ThreadPoolExecutor(max_workers=NUM_WORKERS) as executor:
+    with ThreadPoolExecutor(max_workers=num_workers) as executor:
         futures = {
-            executor.submit(run_worker, i+1, batch): i+1 
+            executor.submit(run_worker, i+1, batch, threads_per_worker): i+1 
             for i, batch in enumerate(batches)
         }
         

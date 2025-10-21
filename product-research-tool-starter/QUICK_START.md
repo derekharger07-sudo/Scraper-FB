@@ -42,23 +42,40 @@ chmod +x install_and_run.sh
 
 ## ⚙️ Configuration Options
 
-The installer will ask you to choose:
-
 ### **Keywords:**
 - **Current:** 246 keywords (keywords_246_full.txt)
 - **Fast Mode:** URL-only extraction (10x faster than before)
 - **Expected time:** 30-60 minutes with 100 browsers
 
-### **Performance:**
-- **Current Configuration:** 10 workers × 10 threads = **100 browsers** ✅
-- Optimized for your PC (40GB RAM, i7 8-core)
+### **Performance - Run Options:**
+
+**Default Configuration (Recommended):**
+```bash
+python distributed_scraper.py
+```
+- Uses 10 workers × 10 threads = **100 browsers** ✅
+- Optimized for most PCs (40GB RAM, i7 8-core)
 - Can handle 50,000-100,000 ads in 30-60 minutes
 
-**Adjust if needed** (edit distributed_scraper.py):
-- Conservative: 50 browsers (5 × 10)
-- Balanced: 80 browsers (8 × 10)
-- **Current: 100 browsers (10 × 10)** ✅
-- Aggressive: 120 browsers (12 × 10)
+**Custom Configurations:**
+```bash
+# Conservative (good for 8GB RAM systems)
+python distributed_scraper.py --workers 5 --threads 10
+
+# Balanced (16GB RAM)
+python distributed_scraper.py --workers 8 --threads 10
+
+# Aggressive (32GB+ RAM)
+python distributed_scraper.py --workers 15 --threads 15
+
+# Ultra Conservative (low-end PC)
+python distributed_scraper.py --workers 3 --threads 5
+```
+
+**Get Help:**
+```bash
+python distributed_scraper.py --help
+```
 
 ---
 
