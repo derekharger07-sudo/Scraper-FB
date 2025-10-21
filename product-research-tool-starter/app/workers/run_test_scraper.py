@@ -20,27 +20,56 @@ from app.workers.platform_detector import detect_platform_from_html_only
 import requests
 
 # ---------- ADVERTISER PAGE SCRAPING ----------
-def extract_page_id_from_url(url: str) -> str | None:
-    """Extract page ID from Facebook advertiser URL."""
-    if not url:
+async def extract_page_id_from_html(page: Page, advertiser_url: str) -> str | None:
+    """
+    Extract NUMERIC page ID from Facebook page HTML source.
+    Searches for "associated_page_id" in the page source.
+    
+    Args:
+        page: Playwright page instance
+        advertiser_url: Facebook page URL (e.g., https://www.facebook.com/nike)
+    
+    Returns:
+        Numeric page ID (e.g., "112282648352877") or None
+    """
+    if not advertiser_url:
         return None
     
-    # Format 1: /profile.php?id=PAGE_ID
-    profile_match = re.search(r'profile\.php\?id=(\d+)', url)
-    if profile_match:
-        return profile_match.group(1)
-    
-    # Format 2: /pages/PAGE_NAME/PAGE_ID
-    pages_match = re.search(r'/pages/[^/]+/(\d+)', url)
-    if pages_match:
-        return pages_match.group(1)
-    
-    # Format 3: /PAGE_ID/ or /PAGE_USERNAME
-    username_match = re.search(r'facebook\.com/([^/\?]+)', url)
-    if username_match and username_match.group(1) not in ['ads', 'pages', 'profile']:
-        return username_match.group(1)
-    
-    return None
+    try:
+        # Navigate to the advertiser's Facebook page
+        await page.goto(advertiser_url, wait_until='domcontentloaded', timeout=15000)
+        await page.wait_for_timeout(2000)
+        
+        # Get the HTML source
+        html_content = await page.content()
+        
+        # Pattern 1: Search for "associated_page_id":"NUMERIC_ID"
+        associated_match = re.search(r'"associated_page_id":"(\d+)"', html_content)
+        if associated_match:
+            page_id = associated_match.group(1)
+            print(f"  ✅ Found associated_page_id: {page_id}")
+            return page_id
+        
+        # Pattern 2: Search for "page_id":"NUMERIC_ID"
+        page_id_match = re.search(r'"page_id":"(\d+)"', html_content)
+        if page_id_match:
+            page_id = page_id_match.group(1)
+            print(f"  ✅ Found page_id: {page_id}")
+            return page_id
+        
+        # Pattern 3: Search for fb://page/NUMERIC_ID in meta tags
+        fb_url_match = re.search(r'fb://page/(\d+)', html_content)
+        if fb_url_match:
+            page_id = fb_url_match.group(1)
+            print(f"  ✅ Found page_id from fb:// URL: {page_id}")
+            return page_id
+        
+        print(f"  ⚠️ Could not find numeric page_id in HTML for {advertiser_url}")
+        return None
+        
+    except Exception as e:
+        print(f"  ❌ Error extracting page_id from {advertiser_url}: {e}")
+        return None
 
 async def scrape_advertiser_all_ads(page: Page, page_id: str, advertiser_name: str, original_ad: Dict[str, Any]) -> List[Dict[str, Any]]:
     """
@@ -988,7 +1017,7 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
 
                         # 🆕 Extract and set page_id for main ad BEFORE scoring
                         if ad.get("advertiser_url"):
-                            main_page_id = extract_page_id_from_url(ad["advertiser_url"])
+                            main_page_id = await extract_page_id_from_html(page, ad["advertiser_url"])
                             if main_page_id:
                                 ad["page_id"] = main_page_id
                         
@@ -1002,10 +1031,10 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                         
                         # 🆕 ADVERTISER SCRAPING: Scrape all ads from this advertiser's page
                         if SCRAPE_ADVERTISER_ADS and ad_scored.get("advertiser_url"):
-                            page_id = extract_page_id_from_url(ad_scored["advertiser_url"])
+                            advertiser_name = ad_scored.get("advertiser_name", "Unknown")
+                            print(f"\n🔍 Extracting page_id from {advertiser_name}...")
+                            page_id = await extract_page_id_from_html(page, ad_scored["advertiser_url"])
                             if page_id:
-                                advertiser_name = ad_scored.get("advertiser_name", "Unknown")
-                                print(f"\n🔍 Extracting page_id: {page_id} from {advertiser_name}")
                                 
                                 # Scrape all ads from this advertiser
                                 advertiser_ads = await scrape_advertiser_all_ads(page, page_id, advertiser_name, ad_scored)
