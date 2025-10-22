@@ -278,32 +278,40 @@
                     return;
                 }
 
-                container.innerHTML = data.map(ad => {
-                    const badge = getBadge(ad.days_running || 0);
-                    const brandName = ad.account_name || 'Unknown Brand';
-                    const initial = brandName.charAt(0).toUpperCase();
-                    
-                    // Always use fallback icon to avoid 403 errors from Facebook CDN
-                    const profileIcon = `<div class="advertiser-icon-fallback">${initial}</div>`;
-                    
-                    return `
-                        <div class="ad-card">
-                            <div class="ad-header">
-                                ${profileIcon}
-                                <div class="ad-brand">${brandName}</div>
+                try {
+                    const html = data.map(ad => {
+                        const badge = getBadge(ad.days_running || 0);
+                        const brandName = ad.account_name || 'Unknown Brand';
+                        const initial = brandName.charAt(0).toUpperCase();
+                        
+                        // Always use fallback icon to avoid 403 errors from Facebook CDN
+                        const profileIcon = `<div class="advertiser-icon-fallback">${initial}</div>`;
+                        
+                        return `
+                            <div class="ad-card">
+                                <div class="ad-header">
+                                    ${profileIcon}
+                                    <div class="ad-brand">${brandName}</div>
+                                </div>
+                                <div class="ad-caption">${ad.caption || 'No caption'}</div>
+                                <div class="ad-meta">
+                                    <span class="badge ${badge.class}">${badge.text}</span>
+                                    ${ad.days_running ? `<span class="badge badge-country">${ad.days_running}d running</span>` : ''}
+                                    ${ad.country ? `<span class="badge badge-country">${ad.country}</span>` : ''}
+                                    ${ad.monthly_visits && ad.monthly_visits > 0 ? `<span class="badge badge-country">📊 ${ad.monthly_visits.toLocaleString()} visits/mo</span>` : `<span class="badge badge-country">📊 Unknown visits</span>`}
+                                    ${ad.total_score ? `<span class="ad-score">Score: ${ad.total_score}</span>` : ''}
+                                    ${ad.creative_variant_count > 1 ? `<span class="ad-variants">🔥 ${ad.creative_variant_count} variants</span>` : ''}
+                                </div>
                             </div>
-                            <div class="ad-caption">${ad.caption || 'No caption'}</div>
-                            <div class="ad-meta">
-                                <span class="badge ${badge.class}">${badge.text}</span>
-                                ${ad.days_running ? `<span class="badge badge-country">${ad.days_running}d running</span>` : ''}
-                                ${ad.country ? `<span class="badge badge-country">${ad.country}</span>` : ''}
-                                ${ad.monthly_visits && ad.monthly_visits > 0 ? `<span class="badge badge-country">📊 ${ad.monthly_visits.toLocaleString()} visits/mo</span>` : `<span class="badge badge-country">📊 Unknown visits</span>`}
-                                ${ad.total_score ? `<span class="ad-score">Score: ${ad.total_score}</span>` : ''}
-                                ${ad.creative_variant_count > 1 ? `<span class="ad-variants">🔥 ${ad.creative_variant_count} variants</span>` : ''}
-                            </div>
-                        </div>
-                    `;
-                }).join('');
+                        `;
+                    }).join('');
+                    container.innerHTML = html;
+                    log(`🎨 Rendered ${data.length} ad cards successfully`);
+                } catch (renderError) {
+                    log(`❌ Render error: ${renderError.message}`);
+                    console.error('Render error details:', renderError);
+                    container.innerHTML = '<div class="loading">Error rendering ads</div>';
+                }
             } catch (error) {
                 log(`❌ Error: ${error.message}`);
                 container.innerHTML = '<div class="loading">Error loading ads</div>';
