@@ -30,7 +30,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 app = FastAPI(title="Product Research Tool — Thin Slice API")
 
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
-allowed_origins = [FRONTEND_URL]
+allowed_origins = [
+    FRONTEND_URL,
+    "https://b753f92c-5510-4537-9c61-358b6d74bdf3-00-390tl0pzcht9z.riker.replit.dev",
+    "*"  # Allow all origins for development
+]
 if os.environ.get("REPLIT_DEV_DOMAIN"):
     allowed_origins.append(f"https://{os.environ['REPLIT_DEV_DOMAIN']}")
 
