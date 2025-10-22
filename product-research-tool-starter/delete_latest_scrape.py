@@ -63,16 +63,26 @@ with engine.connect() as conn:
     last_24h_count = result.scalar()
     print(f"📆 Ads scraped in last 24 hours: {last_24h_count}")
     
+    # Show ads from last 48 hours
+    result = conn.execute(text("""
+        SELECT COUNT(*) 
+        FROM adcreative 
+        WHERE first_seen_ts >= NOW() - INTERVAL '48 hours'
+    """))
+    last_48h_count = result.scalar()
+    print(f"📆 Ads scraped in last 48 hours: {last_48h_count}")
+    
     print("\n" + "=" * 80)
     print("DELETE OPTIONS:")
     print("1. Last 30 minutes only")
     print("2. Last hour only")
     print("3. Last 24 hours only")
-    print("4. Today only")
-    print("5. Cancel (don't delete anything)")
+    print("4. Last 48 hours only")
+    print("5. Today only")
+    print("6. Cancel (don't delete anything)")
     print("=" * 80)
     
-    choice = input("\nEnter your choice (1-5): ").strip()
+    choice = input("\nEnter your choice (1-6): ").strip()
     
     if choice == "1":
         delete_query = "DELETE FROM adcreative WHERE first_seen_ts >= NOW() - INTERVAL '30 minutes'"
@@ -87,10 +97,14 @@ with engine.connect() as conn:
         delete_count = last_24h_count
         timeframe = "last 24 hours"
     elif choice == "4":
+        delete_query = "DELETE FROM adcreative WHERE first_seen_ts >= NOW() - INTERVAL '48 hours'"
+        delete_count = last_48h_count
+        timeframe = "last 48 hours"
+    elif choice == "5":
         delete_query = "DELETE FROM adcreative WHERE DATE(first_seen_ts) = CURRENT_DATE"
         delete_count = today_count
         timeframe = "today"
-    elif choice == "5":
+    elif choice == "6":
         print("❌ Cancelled - no ads deleted")
         exit(0)
     else:
