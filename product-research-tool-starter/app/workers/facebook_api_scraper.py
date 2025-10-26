@@ -10,6 +10,9 @@ import logging
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+from utils.r2_uploader import r2_uploader
 
 load_dotenv()
 
@@ -260,13 +263,14 @@ def convert_api_ad_to_scraper_format(api_ad: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def scrape_keyword_with_api(keyword: str, limit: int = 100) -> List[Dict[str, Any]]:
+def scrape_keyword_with_api(keyword: str, limit: int = 100, upload_to_r2: bool = True) -> List[Dict[str, Any]]:
     """
     Scrape ads for a keyword using Facebook API
     
     Args:
         keyword: Search term
         limit: Max number of ads to retrieve
+        upload_to_r2: Whether to download and upload media to Cloudflare R2
     
     Returns:
         List of ads in scraper format
@@ -286,6 +290,16 @@ def scrape_keyword_with_api(keyword: str, limit: int = 100) -> List[Dict[str, An
         
         # Convert to our format
         scraper_ads = [convert_api_ad_to_scraper_format(ad) for ad in api_ads]
+        
+        # Upload media to R2 if enabled
+        if upload_to_r2 and r2_uploader.enabled:
+            logger.info(f"📤 Uploading media to Cloudflare R2...")
+            for i, ad in enumerate(scraper_ads):
+                logger.info(f"Processing ad {i+1}/{len(scraper_ads)}: {ad.get('external_id')}")
+                scraper_ads[i] = r2_uploader.process_ad_media(ad)
+            logger.info(f"✅ Media upload complete for {len(scraper_ads)} ads")
+        elif not r2_uploader.enabled:
+            logger.info("⚠️  R2 not configured - keeping Facebook URLs")
         
         logger.info(f"Converted {len(scraper_ads)} API ads to scraper format")
         return scraper_ads

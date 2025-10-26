@@ -81,7 +81,14 @@ Create `.github/workflows/build-docker.yml` to auto-build on push.
    FACEBOOK_ACCESS_TOKEN=your_token
    SPYFU_API_KEY=your_key
    RAPIDAPI_KEY=your_key
+   R2_ACCOUNT_ID=your_cloudflare_account_id
+   R2_ACCESS_KEY_ID=your_r2_access_key
+   R2_SECRET_ACCESS_KEY=your_r2_secret_key
+   R2_BUCKET_NAME=fb-ad-media
+   R2_PUBLIC_URL=https://cdn.yourdomain.com
    ```
+   
+   **Note:** R2 variables are optional. If not set, scraper will use Facebook URLs (which expire in 24-72 hours). See `CLOUDFLARE_R2_SETUP.md` for setup guide.
 
 5. **Select GPU/CPU:**
    - **CPU Pod**: $0.14-$0.30/hour (sufficient for scraping)

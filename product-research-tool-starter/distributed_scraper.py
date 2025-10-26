@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from app.workers.run_test_scraper import main as run_test_scraper
 from app.db.repo import db_get_ad_by_hash, db_insert_ad, db_domain_exists, db_insert_domain, make_creative_hash
 from app.workers.spyfu_api import get_seo_clicks
+from app.utils.r2_uploader import r2_uploader
 from sqlmodel import Session, select
 from app.db.repo import engine
 from app.db.models import AdCreative
@@ -140,6 +141,10 @@ def process_keyword(keyword: str, worker_id: int, logger: logging.Logger) -> Dic
             # Attach SEO clicks and save ad with all metrics
             ad["seo_clicks"] = seo_clicks
             ad["monthly_visits"] = seo_clicks  # Already converted by run_test_scraper
+            
+            # Upload media to R2 if enabled
+            if r2_uploader.enabled:
+                ad = r2_uploader.process_ad_media(ad)
             
             try:
                 retry_on_db_locked(db_insert_ad, ad)

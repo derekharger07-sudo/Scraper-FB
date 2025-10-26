@@ -28,6 +28,7 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Environment Requirements**: Requires SESSION_SECRET environment variable (fails to start if not set). Frontend URL can be configured via FRONTEND_URL env var (defaults to http://localhost:3000).
 
 ### Technical Implementations
+-   **Cloudflare R2 Permanent Storage (NEW)**: Automatic media download and upload to Cloudflare R2 for permanent URLs. During scraping, all ad images, videos, and favicons are downloaded from Facebook's expiring URLs, uploaded to R2 bucket, and replaced with permanent Cloudflare URLs. Completely optional (gracefully disabled if R2 credentials not configured). Uses boto3 S3-compatible client with automatic retry and error handling. Files stored at `ads/{ad_id}/{media_type}_{index}.{ext}`. Cost: ~$10-20/month for 100GB. See `CLOUDFLARE_R2_SETUP.md` for setup guide. Main module: `app/utils/r2_uploader.py`.
 -   **AI-Driven Category Classification**: Lightweight keyword-based classification that automatically assigns each ad to one of 32 product niches (e.g., Beauty & Health, Women's Clothing, Electronics, etc.). Analyzes caption, product_name, account_name, and landing_url fields using weighted keyword matching. Non-intrusive add-on that enriches existing ads with a `category` field without modifying scraping logic. Run `classify_ads.py` to classify all ads in the database.
 -   **Smart Spam & Quality Filters**: Automatically skips login/error pages, romance/fantasy novel ads (100+ advertisers and 40+ keywords including "love stories", "chapter", "novel" checked in advertiser name, caption, product name, and URL), mobile app store ads (Apple App Store: `apps.apple.com`, `itunes.apple.com`; Google Play: `play.google.com`, `app.google.com`), large marketplaces (Walmart, Temu), dating/video chat spam apps (TP 1014 17, app.adjust.com tracking URLs), and ads without extractable product information or broken media.
 -   **Survey/Quiz Page Detection**: Lightweight text-based detection that runs AFTER product extraction to classify pages as "survey_page" or "product_page" without interfering with extraction. Checks for 20+ quiz/survey keywords in HTML and URL (e.g., "take our quiz", "find your type", "personalized plan").
@@ -57,8 +58,10 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 
 ## External Dependencies
 -   **PostgreSQL**: Primary database for data storage.
+-   **Cloudflare R2 (Optional)**: S3-compatible object storage for permanent ad media URLs. Replaces expiring Facebook URLs with permanent Cloudflare CDN links. Requires R2 account, bucket, and API credentials (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME, R2_PUBLIC_URL). Uses boto3 for API access. Setup guide: `CLOUDFLARE_R2_SETUP.md`.
 -   **Playwright**: For browser automation and web scraping (e.g., Facebook Ads Library).
 -   **SpyFu API**: For retrieving estimated website traffic and SEO data.
 -   **OpenAI API (GPT-5)**: For advanced AI-powered video and creative analysis.
 -   **Pytesseract, OpenCV-Python, Pillow**: For OCR and image/video processing within the AI video analyzer.
+-   **boto3**: AWS SDK for Python, used for Cloudflare R2 S3-compatible API access.
 -   **Uvicorn**: ASGI server to run FastAPI.
