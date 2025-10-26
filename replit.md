@@ -14,10 +14,11 @@ The application is built with FastAPI for the web API, SQLModel as the ORM, and 
 The system focuses on providing clear, actionable product opportunity cards. Ads are scored and categorized with star ratings (1-5 stars) based on a weighted formula. Filters are implemented to ensure only high-quality, relevant product ads are displayed.
 
 ### Technical Implementations
+-   **Facebook Marketing API Scraper (NEW)**: Official Facebook Graph API integration for scraping ads with permanent, non-expiring image URLs. Uses API v21.0 with parallel architecture (10 workers × 10 threads). Eliminates "URL signature expired" errors. Token stored in `FACEBOOK_ACCESS_TOKEN` secret. Main files: `facebook_api_scraper.py`, `distributed_scraper_api.py`, `test_facebook_api.py`. See `API_VS_CHROMIUM.md` for comparison.
 -   **Smart Spam & Quality Filters**: Automatically skips login/error pages, Facebook landing pages (`facebook.com`, `fb.me` for local services, fitness studios, yoga classes), romance/fantasy novel ads (100+ advertisers and 40+ keywords including "love stories", "chapter", "novel", "reader" checked in advertiser name, caption, product name, and URL), mobile app store ads (Apple App Store: `apps.apple.com`, `itunes.apple.com`, `/id15`, `/id16`, `mt=8`; Google Play: `play.google.com`, `app.google.com`), and ads without extractable product information or broken media. Novel reader apps (LeReader, MoboReader) are filtered via "reader" keyword.
 -   **Advertiser Deep Scraping (Optional)**: Can scrape ALL ads from each advertiser by extracting the NUMERIC page_id from the advertiser's Facebook page HTML (searches for `"associated_page_id"` in the source code) and navigating to their Ad Library profile. Controlled by `SCRAPE_ADVERTISER_ADS` flag in run_test_scraper.py and `ENABLE_ADVERTISER_SCRAPING` in distributed_scraper.py. When enabled, finds complete ad portfolios beyond keyword search results. Uses proper numeric page IDs (e.g., 112282648352877) instead of usernames.
 -   **Survey/Quiz Page Detection**: Two-layer keyword-based detection that runs AFTER product extraction to classify pages as "survey_page" or "product_page" without interfering with extraction. Layer 1 (Visible Text): Scans user-visible text for specific phrases like "take our quiz", "start quiz", "personalized plan", "calculate your", "step 1 of", "next question", "take the quiz", "start assessment", "start the quiz". Layer 2 (URL): Checks URL for "quiz", "assessment", "onboarding". Includes 1-second wait after page load for JavaScript-rendered content. Does NOT scan scripts to avoid false positives from dormant quiz app plugins.
--   **Distributed Facebook Ad Scraper**: High-performance parallel scraping architecture with 5 workers, 10 threads each, incorporating deduplication and thread-safe retry logic.
+-   **Distributed Facebook Ad Scraper (Chromium)**: High-performance parallel scraping architecture with 5 workers, 10 threads each, incorporating deduplication and thread-safe retry logic. Legacy method with expiring image URLs.
 -   **Facebook Ad Creative Image Detection**: Direct extraction of real ad images using URL patterns (`fbcdn.net`, `/v/t39.`, image extensions `.jpg/.png/.webp`) and Facebook-specific CSS classes (starting with `x` or containing `x15mokao`). Excludes favicons, logos, profile pictures, and icons via keyword filtering and spatial separation (advertiser header exclusion). Images under 100x100px are filtered out. Advertiser profile pictures (favicons) are extracted separately and stored in `advertiser_favicon` field.
 -   **GPT-5 AI Video Analyzer**: Extracts frames and performs OCR from ad videos, then uses GPT-5 for multimodal analysis of emotions, scene types, product focus, and creative structure.
 -   **Advertiser Favicon Extraction**: Multi-strategy extraction of advertiser profile pictures: (1) searches within advertiser link, (2) checks parent containers, (3) identifies small images (≤100px) with Facebook CDN URLs (scontent). Extracts from src, data-src, or currentSrc attributes with debug logging.
@@ -46,8 +47,14 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 
 ## External Dependencies
 -   **PostgreSQL**: Primary database for data storage.
--   **Playwright**: For browser automation and web scraping (e.g., TikTok Creative Center, Facebook Ads Library).
+-   **Facebook Marketing API**: Official Graph API v21.0 for scraping ads with permanent image URLs. Requires `FACEBOOK_ACCESS_TOKEN` (stored in Replit Secrets).
+-   **Playwright**: For browser automation and web scraping (e.g., TikTok Creative Center, Facebook Ads Library). Used in legacy Chromium scraper.
 -   **SpyFu API**: For retrieving estimated website traffic and SEO data.
 -   **OpenAI API (GPT-5)**: For advanced AI-powered video and creative analysis.
 -   **Pytesseract, OpenCV-Python, Pillow**: For OCR and image/video processing within the AI video analyzer.
 -   **Uvicorn**: ASGI server to run FastAPI.
+
+## Data Management Scripts
+-   **delete_expired_ads.py**: Removes ads older than 1-3 days (expired image URLs from Chromium scraping)
+-   **delete_incomplete_ads.py**: Removes ads with missing creatives or favicons
+-   **delete_latest_scrape.py**: Removes ads from last 30 min / 1 hour / 24 hours / 48 hours / today
