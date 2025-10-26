@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  scraper-api:
+    build:
+      context: ..
+      dockerfile: runpod/Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - FACEBOOK_ACCESS_TOKEN=${FACEBOOK_ACCESS_TOKEN}
+      - SPYFU_API_KEY=${SPYFU_API_KEY}
+      - RAPIDAPI_KEY=${RAPIDAPI_KEY}
+    volumes:
+      - ../logs:/app/logs
+      - ../keywords_246_full.txt:/app/keywords_246_full.txt
+    restart: unless-stopped
+    # For RunPod, increase shared memory
+    shm_size: '2gb'

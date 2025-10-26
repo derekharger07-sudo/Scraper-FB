@@ -1,0 +1,27 @@
+# FastAPI & Web Server
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.9
+python-dotenv==1.0.0
+
+# Database
+sqlmodel==0.0.14
+psycopg2-binary==2.9.9
+sqlalchemy==2.0.25
+
+# Scraping
+playwright==1.45.0
+requests==2.31.0
+beautifulsoup4==4.12.3
+
+# OpenAI (for AI analysis)
+openai==1.12.0
+
+# Image/Video Processing
+opencv-python==4.9.0.80
+pillow==10.2.0
+pytesseract==0.3.10
+
+# Utilities
+pyyaml==6.0.1
+python-dateutil==2.8.2
