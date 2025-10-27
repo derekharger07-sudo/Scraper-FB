@@ -1,0 +1,38 @@
+================================================================================
+root@cc6ac6ffcb6f:/workspace/facebook-ad-scraper/product-research-tool-starter# export FACEBOOK_ACCESS_TOKEN="EAATjkM8sZC8oBPZB29bAMjVHU6Mfj5bTBV5IhCLSpmQ6LzKtBtVnc4CR3V5202aZAUGoueUFNko5bm80OZCFVounsP5Y0jGZATl4FqOmknEjJPAIQ6qUaWD38U8loFgZAVTpUaz17cSrtQsJcjWff5dDQPXfVy7650HqYsHq8K6xQHgdvE1oFvHZC22zZCuKMC18NEkm"
+root@cc6ac6ffcb6f:/workspace/facebook-ad-scraper/product-research-tool-starter# python3 distributed_scraper_api_fast.py --keywords "skincare"
+R2 credentials not configured. Media upload disabled.
+================================================================================
+🚀 PHASE 1: FAST API-ONLY SCRAPER (No Chromium)
+================================================================================
+Workers: 5
+Concurrency per worker: 3
+Deep Scraping: ✅ ON
+R2 Upload: ❌ OFF
+Chromium Scraping: ❌ OFF (use chromium_enhancer.py afterwards)
+================================================================================
+📝 Using 1 custom keywords
+📊 Distributing 1 keywords across 1 workers
+
+INFO:worker_0:Worker 0 starting with 1 keywords
+INFO:worker_0:Processing keyword (API-only): 'skincare'
+INFO:app.workers.facebook_api_scraper:Fetching ads for 'skincare' (page 1)
+ERROR:app.workers.facebook_api_scraper:Request error: 500 Server Error: Internal Server Error for url: https://graph.facebook.com/v21.0/ads_archive?access_token=EAATjkM8sZC8oBPZB29bAMjVHU6Mfj5bTBV5IhCLSpmQ6LzKtBtVnc4CR3V5202aZAUGoueUFNko5bm80OZCFVounsP5Y0jGZATl4FqOmknEjJPAIQ6qUaWD38U8loFgZAVTpUaz17cSrtQsJcjWff5dDQPXfVy7650HqYsHq8K6xQHgdvE1oFvHZC22zZCuKMC18NEkm&ad_reached_countries=US&ad_active_status=ALL&ad_type=ALL&search_terms=skincare&media_type=ALL&limit=200&fields=id%2Cpage_id%2Cpage_name%2Cad_creative_body%2Cad_creative_link_caption%2Cad_creative_link_description%2Cad_creative_link_title%2Cad_delivery_start_time%2Cad_delivery_stop_time%2Cad_snapshot_url%2Ccurrency%2Cdemographic_distribution%2Cimpressions%2Clanguages%2Cpublisher_platforms%2Cad_creative_bodies%2Cad_creative_link_captions%2Cad_creative_link_descriptions%2Cad_creative_link_titles%2Cad_creative_link_urls%2Cad_creative_link_images%2Cad_creative_link_videos
+INFO:worker_0:Retrieved 0 initial ads
+INFO:worker_0:After filtering: 0 ads (removed 0)
+INFO:worker_0:Keyword 'skincare' complete: 0 saved, 0 duplicates
+INFO:worker_0:Worker 0 completed
+
+================================================================================
+✅ PHASE 1 COMPLETE!
+================================================================================
+Total ads saved: 0
+Duplicates skipped: 0
+Time elapsed: 0.5s
+Speed: 0.0 ads/second
+================================================================================
+
+📝 Next Step: Run Phase 2 to add product details:
+   python chromium_enhancer.py
+================================================================================
+root@cc6ac6ffcb6f:/workspace/facebook-ad-scraper/product-research-tool-starter# 
