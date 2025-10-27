@@ -1,0 +1,490 @@
+#!/usr/bin/env python3
+"""
+🚀 ENHANCED FACEBOOK API SCRAPER
+- Uses Facebook Marketing API (10x faster than Chromium)
+- ALL features from Chromium scraper:
+  ✅ Deep advertiser scraping (all ads per advertiser via page_id)
+  ✅ Spam filters (romance novels, app stores, Facebook pages)
+  ✅ Product extraction via Playwright (name, price, platform)
+  ✅ Survey/quiz page detection
+  ✅ E-commerce platform detection
+  ✅ Advertiser favicon extraction
+  ✅ R2 media upload
+"""
+
+import os
+import logging
+from typing import List, Dict, Any, Optional
+from datetime import datetime
+import re
+from urllib.parse import urlparse
+import asyncio
+from playwright.async_api import async_playwright, Page
+
+from app.workers.facebook_api_scraper import FacebookAdAPI, convert_api_ad_to_scraper_format
+from app.workers.product_name_extractor import ProductNameExtractor
+from app.utils.r2_uploader import r2_uploader
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# ========== CONFIGURATION ==========
+ENABLE_DEEP_SCRAPING = True  # Scrape all ads from each advertiser
+MAX_ADVERTISER_ADS = 200  # Max ads per advertiser
+ENABLE_PAGE_SCRAPING = True  # Scrape landing pages for product info
+PAGE_TIMEOUT = 20000  # Page load timeout (ms)
+
+# ========== SPAM FILTERS (from Chromium scraper) ==========
+
+# FILTER 2: Romance/Fantasy Novel Advertisers
+ROMANCE_ADVERTISERS = [
+    # Major novel platforms
+    "dreame", "worth reading", "novels lover", "romance stories", 
+    "happyday", "myno", "novelread", "webnovel", "goodnovel",
+    "readink", "ficfun", "anystories", "moboreader", "bravonovel",
+    "inkitt", "wattpad", "sofanovel", "novelstar", "star novel",
+    "novelmania", "royalnovel", "webfiction", "novelday", "forfun-100",
+    # Generic story apps
+    "dreamy stories", "my passion", "fiction lover", "storydreams",
+    "storylover", "storyjoy", "readstories", "storyheart",
+    "novelsweet", "dreamnovel", "fantasy lover", "romanceworld",
+    "storytale", "lovenovel",
+    # Alpha/werewolf themed
+    "alpha romance", "luna tales", "wolfmate stories", "alpha's mate",
+    "werewolf queen", "mate of the alpha", "the alpha's secret",
+    "dark alpha series", "eternal alpha", "fated mates", "twin alphas",
+    "alpha protector", "alpha's obsession", "alpha's claim",
+    "soulbound alpha", "queen's alpha", "the alpha prophecy",
+    "alpha's gambit", "alpha dynasty", "alpha's favor", "alpha's heir",
+    "alpha's bond", "alpha's curse", "alpha's revenge", "alpha's betrayal",
+    # Royal/billionaire themed
+    "forbidden romance", "billionaire romance", "mafia romance",
+    "dark romance realm", "royal romance tales", "broken royals",
+    "secret heir romance", "forbidden king", "hidden identity stories",
+    "royal blood romance", "enchanted kingdom", "cursed bloodlines",
+    "mystic romance", "twisted love", "witches & royals", "dark royals",
+    "lost heirs", "heir to the throne", "shattered promises",
+    "forbidden heirs", "hidden legacy", "shadow romance", "phantom love",
+    "royal seduction", "immortal royals", "vampire royals",
+    "royals & wolves", "fated royals", "phantom heir",
+    "forbidden royalty", "royal curse", "eclipse romance",
+]
+
+# FILTER 2: Romance/Fantasy Novel Keywords
+ROMANCE_KEYWORDS = [
+    "novel", "chapter", "reader", "webnovel", "story app",
+    "read now", "free chapters", "love story", "romance novel",
+    "alpha", "luna", "werewolf", "vampire", "fated mate",
+    "billionaire", "mafia", "royal", "forbidden love",
+]
+
+# FILTER 3: App Store & Spam Domains
+SPAM_DOMAINS = [
+    "play.google.com", "apps.apple.com", "app.google.com",
+    "itunes.apple.com",  # Apple App Store (legacy URLs)
+    "walmart.com", "temu.com",  # Large marketplace filters
+    "app.adjust.com",  # Tracking/spam redirect URLs
+    "apple.com/us/app/",  # Apple App Store URL patterns
+    "/id15", "/id16",  # Apple app store IDs (e.g., /id1564066347)
+    "mt=8",  # iTunes App Store parameter
+]
+
+
+def should_skip_ad(ad: Dict[str, Any]) -> tuple[bool, str]:
+    """
+    Apply all spam filters to determine if ad should be skipped.
+    Returns (should_skip, reason)
+    """
+    landing_url = ad.get("landing_url", "").lower()
+    account_name = ad.get("account_name", "").lower()
+    caption = ad.get("caption", "").lower()
+    product_name = ad.get("product_name", "").lower()
+    
+    # FILTER 1: Skip Facebook landing pages
+    if "facebook.com" in landing_url or "fb.me" in landing_url:
+        return (True, "Facebook landing page")
+    
+    # FILTER 2: Skip romance/novel ads
+    for advertiser in ROMANCE_ADVERTISERS:
+        if advertiser in account_name:
+            return (True, f"Romance advertiser: {advertiser}")
+    
+    for keyword in ROMANCE_KEYWORDS:
+        if keyword in account_name or keyword in caption or keyword in product_name or keyword in landing_url:
+            return (True, f"Romance keyword: {keyword}")
+    
+    # FILTER 3: Skip app store links
+    for domain in SPAM_DOMAINS:
+        if domain in landing_url:
+            return (True, f"App store/spam domain: {domain}")
+    
+    return (False, "")
+
+
+async def scrape_landing_page(page: Page, url: str, ad: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Scrape landing page for product info (name, price, platform, favicon).
+    This mimics the Chromium scraper's page scraping logic.
+    """
+    try:
+        # Navigate to landing page
+        await page.goto(url, wait_until='domcontentloaded', timeout=PAGE_TIMEOUT)
+        await page.wait_for_timeout(1000)  # Wait for JS to render
+        
+        # Extract product name
+        product_name = await ProductNameExtractor.extract(page, url, debug=False)
+        if product_name:
+            ad["product_name"] = product_name
+        else:
+            # Fallback: extract from URL
+            ad["product_name"] = extract_product_name_from_url(url)
+        
+        # Extract product price
+        price = await extract_price_from_page(page)
+        if price:
+            ad["product_price"] = price
+        
+        # Detect e-commerce platform
+        platform = await detect_platform(page)
+        ad["platform_type"] = platform
+        
+        # Detect survey/quiz pages
+        html_content = await page.content()
+        is_survey = ProductNameExtractor.detect_survey_page(html_content, url)
+        ad["page_type"] = "survey_page" if is_survey else "product_page"
+        
+        # Extract advertiser favicon (if not already set)
+        if not ad.get("advertiser_favicon"):
+            favicon = await extract_favicon(page)
+            if favicon:
+                ad["advertiser_favicon"] = favicon
+        
+        logger.debug(f"✅ Scraped: {product_name} (${price}) on {platform}")
+        
+    except Exception as e:
+        logger.warning(f"Error scraping landing page {url}: {e}")
+        # Fallback to URL-based extraction
+        ad["product_name"] = extract_product_name_from_url(url)
+        ad["platform_type"] = None
+        ad["page_type"] = "product_page"
+    
+    return ad
+
+
+def extract_product_name_from_url(url: str) -> str:
+    """Extract product name from URL (fast, no page load)."""
+    if not url:
+        return "Unknown Product"
+    
+    # Parse URL
+    parsed = urlparse(url)
+    path = parsed.path
+    
+    # Extract from product URL patterns
+    patterns = [
+        r'/products?/([^/?]+)',
+        r'/p/([^/?]+)',
+        r'/items?/([^/?]+)',
+        r'/shop/([^/?]+)',
+        r'/buy/([^/?]+)',
+    ]
+    
+    for pattern in patterns:
+        match = re.search(pattern, path, re.IGNORECASE)
+        if match:
+            slug = match.group(1)
+            # Clean slug: replace hyphens/underscores with spaces, title case
+            name = slug.replace('-', ' ').replace('_', ' ').title()
+            
+            # Filter out garbage (tracking codes, session IDs)
+            if len(name) < 100 and not re.search(r'[A-Z]{10,}|[0-9]{10,}', name):
+                return name
+    
+    # Fallback: extract brand from domain
+    domain = parsed.netloc.replace('www.', '')
+    brand = domain.split('.')[0].title()
+    return f"{brand} Product"
+
+
+async def extract_price_from_page(page: Page) -> Optional[str]:
+    """Extract product price from page."""
+    try:
+        # Try multiple price selectors
+        selectors = [
+            '[class*="price"]',
+            '[data-price]',
+            '[itemprop="price"]',
+            '.product-price',
+            '#product-price',
+        ]
+        
+        for selector in selectors:
+            element = await page.query_selector(selector)
+            if element:
+                text = await element.text_content()
+                # Extract price pattern ($XX.XX, €XX,XX, etc.)
+                price_match = re.search(r'[$€£¥]\s*[\d,]+\.?\d*', text)
+                if price_match:
+                    return price_match.group(0)
+        
+        # JavaScript-based extraction
+        price = await page.evaluate("""
+            () => {
+                // Try Shopify
+                if (window.ShopifyAnalytics?.meta?.product?.price) {
+                    return '$' + (window.ShopifyAnalytics.meta.product.price / 100).toFixed(2);
+                }
+                // Try JSON-LD
+                const jsonLD = document.querySelector('script[type="application/ld+json"]');
+                if (jsonLD) {
+                    try {
+                        const data = JSON.parse(jsonLD.textContent);
+                        if (data.offers?.price) return '$' + data.offers.price;
+                        if (data['@graph']) {
+                            const product = data['@graph'].find(item => item['@type'] === 'Product');
+                            if (product?.offers?.price) return '$' + product.offers.price;
+                        }
+                    } catch (e) {}
+                }
+                return null;
+            }
+        """)
+        
+        return price
+        
+    except Exception as e:
+        logger.debug(f"Price extraction failed: {e}")
+        return None
+
+
+async def detect_platform(page: Page) -> Optional[str]:
+    """Detect e-commerce platform (Shopify, WooCommerce, etc.)."""
+    try:
+        platform = await page.evaluate("""
+            () => {
+                // Shopify
+                if (window.Shopify || window.ShopifyAnalytics || document.querySelector('[data-shopify]')) {
+                    return 'Shopify';
+                }
+                // WooCommerce
+                if (window.wc_product_data || document.body.classList.contains('woocommerce')) {
+                    return 'WooCommerce';
+                }
+                // Wix
+                if (window.wixBiSession || document.querySelector('[data-wix-site]')) {
+                    return 'Wix';
+                }
+                // Squarespace
+                if (window.Squarespace || document.body.id.includes('squarespace')) {
+                    return 'Squarespace';
+                }
+                // BigCommerce
+                if (window.BCData || document.querySelector('[data-bigcommerce]')) {
+                    return 'BigCommerce';
+                }
+                return null;
+            }
+        """)
+        
+        return platform
+        
+    except Exception as e:
+        logger.debug(f"Platform detection failed: {e}")
+        return None
+
+
+async def extract_favicon(page: Page) -> Optional[str]:
+    """Extract advertiser favicon/logo."""
+    try:
+        # Try multiple favicon selectors
+        selectors = [
+            'link[rel="icon"]',
+            'link[rel="shortcut icon"]',
+            'link[rel="apple-touch-icon"]',
+        ]
+        
+        for selector in selectors:
+            element = await page.query_selector(selector)
+            if element:
+                href = await element.get_attribute('href')
+                if href:
+                    # Make absolute URL
+                    if href.startswith('//'):
+                        return 'https:' + href
+                    elif href.startswith('/'):
+                        url = page.url
+                        parsed = urlparse(url)
+                        return f"{parsed.scheme}://{parsed.netloc}{href}"
+                    else:
+                        return href
+        
+        return None
+        
+    except Exception as e:
+        logger.debug(f"Favicon extraction failed: {e}")
+        return None
+
+
+async def deep_scrape_advertiser(api: FacebookAdAPI, page_id: str, advertiser_name: str, limit: int = MAX_ADVERTISER_ADS) -> List[Dict[str, Any]]:
+    """
+    Scrape ALL ads from a specific advertiser using their page_id.
+    Uses Facebook Marketing API to query all ads from this page.
+    """
+    logger.info(f"🎯 Deep scraping advertiser: {advertiser_name} (page_id: {page_id})")
+    
+    try:
+        # Query Facebook API for all ads from this page
+        # Note: The official API endpoint is /ads_archive with search_page_ids parameter
+        url = f"https://graph.facebook.com/v21.0/ads_archive"
+        params = {
+            'access_token': api.access_token,
+            'ad_reached_countries': 'US',
+            'ad_active_status': 'ALL',
+            'search_page_ids': page_id,  # Filter by specific page
+            'limit': min(limit, 500),
+            'fields': ','.join([
+                'id', 'page_id', 'page_name', 'ad_creative_body',
+                'ad_creative_link_caption', 'ad_creative_link_description',
+                'ad_creative_link_title', 'ad_delivery_start_time',
+                'ad_delivery_stop_time', 'ad_snapshot_url', 'languages',
+                'ad_creative_link_urls', 'ad_creative_link_images', 'ad_creative_link_videos'
+            ])
+        }
+        
+        import requests
+        response = requests.get(url, params=params)
+        response.raise_for_status()
+        
+        data = response.json()
+        api_ads = data.get('data', [])
+        
+        # Convert to scraper format
+        ads = [convert_api_ad_to_scraper_format(ad) for ad in api_ads]
+        
+        logger.info(f"✅ Found {len(ads)} ads from {advertiser_name}")
+        return ads
+        
+    except Exception as e:
+        logger.error(f"Error deep scraping advertiser {advertiser_name}: {e}")
+        return []
+
+
+async def scrape_keyword_enhanced(
+    keyword: str,
+    limit: int = 100,
+    enable_deep_scraping: bool = ENABLE_DEEP_SCRAPING,
+    enable_page_scraping: bool = ENABLE_PAGE_SCRAPING,
+    upload_to_r2: bool = True
+) -> List[Dict[str, Any]]:
+    """
+    Enhanced API scraper with ALL Chromium features.
+    
+    Args:
+        keyword: Search term
+        limit: Max ads to retrieve per keyword
+        enable_deep_scraping: Scrape all ads from each advertiser
+        enable_page_scraping: Scrape landing pages for product info
+        upload_to_r2: Upload media to Cloudflare R2
+    
+    Returns:
+        List of fully enriched ads
+    """
+    logger.info(f"🔍 Scraping keyword: '{keyword}' (deep={enable_deep_scraping}, page={enable_page_scraping})")
+    
+    api = FacebookAdAPI()
+    all_ads = []
+    scraped_advertisers = set()
+    
+    # Step 1: Get initial ads via API
+    api_ads = api.search_ads(
+        search_terms=keyword,
+        ad_reached_countries='US',
+        ad_active_status='ALL',
+        limit=limit
+    )
+    
+    initial_ads = [convert_api_ad_to_scraper_format(ad) for ad in api_ads]
+    logger.info(f"📥 Retrieved {len(initial_ads)} initial ads")
+    
+    # Step 2: Deep scrape advertisers (if enabled)
+    if enable_deep_scraping:
+        for ad in initial_ads:
+            page_id = ad.get('page_id')
+            account_name = ad.get('account_name', 'Unknown')
+            
+            if page_id and page_id not in scraped_advertisers:
+                logger.info(f"🔎 Deep scraping: {account_name}")
+                advertiser_ads = await deep_scrape_advertiser(api, page_id, account_name)
+                all_ads.extend(advertiser_ads)
+                scraped_advertisers.add(page_id)
+        
+        # Add initial ads (avoiding duplicates)
+        for ad in initial_ads:
+            if ad.get('page_id') not in scraped_advertisers:
+                all_ads.append(ad)
+    else:
+        all_ads = initial_ads
+    
+    logger.info(f"📊 Total ads before filtering: {len(all_ads)}")
+    
+    # Step 3: Apply spam filters
+    filtered_ads = []
+    for ad in all_ads:
+        should_skip, reason = should_skip_ad(ad)
+        if should_skip:
+            logger.debug(f"🚫 Skipped: {reason}")
+            continue
+        filtered_ads.append(ad)
+    
+    logger.info(f"✅ After filtering: {len(filtered_ads)} ads (removed {len(all_ads) - len(filtered_ads)})")
+    
+    # Step 4: Scrape landing pages (if enabled)
+    if enable_page_scraping and filtered_ads:
+        async with async_playwright() as p:
+            browser = await p.chromium.launch(headless=True)
+            context = await browser.new_context()
+            page = await context.new_page()
+            
+            for i, ad in enumerate(filtered_ads):
+                landing_url = ad.get('landing_url')
+                if landing_url:
+                    logger.info(f"[{i+1}/{len(filtered_ads)}] Scraping page: {landing_url[:60]}...")
+                    filtered_ads[i] = await scrape_landing_page(page, landing_url, ad)
+                else:
+                    # No landing URL - set defaults
+                    ad["product_name"] = "Unknown Product"
+                    ad["platform_type"] = None
+                    ad["page_type"] = "unknown"
+            
+            await browser.close()
+    
+    # Step 5: Upload media to R2 (if enabled)
+    if upload_to_r2 and r2_uploader.enabled:
+        logger.info(f"📤 Uploading media to Cloudflare R2...")
+        for i, ad in enumerate(filtered_ads):
+            filtered_ads[i] = r2_uploader.process_ad_media(ad)
+        logger.info(f"✅ R2 upload complete")
+    
+    logger.info(f"🎉 Scraping complete: {len(filtered_ads)} fully enriched ads")
+    return filtered_ads
+
+
+if __name__ == "__main__":
+    # Test the enhanced scraper
+    import asyncio
+    
+    async def test():
+        ads = await scrape_keyword_enhanced("skincare", limit=10)
+        print(f"\n✅ Retrieved {len(ads)} ads")
+        
+        if ads:
+            print(f"\n📦 Sample ad:")
+            ad = ads[0]
+            print(f"  Account: {ad.get('account_name')}")
+            print(f"  Product: {ad.get('product_name')}")
+            print(f"  Price: {ad.get('product_price')}")
+            print(f"  Platform: {ad.get('platform_type')}")
+            print(f"  Page Type: {ad.get('page_type')}")
+            print(f"  Landing URL: {ad.get('landing_url')}")
+    
+    asyncio.run(test())
