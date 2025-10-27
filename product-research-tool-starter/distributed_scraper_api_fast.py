@@ -17,7 +17,7 @@ import logging
 import argparse
 import asyncio
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Tuple
 from datetime import datetime
 import time
 
@@ -80,7 +80,7 @@ def setup_logging(worker_id: int) -> logging.Logger:
     return logger
 
 
-def should_skip_ad(ad: Dict[str, Any]) -> tuple[bool, str]:
+def should_skip_ad(ad: Dict[str, Any]) -> Tuple[bool, str]:
     """Apply spam filters."""
     landing_url = ad.get("landing_url", "").lower()
     account_name = ad.get("account_name", "").lower()
