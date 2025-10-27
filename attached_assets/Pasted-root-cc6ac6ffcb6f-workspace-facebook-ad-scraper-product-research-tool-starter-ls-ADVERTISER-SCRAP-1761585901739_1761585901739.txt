@@ -1,0 +1,23 @@
+root@cc6ac6ffcb6f:/workspace/facebook-ad-scraper/product-research-tool-starter# ls
+ADVERTISER_SCRAPING_GUIDE.md   QUICK_START_PC_TO_REPLIT.md   classify_ads.py                         fix_install.bat             reset_database.py
+API_VS_CHROMIUM.md             README.md                     cleanup_broken_ads.py                   fix_install.sh              run_scraper.sh
+BACKFILL_GUIDE.md              RESCAN_GUIDE.md               cleanup_unknown_products.py             frontend.html               runpod
+CLOUDFLARE_R2_SETUP.md         RUNPOD_QUICKSTART.md          countries.txt                           infra                       share_prices.py
+COMPLETE_SETUP_CHECKLIST.md    SCRAPER_LOGS_EXPLAINED.md     debug.png                               init_database.py            share_prices_fast.py
+CONNECT_TO_REPLIT_DATABASE.md  TROUBLESHOOTING_0_ADS.md      debug_extraction.py                     install_and_run.bat         share_traffic_by_domain.py
+DATA_EXTRACTION_SUMMARY.md     TWO_LAYER_DETECTION_GUIDE.md  debug_page.html                         install_and_run.sh          share_traffic_smart.py
+DISTRIBUTED_SCRAPER_README.md  VERIFY_SETUP.md               debug_scraper.py                        keywords.txt                share_traffic_sql.py
+DOWNLOAD_INSTRUCTIONS.txt      WINDOWS_FIX.md                delete_expired_ads.py                   keywords_246_full.txt       simple_scraper.py
+FAST_MODE_PERFORMANCE.md       analyze_spam.py               delete_incomplete_ads.py                keywords_52_test.txt        test_db_connection.py
+LOCAL_SETUP.md                 app                           delete_latest_scrape.py                 keywords_leggings_only.txt  test_dedup.py
+PC_SETUP_GUIDE.md              backfill_advertiser_ads.py    distributed_scraper.py                  keywords_with_comments.txt  test_facebook_api.py
+PERFORMANCE_IMPROVEMENTS.md    backfill_prices.py            distributed_scraper_api.py              meta_debug.png              test_product_extraction.py
+QUICK_FIX_GUIDE.md             backfill_share_platforms.py   distributed_scraper_api_fast.py         quick_test.py               test_scraper_full.py
+QUICK_START.md                 backfill_traffic_data.py      distributed_scraper_api_fast.py.backup  replit.md
+QUICK_START_API.md             chromium_enhancer.py          dom_inspection.json                     requirements.txt
+root@cc6ac6ffcb6f:/workspace/facebook-ad-scraper/product-research-tool-starter# python distributed_scraper_api_fast.py --enable-r2
+  File "distributed_scraper_api_fast.py", line 1
+    400: Invalid request
+                 ^
+SyntaxError: invalid syntax
+root@cc6ac6ffcb6f:/workspace/facebook-ad-scraper/product-research-tool-starter# 
