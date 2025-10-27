@@ -1,5 +1,6 @@
 import os
 import hashlib
+from typing import List, Dict, Any
 from sqlmodel import SQLModel, create_engine, Session, select
 from sqlalchemy import text  # ✅ NEW: Import for SQL query
 from app.db.models import AdCreative, OpportunityCard
@@ -56,7 +57,7 @@ def make_creative_hash(ad: dict) -> str:
     return hashlib.md5(key.encode("utf-8")).hexdigest()
 
 # ✅ save_ads with deduplication and lifetime tracking
-def save_ads(ad_list: list[dict]) -> int:
+def save_ads(ad_list: List[Dict[str, Any]]) -> int:
     """Save scraped Meta ads into AdCreative using existing columns.
     - Stores search_query, country
     - Stores scoring fields
