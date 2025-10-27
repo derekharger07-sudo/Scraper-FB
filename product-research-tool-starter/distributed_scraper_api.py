@@ -102,9 +102,8 @@ async def process_keyword_api(keyword: str, worker_id: int, logger: logging.Logg
         logger.info(f"Processing keyword via enhanced API: '{keyword}'")
         
         # Scrape ads via enhanced API (with all Chromium features!)
-        # Run in thread pool to avoid blocking event loop
-        ads = await asyncio.to_thread(
-            scrape_keyword_enhanced,
+        # This is already async, so just await it directly
+        ads = await scrape_keyword_enhanced(
             keyword,
             limit=200,
             enable_deep_scraping=ENABLE_DEEP_SCRAPING,

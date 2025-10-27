@@ -31,8 +31,15 @@ logger = logging.getLogger(__name__)
 
 # Global rate limiter for Facebook API calls
 _last_api_call = 0
-_api_call_lock = asyncio.Lock()
+_api_call_lock = None  # Lazy initialization to avoid "no running event loop" error
 MIN_API_CALL_INTERVAL = 0.1  # 100ms between API calls (max 10 calls/sec)
+
+def get_api_lock():
+    """Lazy initialization of asyncio.Lock to avoid import-time event loop error."""
+    global _api_call_lock
+    if _api_call_lock is None:
+        _api_call_lock = asyncio.Lock()
+    return _api_call_lock
 
 # ========== CONFIGURATION ==========
 ENABLE_DEEP_SCRAPING = True  # Scrape all ads from each advertiser
@@ -340,8 +347,8 @@ async def rate_limited_api_call_with_retry(func, *args, retries=3, **kwargs):
     
     for attempt in range(retries):
         try:
-            # Rate limiting
-            async with _api_call_lock:
+            # Rate limiting (use lazy lock)
+            async with get_api_lock():
                 now = time.time()
                 time_since_last = now - _last_api_call
                 if time_since_last < MIN_API_CALL_INTERVAL:
