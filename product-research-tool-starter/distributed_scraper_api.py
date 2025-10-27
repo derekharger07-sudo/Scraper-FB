@@ -12,8 +12,8 @@ import os
 import sys
 import logging
 import argparse
+import asyncio
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import List, Dict, Any
 from datetime import datetime
 import time
@@ -21,7 +21,7 @@ import time
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent))
 
-from app.workers.facebook_api_scraper import scrape_keyword_with_api
+from app.workers.facebook_api_enhanced_scraper import scrape_keyword_enhanced
 from app.db.repo import db_get_ad_by_hash, db_insert_ad, db_domain_exists, db_insert_domain, make_creative_hash
 from app.workers.spyfu_api import get_seo_clicks
 from sqlmodel import Session, select
@@ -30,12 +30,17 @@ from app.db.models import AdCreative
 import re
 
 # Configuration
-NUM_WORKERS = 10  # 10 workers for aggressive scraping
-THREADS_PER_WORKER = 10  # 10 parallel API calls per worker
+NUM_WORKERS = 5  # Number of parallel workers (reduced to avoid resource exhaustion)
+MAX_CONCURRENT_KEYWORDS = 3  # Max keywords processing simultaneously per worker (avoid browser exhaustion)
 KEYWORDS_FILE = "keywords_246_full.txt"
 LOGS_DIR = "logs"
 MAX_RETRIES = 3
 RETRY_DELAY = 0.5
+
+# Enhanced Scraper Features (ALL Chromium features!)
+ENABLE_DEEP_SCRAPING = True  # Scrape all ads from each advertiser
+ENABLE_PAGE_SCRAPING = True  # Scrape landing pages for product info
+ENABLE_R2_UPLOAD = True  # Upload media to Cloudflare R2
 
 # Post-processing
 ENABLE_AUTO_CLASSIFICATION = True
@@ -91,13 +96,19 @@ def extract_root_domain(url: str) -> str:
     domain = domain.replace('www.', '')
     return domain
 
-def process_keyword_api(keyword: str, worker_id: int, logger: logging.Logger) -> Dict[str, Any]:
-    """Process a single keyword using Facebook API."""
+async def process_keyword_api(keyword: str, worker_id: int, logger: logging.Logger) -> Dict[str, Any]:
+    """Process a single keyword using enhanced Facebook API scraper."""
     try:
-        logger.info(f"Processing keyword via API: '{keyword}'")
+        logger.info(f"Processing keyword via enhanced API: '{keyword}'")
         
-        # Scrape ads via API
-        ads = scrape_keyword_with_api(keyword, limit=200)
+        # Scrape ads via enhanced API (with all Chromium features!)
+        ads = await scrape_keyword_enhanced(
+            keyword,
+            limit=200,
+            enable_deep_scraping=ENABLE_DEEP_SCRAPING,
+            enable_page_scraping=ENABLE_PAGE_SCRAPING,
+            upload_to_r2=ENABLE_R2_UPLOAD
+        )
         
         saved_count = 0
         skipped_duplicates = 0
@@ -164,44 +175,70 @@ def process_keyword_api(keyword: str, worker_id: int, logger: logging.Logger) ->
             'error': str(e)
         }
 
-def worker_thread(keywords: List[str], worker_id: int) -> List[Dict[str, Any]]:
-    """Worker thread that processes multiple keywords in parallel."""
+async def worker_thread(keywords: List[str], worker_id: int) -> List[Dict[str, Any]]:
+    """Worker thread that processes multiple keywords with bounded concurrency."""
     logger = setup_logging(worker_id)
     logger.info(f"Worker {worker_id} starting with {len(keywords)} keywords")
     
     results = []
     
-    with ThreadPoolExecutor(max_workers=THREADS_PER_WORKER) as executor:
-        future_to_keyword = {
-            executor.submit(process_keyword_api, kw, worker_id, logger): kw
-            for kw in keywords
-        }
-        
-        for future in as_completed(future_to_keyword):
-            keyword = future_to_keyword[future]
-            try:
-                result = future.result()
-                results.append(result)
-            except Exception as e:
-                logger.error(f"Thread error for '{keyword}': {e}")
-                results.append({'keyword': keyword, 'saved': 0, 'duplicates': 0, 'error': str(e)})
+    # Create semaphore to limit concurrent browsers (avoid resource exhaustion)
+    semaphore = asyncio.Semaphore(MAX_CONCURRENT_KEYWORDS)
+    
+    async def process_with_semaphore(kw: str) -> Dict[str, Any]:
+        """Process keyword with semaphore to limit concurrency."""
+        async with semaphore:
+            return await process_keyword_api(kw, worker_id, logger)
+    
+    # Process keywords with bounded concurrency
+    tasks = [process_with_semaphore(kw) for kw in keywords]
+    
+    # Run tasks with limited concurrency
+    keyword_results = await asyncio.gather(*tasks, return_exceptions=True)
+    
+    # Handle results and errors
+    for i, result in enumerate(keyword_results):
+        if isinstance(result, Exception):
+            logger.error(f"Error for '{keywords[i]}': {result}")
+            results.append({'keyword': keywords[i], 'saved': 0, 'duplicates': 0, 'error': str(result)})
+        else:
+            results.append(result)
     
     logger.info(f"Worker {worker_id} completed")
     return results
 
-def main():
-    parser = argparse.ArgumentParser(description='Facebook API Distributed Scraper')
+async def main():
+    parser = argparse.ArgumentParser(description='Enhanced Facebook API Distributed Scraper')
     parser.add_argument('--keywords', nargs='+', help='Specific keywords to scrape')
-    parser.add_argument('--workers', type=int, default=NUM_WORKERS, help='Number of workers')
-    parser.add_argument('--threads', type=int, default=THREADS_PER_WORKER, help='Threads per worker')
+    parser.add_argument('--workers', type=int, default=NUM_WORKERS, help='Number of parallel workers')
+    parser.add_argument('--concurrency', type=int, default=MAX_CONCURRENT_KEYWORDS, help='Max concurrent keywords per worker')
+    parser.add_argument('--no-deep', action='store_true', help='Disable deep advertiser scraping')
+    parser.add_argument('--no-page', action='store_true', help='Disable landing page scraping')
+    parser.add_argument('--no-r2', action='store_true', help='Disable R2 media upload')
     args = parser.parse_args()
     
+    # Override concurrency setting
+    global MAX_CONCURRENT_KEYWORDS
+    MAX_CONCURRENT_KEYWORDS = args.concurrency
+    
+    # Override config with CLI args
+    global ENABLE_DEEP_SCRAPING, ENABLE_PAGE_SCRAPING, ENABLE_R2_UPLOAD
+    if args.no_deep:
+        ENABLE_DEEP_SCRAPING = False
+    if args.no_page:
+        ENABLE_PAGE_SCRAPING = False
+    if args.no_r2:
+        ENABLE_R2_UPLOAD = False
+    
     print("=" * 80)
-    print("🚀 FACEBOOK API DISTRIBUTED SCRAPER")
+    print("🚀 ENHANCED FACEBOOK API SCRAPER (ALL CHROMIUM FEATURES!)")
     print("=" * 80)
     print(f"Workers: {args.workers}")
-    print(f"Threads per worker: {args.threads}")
-    print(f"Total parallel API calls: {args.workers * args.threads}")
+    print(f"Concurrency per worker: {MAX_CONCURRENT_KEYWORDS} keywords")
+    print(f"Max total concurrent: {args.workers * MAX_CONCURRENT_KEYWORDS} keywords")
+    print(f"Deep Scraping: {'✅ ON' if ENABLE_DEEP_SCRAPING else '❌ OFF'}")
+    print(f"Page Scraping: {'✅ ON' if ENABLE_PAGE_SCRAPING else '❌ OFF'}")
+    print(f"R2 Upload: {'✅ ON' if ENABLE_R2_UPLOAD else '❌ OFF'}")
     print("=" * 80)
     
     # Load keywords
@@ -217,29 +254,41 @@ def main():
         keywords = [line.strip() for line in keywords_file.read_text().splitlines() if line.strip()]
         print(f"📝 Loaded {len(keywords)} keywords from {KEYWORDS_FILE}")
     
-    # Split keywords across workers
-    keywords_per_worker = len(keywords) // args.workers
-    keyword_chunks = [
-        keywords[i:i + keywords_per_worker]
-        for i in range(0, len(keywords), keywords_per_worker)
-    ]
+    # Handle empty keyword case
+    if not keywords:
+        print("❌ No keywords to process!")
+        return
+    
+    # Split keywords across workers (handle edge cases)
+    num_workers = min(args.workers, len(keywords))  # Don't use more workers than keywords
+    keywords_per_worker = max(1, len(keywords) // num_workers)  # At least 1 keyword per worker
+    keyword_chunks = []
+    for i in range(0, len(keywords), keywords_per_worker):
+        chunk = keywords[i:i + keywords_per_worker]
+        if chunk:  # Only add non-empty chunks
+            keyword_chunks.append(chunk)
+    
+    print(f"📊 Distributing {len(keywords)} keywords across {len(keyword_chunks)} workers ({keywords_per_worker} keywords/worker)")
     
     start_time = time.time()
     
-    # Run workers in parallel
+    # Run workers in parallel with asyncio.gather
+    print(f"\n🚀 Starting {len(keyword_chunks)} workers in parallel...")
+    worker_tasks = [
+        worker_thread(chunk, i)
+        for i, chunk in enumerate(keyword_chunks)
+    ]
+    
+    # Execute all workers concurrently
+    all_results_nested = await asyncio.gather(*worker_tasks, return_exceptions=True)
+    
+    # Flatten results and handle errors
     all_results = []
-    with ThreadPoolExecutor(max_workers=args.workers) as executor:
-        futures = [
-            executor.submit(worker_thread, chunk, i)
-            for i, chunk in enumerate(keyword_chunks)
-        ]
-        
-        for future in as_completed(futures):
-            try:
-                results = future.result()
-                all_results.extend(results)
-            except Exception as e:
-                print(f"❌ Worker error: {e}")
+    for i, result in enumerate(all_results_nested):
+        if isinstance(result, Exception):
+            print(f"❌ Worker {i} error: {result}")
+        elif result:
+            all_results.extend(result)
     
     elapsed = time.time() - start_time
     
@@ -275,4 +324,5 @@ def main():
             os.system("python product-research-tool-starter/app/workers/share_prices.py")
 
 if __name__ == "__main__":
-    main()
+    import asyncio
+    asyncio.run(main())
