@@ -19,6 +19,7 @@ from datetime import datetime
 import re
 from urllib.parse import urlparse
 import asyncio
+import time
 from playwright.async_api import async_playwright, Page
 
 from app.workers.facebook_api_scraper import FacebookAdAPI, convert_api_ad_to_scraper_format
@@ -27,6 +28,11 @@ from app.utils.r2_uploader import r2_uploader
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+# Global rate limiter for Facebook API calls
+_last_api_call = 0
+_api_call_lock = asyncio.Lock()
+MIN_API_CALL_INTERVAL = 0.1  # 100ms between API calls (max 10 calls/sec)
 
 # ========== CONFIGURATION ==========
 ENABLE_DEEP_SCRAPING = True  # Scrape all ads from each advertiser
@@ -325,22 +331,55 @@ async def extract_favicon(page: Page) -> Optional[str]:
         return None
 
 
+async def rate_limited_api_call_with_retry(func, *args, retries=3, **kwargs):
+    """
+    Make a rate-limited API call with exponential backoff retry logic.
+    Wraps blocking calls in asyncio.to_thread to avoid blocking event loop.
+    """
+    global _last_api_call
+    
+    for attempt in range(retries):
+        try:
+            # Rate limiting
+            async with _api_call_lock:
+                now = time.time()
+                time_since_last = now - _last_api_call
+                if time_since_last < MIN_API_CALL_INTERVAL:
+                    await asyncio.sleep(MIN_API_CALL_INTERVAL - time_since_last)
+                
+                # Make the blocking call in a thread pool
+                result = await asyncio.to_thread(func, *args, **kwargs)
+                _last_api_call = time.time()
+                return result
+                
+        except Exception as e:
+            wait_time = (2 ** attempt) * 0.5  # Exponential backoff: 0.5s, 1s, 2s
+            logger.warning(f"⚠️ API call failed (attempt {attempt+1}/{retries}): {e}")
+            
+            if attempt < retries - 1:
+                logger.info(f"⏳ Retrying in {wait_time}s...")
+                await asyncio.sleep(wait_time)
+            else:
+                raise  # Re-raise on final attempt
+    
+    return None
+
+
 async def deep_scrape_advertiser(api: FacebookAdAPI, page_id: str, advertiser_name: str, limit: int = MAX_ADVERTISER_ADS) -> List[Dict[str, Any]]:
     """
     Scrape ALL ads from a specific advertiser using their page_id.
-    Uses Facebook Marketing API to query all ads from this page.
+    Uses Facebook Marketing API with rate limiting and retry logic.
     """
     logger.info(f"🎯 Deep scraping advertiser: {advertiser_name} (page_id: {page_id})")
     
     try:
         # Query Facebook API for all ads from this page
-        # Note: The official API endpoint is /ads_archive with search_page_ids parameter
         url = f"https://graph.facebook.com/v21.0/ads_archive"
         params = {
             'access_token': api.access_token,
             'ad_reached_countries': 'US',
             'ad_active_status': 'ALL',
-            'search_page_ids': page_id,  # Filter by specific page
+            'search_page_ids': page_id,
             'limit': min(limit, 500),
             'fields': ','.join([
                 'id', 'page_id', 'page_name', 'ad_creative_body',
@@ -351,11 +390,14 @@ async def deep_scrape_advertiser(api: FacebookAdAPI, page_id: str, advertiser_na
             ])
         }
         
+        # Make rate-limited API call with retry
         import requests
-        response = requests.get(url, params=params)
-        response.raise_for_status()
+        def make_request():
+            response = requests.get(url, params=params)
+            response.raise_for_status()
+            return response.json()
         
-        data = response.json()
+        data = await rate_limited_api_call_with_retry(make_request)
         api_ads = data.get('data', [])
         
         # Convert to scraper format
@@ -365,7 +407,7 @@ async def deep_scrape_advertiser(api: FacebookAdAPI, page_id: str, advertiser_na
         return ads
         
     except Exception as e:
-        logger.error(f"Error deep scraping advertiser {advertiser_name}: {e}")
+        logger.error(f"❌ Error deep scraping advertiser {advertiser_name}: {e}")
         return []
 
 
@@ -395,16 +437,20 @@ async def scrape_keyword_enhanced(
     all_ads = []
     scraped_advertisers = set()
     
-    # Step 1: Get initial ads via API
-    api_ads = api.search_ads(
-        search_terms=keyword,
-        ad_reached_countries='US',
-        ad_active_status='ALL',
-        limit=limit
-    )
-    
-    initial_ads = [convert_api_ad_to_scraper_format(ad) for ad in api_ads]
-    logger.info(f"📥 Retrieved {len(initial_ads)} initial ads")
+    # Step 1: Get initial ads via API (rate-limited)
+    try:
+        api_ads = await rate_limited_api_call_with_retry(
+            api.search_ads,
+            search_terms=keyword,
+            ad_reached_countries='US',
+            ad_active_status='ALL',
+            limit=limit
+        )
+        initial_ads = [convert_api_ad_to_scraper_format(ad) for ad in api_ads]
+        logger.info(f"📥 Retrieved {len(initial_ads)} initial ads")
+    except Exception as e:
+        logger.error(f"❌ Failed to retrieve initial ads for '{keyword}': {e}")
+        return []  # Return empty list on failure
     
     # Step 2: Deep scrape advertisers (if enabled)
     if enable_deep_scraping:
@@ -440,30 +486,51 @@ async def scrape_keyword_enhanced(
     
     # Step 4: Scrape landing pages (if enabled)
     if enable_page_scraping and filtered_ads:
-        async with async_playwright() as p:
-            browser = await p.chromium.launch(headless=True)
-            context = await browser.new_context()
-            page = await context.new_page()
-            
-            for i, ad in enumerate(filtered_ads):
-                landing_url = ad.get('landing_url')
-                if landing_url:
-                    logger.info(f"[{i+1}/{len(filtered_ads)}] Scraping page: {landing_url[:60]}...")
-                    filtered_ads[i] = await scrape_landing_page(page, landing_url, ad)
-                else:
-                    # No landing URL - set defaults
-                    ad["product_name"] = "Unknown Product"
-                    ad["platform_type"] = None
-                    ad["page_type"] = "unknown"
-            
-            await browser.close()
+        browser = None
+        try:
+            async with async_playwright() as p:
+                browser = await p.chromium.launch(headless=True)
+                context = await browser.new_context()
+                page = await context.new_page()
+                
+                for i, ad in enumerate(filtered_ads):
+                    landing_url = ad.get('landing_url')
+                    if landing_url:
+                        try:
+                            logger.info(f"[{i+1}/{len(filtered_ads)}] Scraping page: {landing_url[:60]}...")
+                            filtered_ads[i] = await scrape_landing_page(page, landing_url, ad)
+                        except Exception as e:
+                            logger.error(f"❌ Page scraping failed for {landing_url}: {e}")
+                            # Set defaults on error
+                            ad["product_name"] = "Unknown Product"
+                            ad["platform_type"] = None
+                            ad["page_type"] = "unknown"
+                    else:
+                        # No landing URL - set defaults
+                        ad["product_name"] = "Unknown Product"
+                        ad["platform_type"] = None
+                        ad["page_type"] = "unknown"
+                
+                await browser.close()
+                
+        except Exception as e:
+            logger.error(f"❌ Playwright initialization failed: {e}")
+            if browser:
+                try:
+                    await browser.close()
+                except:
+                    pass
     
-    # Step 5: Upload media to R2 (if enabled)
+    # Step 5: Upload media to R2 (if enabled) - Run in thread to avoid blocking
     if upload_to_r2 and r2_uploader.enabled:
         logger.info(f"📤 Uploading media to Cloudflare R2...")
-        for i, ad in enumerate(filtered_ads):
-            filtered_ads[i] = r2_uploader.process_ad_media(ad)
-        logger.info(f"✅ R2 upload complete")
+        try:
+            for i, ad in enumerate(filtered_ads):
+                # Run blocking R2 upload in thread pool
+                filtered_ads[i] = await asyncio.to_thread(r2_uploader.process_ad_media, ad)
+            logger.info(f"✅ R2 upload complete")
+        except Exception as e:
+            logger.error(f"❌ R2 upload failed: {e}")
     
     logger.info(f"🎉 Scraping complete: {len(filtered_ads)} fully enriched ads")
     return filtered_ads

@@ -102,7 +102,9 @@ async def process_keyword_api(keyword: str, worker_id: int, logger: logging.Logg
         logger.info(f"Processing keyword via enhanced API: '{keyword}'")
         
         # Scrape ads via enhanced API (with all Chromium features!)
-        ads = await scrape_keyword_enhanced(
+        # Run in thread pool to avoid blocking event loop
+        ads = await asyncio.to_thread(
+            scrape_keyword_enhanced,
             keyword,
             limit=200,
             enable_deep_scraping=ENABLE_DEEP_SCRAPING,
@@ -217,8 +219,11 @@ async def main():
     parser.add_argument('--no-r2', action='store_true', help='Disable R2 media upload')
     args = parser.parse_args()
     
-    # Override concurrency setting
+    # Override concurrency setting with validation
     global MAX_CONCURRENT_KEYWORDS
+    if args.concurrency <= 0:
+        print(f"❌ Error: --concurrency must be > 0 (got {args.concurrency})")
+        return
     MAX_CONCURRENT_KEYWORDS = args.concurrency
     
     # Override config with CLI args
