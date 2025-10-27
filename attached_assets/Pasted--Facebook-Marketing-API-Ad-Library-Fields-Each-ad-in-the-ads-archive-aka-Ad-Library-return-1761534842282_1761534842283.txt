@@ -1,0 +1,54 @@
+🧠 Facebook Marketing API — Ad Library Fields
+
+Each ad in the /ads_archive (aka “Ad Library”) returns a JSON object with fields that depend on the query parameters you use (like country, ad_type, active_status, etc.).
+
+Here are the key fields you can collect and how they’re useful:
+
+🧩 1️⃣ Ad Identification
+Field	Description
+ad_creation_time	Date/time the ad was created (UTC).
+ad_delivery_start_time	When the ad first went live.
+ad_delivery_stop_time	When it stopped (if inactive).
+ad_snapshot_url	URL to the Ad Library public snapshot page (for manual viewing).
+id	Unique Ad Library ad ID.
+page_id	ID of the Facebook Page running the ad.
+page_name	Page name (brand or advertiser).
+🧩 2️⃣ Creative Information (the “goldmine” for your analyzer)
+Field	Description
+ad_creative_body	Main ad text / body copy (caption).
+ad_creative_link_caption	Small caption text below the link (e.g., "Shop Now").
+ad_creative_link_description	Description snippet under the headline.
+ad_creative_link_title	Headline (often the hook).
+ad_creative_bodies / ad_creative_bodies { text }	Sometimes stored as an array.
+ad_creative_link_urls	URLs used in the ad (landing pages, stores, etc.).
+ad_creative_link_images	URLs of ad images (stable URLs that don’t expire).
+ad_creative_link_videos	URLs of ad videos (these can be used for your hook detector).
+🧩 3️⃣ Targeting & Meta Data
+Field	Description
+currency	The currency of the spend estimate.
+impressions	Range of total impressions (e.g., "10K–50K").
+spend	Estimated spend range ("$1K–$2K").
+region_distribution	Country or region breakdown.
+demographic_distribution	Gender and age breakdown of viewers.
+publisher_platforms	Where the ad ran (Facebook, Instagram, Messenger, Audience Network).
+delivery_by_region	If available, which countries received the ad.
+🧩 4️⃣ Page & Advertiser Info
+Field	Description
+page_id	Page numeric ID.
+page_name	Advertiser name (brand).
+page_like_count	Optional via the Page Graph node (not always included).
+page_transparency	Some transparency info on spending or political links.
+🧩 5️⃣ Media URLs (you’ll care about these for your GPU analyzer)
+
+For each creative:
+
+Field	Type	Description
+ad_creative_link_image	Image URL (stable — no “signature expired” issue).	
+ad_creative_link_video	Video URL (usually MP4).	
+thumbnail_url	Thumbnail for preview.	
+video_id	If you need to download it later.	
+🧩 6️⃣ Performance & Context (limited public data)
+Field	Description
+ad_delivery_status	ACTIVE / INACTIVE.
+funding_entity	Who paid for the ad (for political transparency).
+page_id	You can query the Page object for page-level metadata.

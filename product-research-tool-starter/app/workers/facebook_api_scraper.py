@@ -84,7 +84,10 @@ class FacebookAdAPI:
                 'ad_creative_bodies',
                 'ad_creative_link_captions',
                 'ad_creative_link_descriptions',
-                'ad_creative_link_titles'
+                'ad_creative_link_titles',
+                'ad_creative_link_urls',
+                'ad_creative_link_images',
+                'ad_creative_link_videos'
             ])
         }
         
@@ -227,6 +230,24 @@ def convert_api_ad_to_scraper_format(api_ad: Dict[str, Any]) -> Dict[str, Any]:
         (api_ad.get('ad_creative_link_descriptions', [''])[0] if api_ad.get('ad_creative_link_descriptions') else '')
     )
     
+    # Extract landing URL (NEW!)
+    landing_url = None
+    if api_ad.get('ad_creative_link_urls'):
+        urls = api_ad['ad_creative_link_urls']
+        landing_url = urls[0] if isinstance(urls, list) and urls else urls
+    
+    # Extract image URL (NEW!)
+    image_url = None
+    if api_ad.get('ad_creative_link_images'):
+        images = api_ad['ad_creative_link_images']
+        image_url = images[0] if isinstance(images, list) and images else images
+    
+    # Extract video URL (NEW!)
+    video_url = None
+    if api_ad.get('ad_creative_link_videos'):
+        videos = api_ad['ad_creative_link_videos']
+        video_url = videos[0] if isinstance(videos, list) and videos else videos
+    
     # Calculate days running
     start_time = api_ad.get('ad_delivery_start_time')
     stop_time = api_ad.get('ad_delivery_stop_time')
@@ -240,14 +261,23 @@ def convert_api_ad_to_scraper_format(api_ad: Dict[str, Any]) -> Dict[str, Any]:
         except:
             days_running = 0
     
+    # Extract domain from landing URL
+    domain = None
+    if landing_url:
+        from urllib.parse import urlparse
+        parsed = urlparse(landing_url)
+        domain = (parsed.netloc or parsed.path.split('/')[0]).replace('www.', '')
+    
     return {
         'external_id': api_ad.get('id'),
         'page_id': api_ad.get('page_id'),
         'account_name': api_ad.get('page_name', 'Unknown'),
         'caption': caption,
-        'landing_url': None,  # API doesn't provide direct landing URL
-        'video_url': api_ad.get('ad_snapshot_url'),  # Use snapshot URL as creative
-        'advertiser_favicon': None,  # Not available in API
+        'landing_url': landing_url,
+        'domain': domain,
+        'image_url': image_url,
+        'video_url': video_url,
+        'advertiser_favicon': None,
         'started_running_on': start_time[:10] if start_time else None,
         'fb_delivery_status': 'active' if not stop_time else 'inactive',
         'fb_delivery_stop_time': stop_time[:10] if stop_time else None,
