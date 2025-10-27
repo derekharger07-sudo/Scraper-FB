@@ -239,6 +239,8 @@ async def worker_thread(keywords: List[str], worker_id: int) -> List[Dict[str, A
 
 
 async def main():
+    global MAX_CONCURRENT_KEYWORDS, ENABLE_DEEP_SCRAPING, ENABLE_R2_UPLOAD
+    
     parser = argparse.ArgumentParser(description='Fast API-Only Scraper (Phase 1)')
     parser.add_argument('--keywords', nargs='+', help='Specific keywords to scrape')
     parser.add_argument('--workers', type=int, default=NUM_WORKERS, help='Number of workers')
@@ -252,7 +254,6 @@ async def main():
         print(f"❌ Error: --concurrency must be > 0 (got {args.concurrency})")
         return
     
-    global MAX_CONCURRENT_KEYWORDS, ENABLE_DEEP_SCRAPING, ENABLE_R2_UPLOAD
     MAX_CONCURRENT_KEYWORDS = args.concurrency
     if args.no_deep:
         ENABLE_DEEP_SCRAPING = False
