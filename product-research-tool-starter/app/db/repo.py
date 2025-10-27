@@ -1,6 +1,6 @@
 import os
 import hashlib
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 from sqlmodel import SQLModel, create_engine, Session, select
 from sqlalchemy import text  # ✅ NEW: Import for SQL query
 from app.db.models import AdCreative, OpportunityCard
@@ -177,7 +177,7 @@ def save_ads(ad_list: List[Dict[str, Any]]) -> int:
     return saved
 
 # ✅ Helper functions for distributed scraper
-def db_get_ad_by_hash(ad_hash: str) -> AdCreative | None:
+def db_get_ad_by_hash(ad_hash: str) -> Optional[AdCreative]:
     """Get ad by its content hash to check for duplicates."""
     with get_session() as s:
         result = s.exec(
@@ -240,7 +240,7 @@ def db_insert_ad(ad_dict: dict) -> AdCreative:
 # Simple domain cache (in-memory) to avoid duplicate SpyFu lookups across threads
 _domain_cache = {}
 
-def db_domain_exists(domain: str) -> dict | None:
+def db_domain_exists(domain: str) -> Optional[Dict]:
     """Check if domain has been processed for traffic data. Returns dict with seo_clicks if exists."""
     # Check in-memory cache first
     if domain in _domain_cache:
