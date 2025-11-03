@@ -1,0 +1,245 @@
+Advertorial Detection — Implementation Brief (for your Chromium scanner)
+When to run
+
+Only execute this detector iff:
+
+product_page == null and survey_page == null.
+
+Output (single object)
+
+advertorial_label: "advertorial" | "likely_advertorial" | "not_advertorial"
+
+score_total: integer
+
+signals: list of {id, weight, evidence} with snippet/DOM selectors
+
+merchant_domains: array of external domains targeted by CTAs/affiliates
+
+explanation: 1–2 sentence human-readable rationale
+
+Pipeline (three passes)
+Pass 0 — DOM prep (cheap, mandatory)
+
+Wait state: network idle (or 1s quiet), scroll 2–3 viewports to hydrate lazy content.
+
+Extract:
+
+Visible text (strip nav/footer boilerplate if you already do that).
+
+Normalized headings H1–H4, byline/date blocks.
+
+All <a> elements (href, anchor text, visibility).
+
+Buttons/links with CTA-like text.
+
+<article> region(s) if present; else the largest text block.
+
+Schema.org JSON-LD blocks.
+
+Body classes/attributes (e.g., single-post, entry-content).
+
+Hero image + first 6 images’ alt and captions.
+
+Detect language (fast heuristic is fine) to switch wordlists for disclaimers.
+
+Pass 1 — Heuristic scoring (fast path)
+
+Compute features below and sum weights. Save textual evidence for each hit.
+
+Thresholds (tunable):
+
+score ≥ 9 → advertorial
+
+score 6–8 → likely_advertorial
+
+score ≤ 5 → not_advertorial (unless Pass 2 overturns)
+
+A) Publisher-style “article scaffolding” (+2 each; max +4)
+
+<article> tag present and word count ≥ 600 and ≥ 8 paragraphs.
+
+Byline + date near the H1 (e.g., By <Name> within ~500px of H1).
+
+Share block present above/below article (AddThis/ShareThis/SocialWarfare/AddToAny classes).
+
+Comments widget present (Disqus/FB comments/native “Leave a reply”).
+
+Rationale: advertorials mimic editorial shells.
+
+B) “Sponsored/paid” disclosures (language-aware) (hard signal)
+
+Phrases like: Sponsored, Paid Post, Brand Story, Partner Content, Advertisement, Advertorial, Presented by, In Partnership with
+or equivalents in major languages (e.g., Gesponsert, Publicité, Contenido patrocinado, Pubblicità, Реклама, 广告/赞助, محتوى برعاية, etc.).
+
+Header/top-stripe/near-byline: +6
+
+Footer/inline disclosure: +4
+
+Save the exact string + node selector.
+
+C) Affiliate/redirect patterns to a merchant (commercial intent)
+
+(+1 per unique hit; cap +5; then add concentration bonus)
+
+Outbound links whose href matches known affiliate/redirect hosts or params:
+
+Hosts: awin1.com, impact.com, rakuten*, linksynergy, shareasale.com, cj.com, clickbank.net, digistore24, hop.clickbank.net, lktr.se, giddyup.io, go.*/track, go2cloud, t.productlink.io, dpam.link, etc.
+
+Params: aff=, affiliate=, ref=, ref_=, tag= (Amazon), utm_source= with content-recom networks (e.g., taboola/outbrain), coupon=, rd_param=.
+
+Concentration bonus: if ≥60% of outbound clicks (unique) resolve to one merchant domain (after one redirect hop): +3; if ≥80%: +5.
+
+D) CTA density & placement (+1 to +5)
+
+Count visible CTA buttons/links with text like: Buy Now, Shop Now, Get Yours, Try, Claim, Learn More, Order, Check Price, See Offer.
+
+If ≥3 distinct CTAs interleaved within the article body (not only header/footer): +3
+
+If ≥5 or sticky CTA present: +5
+
+E) Brand/domain mismatch (+2 to +4)
+
+Brand focus: One product/brand name occurs ≥10 times in body and differs from page’s registrable domain: +3
+
+H1/H2 contains a brand/product name ≠ site domain: +1 (stacks to +4 total)
+
+F) Coupon/price/urgency lexicon (+1 to +3)
+
+Regex hits for: % off, $, Use code, Expires, Ends today, Limited time, Free shipping, New customer.
+
+≥3 matches: +3, else +1 per match (cap +3).
+
+G) Article-but-sales hybrid patterns (+1 to +4)
+
+H2/H3 listicles: Top 5 reasons, How X changed my Y, We tried X—here’s what happened, Doctor/Expert explains… → +2
+
+Repeated inline product boxes (card UI with image, price/coupon or “pros/cons”): +2
+
+Table of contents + CTAs after every 1–3 sections: +2
+
+H) “As seen on” trust strip or “Before/After” cues (+1 to +3)
+
+Row of media logos (as-seen-on, featured-in): +1
+
+Side-by-side “before/after” image captions/alt text: +2
+
+I) Structured data tells on monetization (+2)
+
+JSON-LD Article/NewsArticle with sponsor/brand fields populated or Review schema pointing to a single product domain.
+
+J) Content-recommendation scripts (+1)
+
+Presence of Taboola/Outbrain widgets within article body (not just below footer).
+
+Pass 1.5 — Guardrails (reduce false positives)
+
+Apply negative scores (subtract) if these patterns dominate without commercial intent:
+
+Pure news/editorial cues without CTAs (e.g., many internal links; no external affiliates; no coupon/price): −3
+
+Category/home pages misread as article (multiple post cards, grid/list of excerpts): −4
+
+Developer/docs/blog documentation patterns (code, pre, many anchors but zero CTAs): −3
+
+If score_total < 6 after guardrails → return early as not_advertorial.
+
+Pass 2 — Borderline adjudication (only if 6–8)
+
+For pages that land in 6–8:
+
+Link-flow check (1 hop): Resolve a sample of up to 5 external CTAs (no heavy headless nav; just fetch Location header).
+
+If ≥3/5 resolve to the same merchant domain → add +2 and elevate to advertorial.
+
+Byline proximity to brand: If byline area also contains sponsor/brand mention (e.g., “In partnership with X”) → +2.
+
+If score becomes ≥9 → advertorial; else keep likely_advertorial.
+
+Multilingual disclosure lexicon (seed)
+
+Maintain a small dictionary per language for disclosure phrases and CTA verbs. Start with:
+
+EN: sponsored, paid post, partner content, brand story, advertisement, advertorial, in partnership with
+
+ES: patrocinado, contenido patrocinado, en colaboración con, publicidad
+
+FR: sponsorisé, contenu sponsorisé, en partenariat avec, publicité
+
+DE: gesponsert, gesponserter Beitrag, in Partnerschaft mit, Werbung
+
+IT: sponsorizzato, contenuto sponsorizzato, in collaborazione con, pubblicità
+
+PT: patrocinado, conteúdo patrocinado, em parceria com, publicidade
+
+NL: gesponsord, gesponsorde content, in samenwerking met, advertentie
+
+SV/NO/DA: sponsrat/sponset/sponsoreret, annonse/annonce
+
+FI: kaupallinen yhteistyö, mainos
+
+PL: materiał sponsorowany, reklama, we współpracy z
+
+RU: спонсируемый, рекламный материал, при поддержке
+
+AR: محتوى برعاية, إعلان, بالشراكة مع
+
+ZH: 赞助, 广告, 合作推广
+(Use the detected page language to select.)
+
+Performance & integration notes
+
+Time budget: Target ≤ 400ms incremental over your current pass (no heavy ML). All features above are DOM/text/regex based.
+
+Evidence logging: Store the first 2–3 evidence snippets per signal (text excerpt + CSS path) to make debugging obvious.
+
+Merchant discovery: For outbound links, compute registrable domain after 1 redirect hop (don’t crawl the destination page).
+
+Configurability: Keep weights & thresholds in a small JSON so you can tune per vertical later.
+
+Back-off strategy: If page has < 300 words overall, return not_advertorial early unless a hard disclosure (Section B) is found.
+
+Examples of “hard combinations” (auto-positive)
+
+Immediately mark advertorial if any of these combos hit:
+
+Disclosure (B) + CTA density (D ≥ 3) + Merchant concentration (C bonus ≥ +3)
+
+Article scaffolding (A ≥ +2) + Affiliate link(s) (C ≥ +2) + Coupon/urgency (F ≥ +2)
+
+Schema sponsor (I) + Byline-area disclosure (B header)
+
+QA & tuning plan
+
+Sample 50 positives and 50 negatives from your crawler per day for a week; export signals + screenshots; hand-review to adjust weights.
+
+Track precision@advertorial and recall@advertorial_or_likely separately.
+
+Keep a domain allowlist for pure journalism sites that frequently embed “sponsored by” without CTAs (apply −2 site-level prior).
+
+Maintain a merchant map of common ecommerce domains you already see in product pages—boost C bonuses when they reappear from publisher domains.
+
+Optional slow-path (if you want an ML assist later)
+
+For pages stuck in likely_advertorial that matter to you (traffic/importance based), run a tiny LLM or a linear classifier over these derived features only (no raw HTML). Prompt/inputs should be just:
+
+Top 1,200 visible words, list of outbound domains, the evidence snippets, and counts (CTAs, paragraphs, affiliate matches).
+
+Ask for: is_advertorial: yes/no, confidence 0–1, and which 3 reasons.
+
+This slow-path should be invoked only when score is 6–8 and the page’s domain is not yet seen in your cache.
+
+What this catches well
+
+“Brand story” on news/magazine domains with Sponsored stripe + inline CTAs to the merchant.
+
+“We tried X for 30 days” long-form posts that push one product with multiple Shop Now inserts and affiliate redirectors.
+
+“Top 5 reasons to switch to X” with coupons and repeated CTAs inside the article body.
+
+What it intentionally ignores
+
+Regular blog posts with internal links and no CTAs/affiliates.
+
+Category/home pages.
+
+Your existing product/survey templates (since we only run after those return null).
