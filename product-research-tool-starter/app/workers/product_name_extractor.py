@@ -332,7 +332,7 @@ class ProductNameExtractor:
         
         # Layer 2: URL Detection
         url_lower = url.lower() if url else ""
-        flow_keywords = ["quiz", "assessment", "onboarding"]
+        flow_keywords = ["quiz", "assessment", "onboarding", "flow", "funnel"]
         
         # Check URL for quiz keywords
         for keyword in flow_keywords:

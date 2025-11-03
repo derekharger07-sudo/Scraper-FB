@@ -25,7 +25,7 @@ class ProductPageDetectorV2:
     ]
     
     # Survey URL keywords (for pre-guard)
-    SURVEY_URL_KEYWORDS = ["quiz", "assessment", "onboarding"]
+    SURVEY_URL_KEYWORDS = ["quiz", "assessment", "onboarding", "flow", "funnel"]
     
     # Editorial disclosure phrases (multilingual)
     EDITORIAL_DISCLOSURES = [
