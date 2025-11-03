@@ -161,10 +161,20 @@ async def scrape_landing_page(page: Page, url: str, ad: Dict[str, Any]) -> Dict[
         platform = await detect_platform(page)
         ad["platform_type"] = platform
         
-        # Detect survey/quiz pages
+        # Detect page type: survey → product → advertorial → default
         html_content = await page.content()
         is_survey = ProductNameExtractor.detect_survey_page(html_content, url)
-        ad["page_type"] = "survey_page" if is_survey else "product_page"
+        
+        if is_survey:
+            ad["page_type"] = "survey_page"
+        else:
+            is_product = ProductNameExtractor.detect_product_page(html_content)
+            if is_product:
+                ad["page_type"] = "product_page"
+            else:
+                # Check for advertorial if both survey and product are null
+                advertorial_label = ProductNameExtractor.detect_advertorial_page(html_content, url)
+                ad["page_type"] = advertorial_label if advertorial_label else "product_page"
         
         # Extract advertiser favicon (if not already set)
         if not ad.get("advertiser_favicon"):

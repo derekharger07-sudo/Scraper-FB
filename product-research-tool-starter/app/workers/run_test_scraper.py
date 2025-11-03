@@ -437,8 +437,13 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                 if is_product_page:
                     page_type = "product_page"
                 else:
-                    # Default to product_page if no strong signals (backward compatible)
-                    page_type = "product_page"
+                    # Step 4: If BOTH survey and product return null, check for advertorial
+                    advertorial_label = ProductNameExtractor.detect_advertorial_page(html_content, url)
+                    if advertorial_label:
+                        page_type = advertorial_label  # 'advertorial' or 'likely_advertorial'
+                    else:
+                        # Default to product_page if no strong signals (backward compatible)
+                        page_type = "product_page"
             
             await new_page.close()
             return product_name, html_content, product_price, page_type

@@ -382,3 +382,36 @@ class ProductNameExtractor:
             return True
         
         return False
+    
+    @staticmethod
+    def detect_advertorial_page(html_content: str, url: str) -> Optional[str]:
+        """
+        Detect if a page is an advertorial (sponsored content).
+        Only call this when both detect_survey_page and detect_product_page return null/False.
+        
+        Args:
+            html_content: The HTML content of the page
+            url: The URL of the page
+            
+        Returns:
+            'advertorial' | 'likely_advertorial' | None
+        """
+        if not html_content or not url:
+            return None
+        
+        from app.workers.advertorial_detector import AdvertorialDetector
+        
+        result = AdvertorialDetector.detect(html_content, url)
+        
+        # Log detection if advertorial found
+        if result['advertorial_label'] in ['advertorial', 'likely_advertorial']:
+            print(f"🎯 ADVERTORIAL DETECTED ({result['advertorial_label']}): {url[:60]}...")
+            print(f"   Score: {result['score_total']}, Signals: {len(result['signals'])}")
+            if result['merchant_domains']:
+                print(f"   Merchant domains: {', '.join(result['merchant_domains'][:3])}")
+        
+        # Return the label (advertorial, likely_advertorial, or None for not_advertorial)
+        if result['advertorial_label'] == 'not_advertorial':
+            return None
+        else:
+            return result['advertorial_label']
