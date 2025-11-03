@@ -281,44 +281,51 @@ class ProductPageDetectorV2:
     def _hard_defers(html_content: str, html_lower: str, url: str, signals: Dict) -> Optional[str]:
         """Pass 2: Hard defers (anti-patterns that force deferral)."""
         
+        # Check if we have strong product structure signals
+        has_strong_structure = signals.get('P1', 0) > 0 or signals.get('P2', 0) >= 5
+        
         # G1: CTA-only without structure
         has_cta = bool(re.search(r'(buy|shop|order|claim)[\s\w]*now', html_lower))
-        has_structure = signals.get('P1', 0) > 0 or signals.get('P2', 0) >= 5 or signals.get('P4', 0) > 0
+        has_any_structure = has_strong_structure or signals.get('P4', 0) > 0
         
-        if has_cta and not has_structure:
+        if has_cta and not has_any_structure:
             return "CTA-only without cart structure"
         
         # G2: External-merchant concentration
         # (Simplified - check for affiliate link patterns)
-        affiliate_patterns = [
-            r'awin1\.com', r'impact\.com', r'rakuten', r'shareasale\.com',
-            r'clickbank\.net', r'go\.[^/]+/track'
-        ]
-        affiliate_count = sum(1 for pattern in affiliate_patterns if re.search(pattern, html_lower))
-        
-        if affiliate_count >= 2:
-            return "High affiliate link concentration"
+        # ⚠️ ONLY defer if we DON'T have strong product structure (cart/schema)
+        if not has_strong_structure:
+            affiliate_patterns = [
+                r'awin1\.com', r'impact\.com', r'rakuten', r'shareasale\.com',
+                r'clickbank\.net', r'go\.[^/]+/track'
+            ]
+            affiliate_count = sum(1 for pattern in affiliate_patterns if re.search(pattern, html_lower))
+            
+            if affiliate_count >= 2:
+                return "High affiliate link concentration"
         
         # G3: Collection/grid context
-        # Look for multiple product cards
-        product_card_indicators = len(re.findall(r'class="[^"]*product-card', html_lower))
-        if product_card_indicators >= 3:
-            return "Multiple product cards detected (collection page)"
+        # Look for multiple product cards (only defer if no strong structure)
+        if not has_strong_structure:
+            product_card_indicators = len(re.findall(r'class="[^"]*product-card', html_lower))
+            if product_card_indicators >= 3:
+                return "Multiple product cards detected (collection page)"
         
-        # G4: Editorial disclosure
+        # G4: Editorial disclosure (only defer if no strong structure)
         visible_text = re.sub(r'<[^>]+>', ' ', html_content)
         visible_lower = visible_text.lower()
         
-        for disclosure in ProductPageDetectorV2.EDITORIAL_DISCLOSURES:
-            if disclosure in visible_lower:
-                return f"Editorial disclosure: '{disclosure}'"
+        if not has_strong_structure:
+            for disclosure in ProductPageDetectorV2.EDITORIAL_DISCLOSURES:
+                if disclosure in visible_lower:
+                    return f"Editorial disclosure: '{disclosure}'"
         
-        # G5: Long editorial shell without P1/P2
+        # G5: Long editorial shell without strong structure
+        # (This one already checks for P1/P2, so it's fine as-is)
         word_count = len(visible_text.split())
         has_article = bool(re.search(r'<article[^>]*>', html_lower))
-        has_p1_p2 = signals.get('P1', 0) > 0 or signals.get('P2', 0) >= 5
         
-        if word_count >= 600 and has_article and not has_p1_p2:
+        if word_count >= 600 and has_article and not has_strong_structure:
             return "Long editorial content without product structure"
         
         return None
