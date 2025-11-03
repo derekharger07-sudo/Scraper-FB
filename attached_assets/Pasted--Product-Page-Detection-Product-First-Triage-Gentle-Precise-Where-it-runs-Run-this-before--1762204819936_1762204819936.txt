@@ -1,0 +1,143 @@
+🛍️ Product Page Detection — Product-First Triage (Gentle & Precise)
+Where it runs
+
+Run this before everything else.
+
+If it returns True → classify product_page and stop.
+
+If it returns False → immediately run your existing detect_survey_page, then (if still False) run the advertorial detector.
+
+Return
+
+Function still returns bool. Internally compute a confidence but only return True on HIGH. MEDIUM/LOW return False (defer).
+
+Pass 0 — Fast Pre-Guards (≤80ms)
+
+Purpose: avoid false product hits on surveys/advertorials without “touching” your working survey code.
+
+Survey phrases (same list as your survey detector; exact substrings, case-insensitive):
+“take our quiz”, “personalized plan”, “start quiz”, “calculate your”, “step 1 of”, “next question”, “take the quiz”, “start assessment”, “start the quiz”.
+If any appear in visible text, or if URL contains quiz, assessment, or onboarding:
+→ Defer (return False) so your Survey detector runs and takes over.
+
+Editorial shell quick check:
+If <article> exists and visible word count ≥ 600 or a byline/date near H1 is present:
+→ mark as editorial-leaning (this doesn’t decide; it just activates stricter product thresholds below).
+
+These guards do not re-implement Survey; they only prevent premature product classification.
+
+Pass 1 — Structural Product Signals (weights & evidence)
+
+Prioritize structure over wording. Save selector+snippet for each hit.
+
+Primary (must-have patterns)
+
+P1. Cart form targeting native cart endpoints (+5, max +7)
+Examples by platform:
+
+Shopify: <form action*="/cart/add">, button with name="add", hidden input name="id".
+
+WooCommerce: .single_add_to_cart_button, form.cart, ?wc-ajax=add_to_cart.
+
+BigCommerce/Magento/Squarespace equivalents: cart form with product id/sku in hidden inputs or data-*.
+
+P2. Product JSON-LD with real offers (+5 if @type:"Product" and offers.price present; +3 if Product without offers).
+Accept only when offers.price or offers object with priceCurrency exists.
+
+P3. Variant/option selectors tied to a product id (+2)
+Visible select/swatches for size/color and nearby data-variant-id / name="id" / data-product-id.
+
+P4. Price–Cart proximity (+3)
+A currency/price token within 500px or ≤3 DOM siblings of the primary Add-to-Cart element.
+
+Secondary (supporting; never sufficient alone)
+
+S1. Quantity input near cart (+1).
+S2. Shipping/returns/warranty block inside the same primary container (+1).
+S3. Product media gallery with thumbnails/zoom classes (+1).
+S4. Stock state near cart (“in stock”, “only X left”) (+1).
+
+Platform fingerprints (boosters; not decisive)
+
+F1. Shopify globals/classes (ShopifyAnalytics, shopify-payment-button, data-product-id) (+2).
+F2. WooCommerce selectors (.single-product, .woocommerce-Price-amount) (+2).
+F3. BigCommerce/Magento/Squarespace common markers (+1).
+
+Pass 2 — Hard Defers (anti-patterns)
+
+If any of these fire, do not classify as product; return False and let Survey/Advertorial run.
+
+G1. CTA-only without structure (−∞ defer)
+“Buy/Shop/Order/Claim” buttons exist but no cart form (P1), and no Product JSON-LD with offers (P2), and no price–cart proximity (P4).
+
+G2. External-merchant concentration (−∞ defer)
+≥60% of CTA links (sample up to 5; one redirect hop) resolve to external registrable domain(s) ≠ current site. (Affiliate/bridge → let advertorial decide.)
+
+G3. Collection/grid context (−∞ defer)
+Multiple distinct product cards (≥3) each with price/CTA but no single primary product container (shared title/price/variants). That’s a category/collection.
+
+G4. Editorial disclosure (−∞ defer)
+Strings like “sponsored”, “advertorial”, “partner content”, or “this is an advertisement” (language-aware) anywhere in visible content.
+
+G5. Long editorial shell plus byline and no P1/P2 (−∞ defer)
+If word count ≥ 600 with <article> or byline/date and you lack P1/P2, it’s likely an article with CTAs → defer to advertorial.
+
+Scoring & Decision (gentle thresholds)
+
+Compute score = P1..P4 + S1..S4 + F1..F3.
+
+Immediate True (HIGH) if either:
+
+P1 and (P4 or P2) are present, and no defers.
+
+P2 (full Product+offers) and (P1 or P4) present, and no defers.
+
+Fallback True (HIGH) if score ≥ 10, no defers, and not editorial-leaning from Pass 0.
+
+Otherwise → False (defer).
+
+Notes:
+
+Purchase words alone never count. They only matter if they’re part of P1/P4 structure inside the primary product container.
+
+When Pass-0 marks editorial-leaning, require path (1) or (2) above; the fallback score ≥ 10 route is disabled to be extra gentle.
+
+Primary Container Selection (to avoid grid/lander confusion)
+
+Choose the single container that maximizes co-occurrence of: product title (h1/h2), price token, variant controls, add-to-cart, gallery.
+If ≥2 candidates tie or none has ≥2 elements → do not classify (False), to avoid mis-tagging collections or landers.
+
+Efficiency Rules
+
+Stop parsing JSON-LD after the first valid Product with offers.
+
+Limit CTA redirect sampling to one hop and max 5 links.
+
+Restrict price tokens to the primary container and its near siblings to avoid header/footer noise.
+
+Total incremental time target: ≤200ms over basic DOM extraction.
+
+Why this is safe to run first
+
+It only returns True on native product structure (cart form + price + product schema/variants).
+
+Survey pages are pre-guarded (same phrases/URL keywords) so your Survey detector will still catch them right after.
+
+Advertorials with CTAs but without cart structure always defer, letting your Advertorial detector do its job.
+
+Sanity Table (how this behaves)
+Page type	What it has	Result
+Native Shopify single product	/cart/add + price + Product JSON-LD	True (product)
+Long article with “Shop Now” CTAs	CTAs but no cart form/schema	False → advertorial runs
+Survey/quiz flow	“start quiz”, “next question”, URL has quiz	False → survey runs
+Collection grid	Many product cards, no single container	False
+Affiliate lander to Amazon	External CTAs concentrated	False → advertorial runs
+Drop-in Pipeline (product-first)
+
+detect_product_page_v2_first(html, url) → True/False
+
+If False → detect_survey_page(html, url) (unchanged)
+
+If False → detect_advertorial_page(html, url) (unchanged)
+
+That’s it—gentle, precise, and safe to run first without breaking your survey or blocking advertorial

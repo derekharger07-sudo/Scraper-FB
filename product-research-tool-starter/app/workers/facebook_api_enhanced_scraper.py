@@ -161,18 +161,20 @@ async def scrape_landing_page(page: Page, url: str, ad: Dict[str, Any]) -> Dict[
         platform = await detect_platform(page)
         ad["platform_type"] = platform
         
-        # Detect page type: survey → product → advertorial → default
+        # Detect page type: product V2 → survey → advertorial → default
         html_content = await page.content()
-        is_survey = ProductNameExtractor.detect_survey_page(html_content, url)
         
-        if is_survey:
-            ad["page_type"] = "survey_page"
+        # Try Product V2 detection FIRST (structural signals)
+        is_product_v2 = ProductNameExtractor.detect_product_page_v2(html_content, url)
+        if is_product_v2:
+            ad["page_type"] = "product_page"
         else:
-            is_product = ProductNameExtractor.detect_product_page(html_content)
-            if is_product:
-                ad["page_type"] = "product_page"
+            # If deferred, check survey
+            is_survey = ProductNameExtractor.detect_survey_page(html_content, url)
+            if is_survey:
+                ad["page_type"] = "survey_page"
             else:
-                # Check for advertorial if both survey and product are null
+                # If both deferred, check advertorial
                 advertorial_label = ProductNameExtractor.detect_advertorial_page(html_content, url)
                 ad["page_type"] = advertorial_label if advertorial_label else "product_page"
         

@@ -426,23 +426,25 @@ async def extract_product_name_from_url(page: Page, url: str) -> tuple[Optional[
                     except:
                         continue
 
-            # Step 2: Detect survey/quiz pages AFTER product extraction (doesn't interfere with extraction)
+            # Step 2: Page Type Detection (Product-First Cascade)
             from app.workers.product_name_extractor import ProductNameExtractor
-            is_survey = ProductNameExtractor.detect_survey_page(html_content, url)
-            page_type = "survey_page" if is_survey else None
             
-            # Step 3: If NOT a survey page, check if it's a product page
-            if page_type != "survey_page":
-                is_product_page = ProductNameExtractor.detect_product_page(html_content)
-                if is_product_page:
-                    page_type = "product_page"
+            # Step 2a: Try Product V2 detection FIRST (structural signals)
+            is_product_v2 = ProductNameExtractor.detect_product_page_v2(html_content, url)
+            if is_product_v2:
+                page_type = "product_page"
+            else:
+                # Step 2b: If Product V2 deferred, check for survey/quiz
+                is_survey = ProductNameExtractor.detect_survey_page(html_content, url)
+                if is_survey:
+                    page_type = "survey_page"
                 else:
-                    # Step 4: If BOTH survey and product return null, check for advertorial
+                    # Step 2c: If both deferred, check for advertorial
                     advertorial_label = ProductNameExtractor.detect_advertorial_page(html_content, url)
                     if advertorial_label:
                         page_type = advertorial_label  # 'advertorial' or 'likely_advertorial'
                     else:
-                        # Default to product_page if no strong signals (backward compatible)
+                        # Step 2d: Default to product_page (backward compatible)
                         page_type = "product_page"
             
             await new_page.close()

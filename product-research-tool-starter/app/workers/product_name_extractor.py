@@ -272,6 +272,27 @@ class ProductNameExtractor:
         return False
     
     @staticmethod
+    def detect_product_page_v2(html_content: str, url: str) -> bool:
+        """
+        V2 Product page detection using structural signals (cart forms, JSON-LD, etc.).
+        This runs FIRST before survey and advertorial detection.
+        Only returns True on HIGH confidence structural product signals.
+        
+        Args:
+            html_content: The HTML content of the page
+            url: The URL of the page
+            
+        Returns:
+            True if HIGH confidence product page, False to defer to survey/advertorial
+        """
+        if not html_content or not url:
+            return False
+        
+        from app.workers.product_page_detector_v2 import ProductPageDetectorV2
+        
+        return ProductPageDetectorV2.detect(html_content, url)
+    
+    @staticmethod
     def detect_survey_page(html_text: str, url: str) -> bool:
         """
         Detect if a page is a survey/quiz page using keyword-based detection.
