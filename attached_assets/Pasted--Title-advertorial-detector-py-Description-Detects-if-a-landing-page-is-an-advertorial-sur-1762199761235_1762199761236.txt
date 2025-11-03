@@ -1,0 +1,122 @@
+# Title: advertorial_detector.py
+# Description:
+# Detects if a landing page is an advertorial, survey funnel, or product page.
+# Uses heuristic scoring (URL + DOM + link patterns) and optional GPT fallback for AI classification.
+
+import re
+import json
+import requests
+from urllib.parse import urlparse
+from bs4 import BeautifulSoup
+from openai import OpenAI
+
+client = OpenAI()
+
+# Optional: add your OpenAI key in Replit secrets
+# export OPENAI_API_KEY="your_api_key"
+
+KNOWN_ADVERTORIAL_DOMAINS = [
+    "thehealthguardian.com",
+    "top5supplements.com",
+    "trendhero.co",
+    "insiderwellness.com",
+    "smartconsumerreviews.com",
+    "newbreakthroughs.com",
+    "thepostinsider.com",
+    "todaywellnessnews.com",
+    "reviewgeek.net",
+    "consumerproductdigest.com"
+]
+
+def detect_advertorial(url, html_text, outbound_links=None, use_ai=False):
+    """Detect advertorial-like pages from HTML structure and text."""
+    page_type = "unknown"
+    score = 0
+    reason_flags = []
+
+    domain = urlparse(url).netloc.lower()
+
+    # ---- Layer 1: Known advertorial domains ----
+    for known in KNOWN_ADVERTORIAL_DOMAINS:
+        if known in domain:
+            return {"page_type": "advertorial", "score": 1.0, "reason": ["known_domain_match"]}
+
+    # ---- Layer 2: URL Heuristics ----
+    patterns = ["/blog/", "/story/", "/articles/", "/news/", "/post/", "lp.", "prelanding"]
+    if any(p in url for p in patterns):
+        score += 0.2
+        reason_flags.append("url_pattern_match")
+
+    # ---- Layer 3: DOM Structure ----
+    soup = BeautifulSoup(html_text, "html.parser")
+    text = soup.get_text(" ", strip=True).lower()
+    word_count = len(text.split())
+
+    if word_count > 800:
+        score += 0.2
+        reason_flags.append("long_form_text")
+
+    indicators = ["sponsored", "breaking news", "by ", "posted on", "experts say", "researchers", "recent study"]
+    if any(ind in text for ind in indicators):
+        score += 0.2
+        reason_flags.append("journalistic_terms")
+
+    if "comments" in text:
+        score += 0.1
+        reason_flags.append("comments_section")
+
+    # ---- Layer 4: Link Pattern Analysis ----
+    if outbound_links:
+        shopify_like = [l for l in outbound_links if any(k in l for k in ["shopify.com", "clickfunnels", "bigcommerce", "wix.com"])]
+        if len(shopify_like) > 0 and domain not in str(shopify_like):
+            score += 0.3
+            reason_flags.append("bridge_domain_to_shopify")
+
+    # ---- Scoring ----
+    if score >= 0.6:
+        page_type = "advertorial"
+    elif "quiz" in url or "survey" in url or "assessment" in url:
+        page_type = "survey_page"
+    else:
+        page_type = "product_page"
+
+    # ---- Layer 5: Optional AI Classification ----
+    if use_ai:
+        try:
+            ai_prompt = f"""
+            Classify this webpage based on text content only. Categories:
+            1) Product page
+            2) Advertorial (article-style pre-sell page)
+            3) Quiz/survey funnel
+            4) Other
+            Return concise JSON: {{"page_type": "...", "confidence": 0.xx}}
+
+            TEXT:
+            {text[:3000]}
+            """
+            response = client.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=[{"role": "user", "content": ai_prompt}],
+            )
+            ai_result = json.loads(response.choices[0].message.content)
+            page_type = ai_result.get("page_type", page_type)
+            score = max(score, ai_result.get("confidence", 0.7))
+            reason_flags.append("ai_classifier_used")
+        except Exception as e:
+            reason_flags.append(f"ai_error:{e}")
+
+    return {
+        "page_type": page_type,
+        "advertorial_score": round(score, 2),
+        "features": {
+            "word_count": word_count,
+            "reason_flags": reason_flags
+        }
+    }
+
+# Example usage
+if __name__ == "__main__":
+    test_url = "https://thehealthguardian.com/new-breakthrough-hair-serum"
+    html = requests.get(test_url, timeout=10).text
+    result = detect_advertorial(test_url, html, use_ai=False)
+    print(json.dumps(result, indent=2))
