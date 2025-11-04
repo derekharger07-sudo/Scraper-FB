@@ -34,6 +34,7 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 
 ### Feature Specifications
 -   API endpoints for health checks and product opportunity cards.
+-   **Keyword Trends Dashboard (NEW)**: GET `/api/keyword-trends` endpoint provides 12-month SEO & PPC trend data for any keyword, including search volume, difficulty, CPC trends, organic vs paid click share, and top-ranking domains. Uses SpyFu API for real-time keyword intelligence. Returns monthly time-series data for frontend charting.
 -   Automatic detection and filtering of irrelevant or low-quality ads.
 -   Comprehensive ad creative analysis, including video content.
 -   Accurate tracking of ad activity status.

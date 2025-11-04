@@ -24,6 +24,9 @@ from app.api.auth import (
     verify_session_token
 )
 
+# 📊 Import keyword trends service
+from app.workers.spyfu_keyword_trends import get_keyword_trends
+
 # Add project root to path for imports
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
@@ -290,6 +293,46 @@ def serve_frontend():
 @app.get("/health")
 def health():
     return {"ok": True}
+
+
+@app.get("/api/keyword-trends")
+async def keyword_trends(
+    keyword: str = Query(..., description="Keyword to analyze"),
+    country: str = Query("US", description="Country code (default: US)")
+):
+    """
+    📊 Keyword Trends Dashboard
+    
+    Get 12-month SEO & PPC trend data for a specific keyword
+    
+    Returns:
+        - monthlyData: 12 months of search volume, difficulty, and CPC trends
+        - currentMetrics: Latest keyword metrics (search volume, difficulty, click share, top result)
+    
+    Example: GET /api/keyword-trends?keyword=fleece%20leggings&country=US
+    """
+    try:
+        trends_data = get_keyword_trends(keyword, country)
+        
+        if not trends_data:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Unable to fetch keyword data for '{keyword}'. Check SpyFu API configuration."
+            )
+        
+        return trends_data
+        
+    except HTTPException:
+        # Re-raise HTTP exceptions (like 404) without converting to 500
+        raise
+    except Exception as e:
+        # Log the error for debugging
+        import logging
+        logging.error(f"Error fetching keyword trends for '{keyword}': {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error fetching keyword trends: {str(e)}"
+        )
 
 
 @app.get("/opportunities", response_model=List[OpportunityCardOut])
