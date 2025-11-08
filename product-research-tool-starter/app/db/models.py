@@ -62,6 +62,11 @@ class AdCreative(SQLModel, table=True):
     # 🆕 Creative-level fingerprint tracking
     creative_hash: Optional[str] = Field(default=None, index=True)
     creative_variant_count: int = Field(default=1)  # how many duplicates/variants of this creative were seen
+    
+    # ⭐ Trustpilot Integration (NEW)
+    trustpilot_rating: Optional[float] = Field(default=None)  # Average rating (1.0-5.0)
+    trustpilot_review_count: Optional[int] = Field(default=None)  # Total number of reviews
+    trustpilot_url: Optional[str] = Field(default=None)  # URL to Trustpilot page
 
 
 class OpportunityCard(SQLModel, table=True):

@@ -25,6 +25,7 @@ from playwright.async_api import async_playwright, Page
 from app.workers.facebook_api_scraper import FacebookAdAPI, convert_api_ad_to_scraper_format
 from app.workers.product_name_extractor import ProductNameExtractor
 from app.utils.r2_uploader import r2_uploader
+from app.workers.scraping_bee_trustpilot import get_trustpilot_data
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -136,7 +137,7 @@ def should_skip_ad(ad: Dict[str, Any]) -> tuple[bool, str]:
 
 async def scrape_landing_page(page: Page, url: str, ad: Dict[str, Any]) -> Dict[str, Any]:
     """
-    Scrape landing page for product info (name, price, platform, favicon).
+    Scrape landing page for product info (name, price, platform, favicon, Trustpilot).
     This mimics the Chromium scraper's page scraping logic.
     """
     try:
@@ -183,6 +184,9 @@ async def scrape_landing_page(page: Page, url: str, ad: Dict[str, Any]) -> Dict[
             favicon = await extract_favicon(page)
             if favicon:
                 ad["advertiser_favicon"] = favicon
+        
+        # ⭐ NEW: Fetch Trustpilot data (non-blocking)
+        await fetch_trustpilot_data_for_ad(ad, url)
         
         logger.debug(f"✅ Scraped: {product_name} (${price}) on {platform}")
         
@@ -348,6 +352,36 @@ async def extract_favicon(page: Page) -> Optional[str]:
     except Exception as e:
         logger.debug(f"Favicon extraction failed: {e}")
         return None
+
+
+async def fetch_trustpilot_data_for_ad(ad: Dict[str, Any], url: str) -> None:
+    """
+    Fetch Trustpilot rating and review count for the ad's domain.
+    Updates ad dict in-place with trustpilot_* fields.
+    Non-blocking - errors are logged but don't stop scraping.
+    """
+    try:
+        # Extract domain from URL
+        parsed = urlparse(url)
+        domain = parsed.netloc
+        
+        # Fetch Trustpilot data (runs in thread pool to avoid blocking)
+        trustpilot_data = await asyncio.to_thread(get_trustpilot_data, domain)
+        
+        # Update ad with Trustpilot fields
+        ad["trustpilot_rating"] = trustpilot_data.get("trustpilot_rating")
+        ad["trustpilot_review_count"] = trustpilot_data.get("trustpilot_review_count")
+        ad["trustpilot_url"] = trustpilot_data.get("trustpilot_url")
+        
+        if trustpilot_data.get("trustpilot_rating"):
+            logger.info(f"✅ Trustpilot: {domain} → {trustpilot_data['trustpilot_rating']}⭐ ({trustpilot_data['trustpilot_review_count']} reviews)")
+        
+    except Exception as e:
+        logger.debug(f"Trustpilot fetch failed for {url}: {e}")
+        # Set defaults on error
+        ad["trustpilot_rating"] = None
+        ad["trustpilot_review_count"] = None
+        ad["trustpilot_url"] = None
 
 
 async def rate_limited_api_call_with_retry(func, *args, retries=3, **kwargs):
