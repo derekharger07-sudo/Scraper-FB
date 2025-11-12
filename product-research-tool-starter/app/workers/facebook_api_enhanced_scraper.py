@@ -26,6 +26,7 @@ from app.workers.facebook_api_scraper import FacebookAdAPI, convert_api_ad_to_sc
 from app.workers.product_name_extractor import ProductNameExtractor
 from app.utils.r2_uploader import r2_uploader
 from app.workers.scraping_bee_trustpilot import get_trustpilot_data
+from app.workers.cj_dropshipping_detector import detect_cj_dropshipping
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -178,6 +179,9 @@ async def scrape_landing_page(page: Page, url: str, ad: Dict[str, Any]) -> Dict[
                 # If both deferred, check advertorial
                 advertorial_label = ProductNameExtractor.detect_advertorial_page(html_content, url)
                 ad["page_type"] = advertorial_label if advertorial_label else "product_page"
+        
+        # 📦 NEW: Detect CJ Dropshipping supplier (lightweight HTML scan)
+        ad["is_cj_dropshipping"] = detect_cj_dropshipping(html_content)
         
         # Extract advertiser favicon (if not already set)
         if not ad.get("advertiser_favicon"):
