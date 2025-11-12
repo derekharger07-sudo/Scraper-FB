@@ -70,6 +70,7 @@ class AdCreative(SQLModel, table=True):
     
     # 📦 Supplier Detection (NEW)
     is_cj_dropshipping: bool = Field(default=False)  # True if CJ Dropshipping detected in HTML/SKU
+    is_dsers: bool = Field(default=False)  # True if DSers detected in HTML
 
 
 class OpportunityCard(SQLModel, table=True):

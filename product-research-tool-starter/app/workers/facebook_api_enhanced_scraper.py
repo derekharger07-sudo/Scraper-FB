@@ -27,6 +27,7 @@ from app.workers.product_name_extractor import ProductNameExtractor
 from app.utils.r2_uploader import r2_uploader
 from app.workers.scraping_bee_trustpilot import get_trustpilot_data
 from app.workers.cj_dropshipping_detector import detect_cj_dropshipping
+from app.workers.dsers_detector import detect_dsers
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -182,6 +183,12 @@ async def scrape_landing_page(page: Page, url: str, ad: Dict[str, Any]) -> Dict[
         
         # 📦 NEW: Detect CJ Dropshipping supplier (lightweight HTML scan)
         ad["is_cj_dropshipping"] = detect_cj_dropshipping(html_content)
+        
+        # 📦 NEW: Detect DSers supplier (only if CJ not detected - cascading funnel)
+        if not ad["is_cj_dropshipping"]:
+            ad["is_dsers"] = detect_dsers(html_content)
+        else:
+            ad["is_dsers"] = False
         
         # Extract advertiser favicon (if not already set)
         if not ad.get("advertiser_favicon"):
