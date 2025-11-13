@@ -29,6 +29,7 @@ from app.workers.scraping_bee_trustpilot import get_trustpilot_data
 from app.workers.cj_dropshipping_detector import detect_cj_dropshipping
 from app.workers.dsers_detector import detect_dsers
 from app.workers.printful_detector import detect_printful
+from app.workers.printify_detector import detect_printify
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -182,7 +183,7 @@ async def scrape_landing_page(page: Page, url: str, ad: Dict[str, Any]) -> Dict[
                 advertorial_label = ProductNameExtractor.detect_advertorial_page(html_content, url)
                 ad["page_type"] = advertorial_label if advertorial_label else "product_page"
         
-        # 📦 NEW: Cascading Supplier Detection Funnel (3 steps)
+        # 📦 NEW: Cascading Supplier Detection Funnel (4 steps)
         # Step 1: Check CJ Dropshipping
         ad["is_cj_dropshipping"] = detect_cj_dropshipping(html_content)
         
@@ -197,6 +198,12 @@ async def scrape_landing_page(page: Page, url: str, ad: Dict[str, Any]) -> Dict[
             ad["is_printful"] = detect_printful(html_content)
         else:
             ad["is_printful"] = False
+        
+        # Step 4: Check Printify (only if CJ, DSers, and Printful all not detected)
+        if not ad["is_cj_dropshipping"] and not ad["is_dsers"] and not ad["is_printful"]:
+            ad["is_printify"] = detect_printify(html_content)
+        else:
+            ad["is_printify"] = False
         
         # Extract advertiser favicon (if not already set)
         if not ad.get("advertiser_favicon"):

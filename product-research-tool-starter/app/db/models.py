@@ -72,6 +72,7 @@ class AdCreative(SQLModel, table=True):
     is_cj_dropshipping: bool = Field(default=False)  # True if CJ Dropshipping detected in HTML/SKU
     is_dsers: bool = Field(default=False)  # True if DSers detected in HTML
     is_printful: bool = Field(default=False)  # True if Printful detected in HTML
+    is_printify: bool = Field(default=False)  # True if Printify detected in HTML
 
 
 class OpportunityCard(SQLModel, table=True):
