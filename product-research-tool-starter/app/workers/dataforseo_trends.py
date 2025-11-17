@@ -1,0 +1,224 @@
+"""
+DataForSEO Google Trends API Integration
+Fetches 12-month Google Trends data for keywords
+"""
+
+import os
+import logging
+import requests
+from typing import Dict, Any, List, Optional
+from datetime import datetime, timedelta
+import base64
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+DATAFORSEO_LOGIN = os.getenv("DATAFORSEO_LOGIN")
+DATAFORSEO_PASSWORD = os.getenv("DATAFORSEO_PASSWORD")
+DATAFORSEO_API_URL = "https://api.dataforseo.com/v3/keywords_data/google_trends/explore/live"
+
+
+def get_google_trends(keyword: str, location_code: int = 2840) -> Dict[str, Any]:
+    """
+    Fetch Google Trends data for a keyword using DataForSEO API.
+    
+    Args:
+        keyword: The keyword to analyze (e.g., "skincare")
+        location_code: Location code (2840 = United States)
+        
+    Returns:
+        Dictionary with:
+        - keyword: The searched keyword
+        - location: Location name
+        - trend_data: List of monthly data points with date and search interest
+        - average_interest: Average search interest over the period
+        - peak_interest: Highest search interest value
+        - peak_date: Date of peak interest
+        - status: "success" or "error"
+        - error_message: Error details if status is "error"
+    """
+    if not DATAFORSEO_LOGIN or not DATAFORSEO_PASSWORD:
+        logger.error("DataForSEO credentials not found in environment variables")
+        return {
+            "keyword": keyword,
+            "status": "error",
+            "error_message": "DataForSEO credentials not configured"
+        }
+    
+    try:
+        logger.info(f"Fetching Google Trends data for keyword: {keyword}")
+        
+        # Create Basic Auth credentials
+        credentials = f"{DATAFORSEO_LOGIN}:{DATAFORSEO_PASSWORD}"
+        encoded_credentials = base64.b64encode(credentials.encode()).decode()
+        
+        # Request payload
+        payload = [{
+            "keywords": [keyword],
+            "location_code": location_code,
+            "language_code": "en",
+            "date_from": (datetime.now() - timedelta(days=365)).strftime("%Y-%m-%d"),
+            "date_to": datetime.now().strftime("%Y-%m-%d"),
+            "type": "web",
+            "item_types": ["web_search_interest"]
+        }]
+        
+        # Make API request
+        headers = {
+            "Authorization": f"Basic {encoded_credentials}",
+            "Content-Type": "application/json"
+        }
+        
+        response = requests.post(
+            DATAFORSEO_API_URL,
+            json=payload,
+            headers=headers,
+            timeout=30
+        )
+        
+        logger.info(f"DataForSEO Status: {response.status_code} for {keyword}")
+        
+        if response.status_code != 200:
+            logger.error(f"API error: {response.status_code} - {response.text}")
+            return {
+                "keyword": keyword,
+                "status": "error",
+                "error_message": f"API returned status {response.status_code}"
+            }
+        
+        response.raise_for_status()
+        data = response.json()
+        
+        # Parse response
+        if data.get("status_code") != 20000:
+            error_msg = data.get("status_message", "Unknown error")
+            logger.error(f"DataForSEO error: {error_msg}")
+            return {
+                "keyword": keyword,
+                "status": "error",
+                "error_message": error_msg
+            }
+        
+        # Extract trend data
+        tasks = data.get("tasks", [])
+        if not tasks or not tasks[0].get("result"):
+            logger.warning(f"No trend data found for {keyword}")
+            return {
+                "keyword": keyword,
+                "status": "error",
+                "error_message": "No trend data available"
+            }
+        
+        result = tasks[0]["result"][0]
+        items = result.get("items", [])
+        
+        if not items:
+            return {
+                "keyword": keyword,
+                "status": "error",
+                "error_message": "No trend items found"
+            }
+        
+        # Extract web search interest data
+        trend_data = []
+        for item in items:
+            if item.get("type") == "web_search_interest":
+                data_points = item.get("data", {})
+                for date_str, values in data_points.items():
+                    if isinstance(values, list) and len(values) > 0:
+                        trend_data.append({
+                            "date": date_str,
+                            "interest": values[0]  # First keyword's interest value
+                        })
+        
+        # Sort by date
+        trend_data.sort(key=lambda x: x["date"])
+        
+        # Calculate statistics
+        if trend_data:
+            interests = [point["interest"] for point in trend_data]
+            average_interest = sum(interests) / len(interests)
+            peak_interest = max(interests)
+            peak_index = interests.index(peak_interest)
+            peak_date = trend_data[peak_index]["date"]
+        else:
+            average_interest = 0
+            peak_interest = 0
+            peak_date = None
+        
+        result_data = {
+            "keyword": keyword,
+            "location": result.get("location_name", "United States"),
+            "location_code": location_code,
+            "trend_data": trend_data,
+            "average_interest": round(average_interest, 2),
+            "peak_interest": peak_interest,
+            "peak_date": peak_date,
+            "total_data_points": len(trend_data),
+            "status": "success"
+        }
+        
+        logger.info(f"✅ {keyword}: {len(trend_data)} data points, avg interest: {average_interest:.1f}, peak: {peak_interest}")
+        
+        return result_data
+        
+    except requests.exceptions.Timeout:
+        logger.error(f"DataForSEO timeout for {keyword}")
+        return {
+            "keyword": keyword,
+            "status": "error",
+            "error_message": "Request timeout"
+        }
+    except requests.exceptions.RequestException as e:
+        logger.error(f"DataForSEO request error for {keyword}: {e}")
+        return {
+            "keyword": keyword,
+            "status": "error",
+            "error_message": str(e)
+        }
+    except Exception as e:
+        logger.error(f"Unexpected error fetching Google Trends for {keyword}: {e}")
+        return {
+            "keyword": keyword,
+            "status": "error",
+            "error_message": str(e)
+        }
+
+
+if __name__ == "__main__":
+    """Test DataForSEO Google Trends API"""
+    
+    print("=" * 80)
+    print("DataForSEO Google Trends API Test")
+    print("=" * 80)
+    print()
+    
+    if not DATAFORSEO_LOGIN or not DATAFORSEO_PASSWORD:
+        print("❌ DATAFORSEO credentials not configured")
+        exit(1)
+    
+    print(f"🔑 Credentials configured: ✅")
+    print()
+    
+    # Test keyword
+    test_keyword = "skincare"
+    
+    print(f"Testing keyword: {test_keyword}")
+    print("-" * 80)
+    
+    data = get_google_trends(test_keyword)
+    
+    if data["status"] == "success":
+        print(f"✅ Success!")
+        print(f"   Location: {data['location']}")
+        print(f"   Data Points: {data['total_data_points']}")
+        print(f"   Average Interest: {data['average_interest']}")
+        print(f"   Peak Interest: {data['peak_interest']} (on {data['peak_date']})")
+        print()
+        print("📊 Sample Trend Data (first 5 points):")
+        for point in data['trend_data'][:5]:
+            print(f"   {point['date']}: {point['interest']}")
+    else:
+        print(f"❌ Error: {data['error_message']}")
+    
+    print()
