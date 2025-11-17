@@ -52,14 +52,14 @@ if result["status"] == "success":
         max_interest = max(point['interest'] for point in result['trend_data'])
         
         for point in result['trend_data']:
-            date = point['date']
+            date_range = f"{point['date_from']} to {point['date_to']}"
             interest = point['interest']
             
             # Create ASCII bar chart
             bar_length = int((interest / max_interest) * 50) if max_interest > 0 else 0
             bar = "█" * bar_length
             
-            print(f"{date}: {bar} {interest}")
+            print(f"{date_range}: {bar} {interest}")
         
         print()
     

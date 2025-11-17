@@ -59,8 +59,7 @@ def get_google_trends(keyword: str, location_code: int = 2840) -> Dict[str, Any]
             "language_code": "en",
             "date_from": (datetime.now() - timedelta(days=365)).strftime("%Y-%m-%d"),
             "date_to": datetime.now().strftime("%Y-%m-%d"),
-            "type": "web",
-            "item_types": ["web_search_interest"]
+            "type": "web"
         }]
         
         # Make API request
@@ -119,20 +118,22 @@ def get_google_trends(keyword: str, location_code: int = 2840) -> Dict[str, Any]
                 "error_message": "No trend items found"
             }
         
-        # Extract web search interest data
+        # Extract Google Trends graph data
         trend_data = []
         for item in items:
-            if item.get("type") == "web_search_interest":
-                data_points = item.get("data", {})
-                for date_str, values in data_points.items():
-                    if isinstance(values, list) and len(values) > 0:
+            if item.get("type") == "google_trends_graph":
+                data_points = item.get("data", [])
+                for point in data_points:
+                    if not point.get("missing_data", False) and point.get("values"):
                         trend_data.append({
-                            "date": date_str,
-                            "interest": values[0]  # First keyword's interest value
+                            "date_from": point.get("date_from"),
+                            "date_to": point.get("date_to"),
+                            "timestamp": point.get("timestamp"),
+                            "interest": point["values"][0]  # First keyword's interest value
                         })
         
         # Sort by date
-        trend_data.sort(key=lambda x: x["date"])
+        trend_data.sort(key=lambda x: x["date_from"])
         
         # Calculate statistics
         if trend_data:
@@ -140,7 +141,7 @@ def get_google_trends(keyword: str, location_code: int = 2840) -> Dict[str, Any]
             average_interest = sum(interests) / len(interests)
             peak_interest = max(interests)
             peak_index = interests.index(peak_interest)
-            peak_date = trend_data[peak_index]["date"]
+            peak_date = trend_data[peak_index]["date_from"]
         else:
             average_interest = 0
             peak_interest = 0
