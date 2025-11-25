@@ -52,13 +52,11 @@ def get_google_trends(keyword: str, location_code: int = 2840) -> Dict[str, Any]
         credentials = f"{DATAFORSEO_LOGIN}:{DATAFORSEO_PASSWORD}"
         encoded_credentials = base64.b64encode(credentials.encode()).decode()
         
-        # Request payload
+        # Request payload (DataForSEO uses date_start and date_end, or no date params for recent data)
         payload = [{
             "keywords": [keyword],
             "location_code": location_code,
             "language_code": "en",
-            "date_from": (datetime.now() - timedelta(days=365)).strftime("%Y-%m-%d"),
-            "date_to": datetime.now().strftime("%Y-%m-%d"),
             "type": "web"
         }]
         
@@ -100,7 +98,26 @@ def get_google_trends(keyword: str, location_code: int = 2840) -> Dict[str, Any]
         
         # Extract trend data
         tasks = data.get("tasks", [])
-        if not tasks or not tasks[0].get("result"):
+        if not tasks:
+            logger.warning(f"No tasks returned for {keyword}")
+            return {
+                "keyword": keyword,
+                "status": "error",
+                "error_message": "No tasks returned"
+            }
+        
+        task = tasks[0]
+        # Check task status
+        if task.get("status_code") != 20000:
+            error_msg = task.get("status_message", "Unknown task error")
+            logger.error(f"DataForSEO task error: {error_msg}")
+            return {
+                "keyword": keyword,
+                "status": "error",
+                "error_message": error_msg
+            }
+        
+        if not task.get("result"):
             logger.warning(f"No trend data found for {keyword}")
             return {
                 "keyword": keyword,
@@ -108,7 +125,7 @@ def get_google_trends(keyword: str, location_code: int = 2840) -> Dict[str, Any]
                 "error_message": "No trend data available"
             }
         
-        result = tasks[0]["result"][0]
+        result = task["result"][0] if isinstance(task["result"], list) else task["result"]
         items = result.get("items", [])
         
         if not items:
