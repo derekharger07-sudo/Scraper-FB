@@ -27,6 +27,9 @@ from app.api.auth import (
 # 📊 Import keyword trends service
 from app.workers.spyfu_keyword_trends import get_keyword_trends
 
+# 📊 Import Google Trends service
+from app.workers.dataforseo_trends import get_google_trends
+
 # Add project root to path for imports
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
@@ -323,7 +326,7 @@ async def keyword_trends(
         return trends_data
         
     except HTTPException:
-        # Re-raise HTTP exceptions (like 404) without converting to 500
+        # Re-raise HTTP exceptions (like 404) without converted to 500
         raise
     except Exception as e:
         # Log the error for debugging
@@ -332,6 +335,78 @@ async def keyword_trends(
         raise HTTPException(
             status_code=500,
             detail=f"Error fetching keyword trends: {str(e)}"
+        )
+
+
+@app.get("/api/keyword-search-volume")
+async def keyword_search_volume(
+    keyword: str = Query(..., description="Keyword to analyze"),
+    months: int = Query(12, description="Number of months to retrieve (default: 12)")
+):
+    """
+    📊 Google Trends Search Volume
+    
+    Get search volume data for a specific keyword over time
+    
+    Returns:
+        - data: Array of monthly search volume data points
+        - keyword: The searched keyword
+        - average_interest: Average interest over the period
+        - peak_interest: Peak interest value
+        - peak_date: Date of peak interest
+    
+    Example: GET /api/keyword-search-volume?keyword=dog&months=12
+    """
+    try:
+        # Fetch Google Trends data
+        trends_data = get_google_trends(keyword)
+        
+        if trends_data.get("status") != "success":
+            raise HTTPException(
+                status_code=404,
+                detail=f"Unable to fetch search volume data for '{keyword}'"
+            )
+        
+        # Group weekly data into monthly data
+        from datetime import datetime
+        from collections import defaultdict
+        
+        monthly_data = defaultdict(list)
+        
+        for point in trends_data.get("trend_data", []):
+            date_obj = datetime.strptime(point["date_from"], "%Y-%m-%d")
+            month_key = date_obj.strftime("%B %Y")
+            monthly_data[month_key].append(point["interest"])
+        
+        # Convert to list format
+        data_points = []
+        for month in sorted(monthly_data.keys(), key=lambda x: datetime.strptime(x, "%B %Y")):
+            avg_interest = sum(monthly_data[month]) / len(monthly_data[month])
+            data_points.append({
+                "month": month,
+                "search_volume": int(avg_interest)
+            })
+        
+        # Limit to requested months
+        data_points = data_points[-months:] if len(data_points) > months else data_points
+        
+        return {
+            "data": data_points,
+            "keyword": keyword,
+            "average_interest": trends_data.get("average_interest"),
+            "peak_interest": trends_data.get("peak_interest"),
+            "peak_date": trends_data.get("peak_date"),
+            "total_data_points": len(data_points)
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        import logging
+        logging.error(f"Error fetching search volume for '{keyword}': {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error fetching search volume: {str(e)}"
         )
 
 
