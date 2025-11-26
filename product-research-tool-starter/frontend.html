@@ -251,8 +251,9 @@
         }
 
         async function fetchAds() {
+            const container = document.getElementById('ads-container');
             const country = document.getElementById('country-select').value;
-            const search = document.getElementById('search-input').value;
+            const search = document.getElementById('search-input').value || 'dog';
             const minScore = document.getElementById('min-score').value;
 
             const params = new URLSearchParams();
@@ -270,8 +271,6 @@
                 
                 log(`✅ Received data: ${data.length} ads`);
                 document.getElementById('total-ads').textContent = data.length;
-
-                const container = document.getElementById('ads-container');
                 
                 if (data.length === 0) {
                     container.innerHTML = '<div class="loading">No ads found with these filters</div>';
@@ -284,7 +283,6 @@
                         const brandName = ad.account_name || 'Unknown Brand';
                         const initial = brandName.charAt(0).toUpperCase();
                         
-                        // Always use fallback icon to avoid 403 errors from Facebook CDN
                         const profileIcon = `<div class="advertiser-icon-fallback">${initial}</div>`;
                         
                         return `
@@ -298,9 +296,8 @@
                                     <span class="badge ${badge.class}">${badge.text}</span>
                                     ${ad.days_running ? `<span class="badge badge-country">${ad.days_running}d running</span>` : ''}
                                     ${ad.country ? `<span class="badge badge-country">${ad.country}</span>` : ''}
-                                    ${ad.monthly_visits && ad.monthly_visits > 0 ? `<span class="badge badge-country">📊 ${ad.monthly_visits.toLocaleString()} visits/mo</span>` : `<span class="badge badge-country">📊 Unknown visits</span>`}
-                                    ${ad.total_score ? `<span class="ad-score">Score: ${ad.total_score}</span>` : ''}
-                                    ${ad.creative_variant_count > 1 ? `<span class="ad-variants">🔥 ${ad.creative_variant_count} variants</span>` : ''}
+                                    ${ad.product_price ? `<span class="badge badge-country">💰 ${ad.product_price}</span>` : ''}
+                                    ${ad.product_name ? `<span class="badge badge-country">📦 ${ad.product_name}</span>` : ''}
                                 </div>
                             </div>
                         `;
