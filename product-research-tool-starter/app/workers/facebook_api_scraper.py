@@ -17,7 +17,8 @@ from utils.r2_uploader import r2_uploader
 load_dotenv()
 
 # Facebook API Configuration
-FACEBOOK_ACCESS_TOKEN = os.getenv("FACEBOOK_ACCESS_TOKEN")
+# Try new token first, fall back to old token for backward compatibility
+FACEBOOK_ACCESS_TOKEN = os.getenv("FACEBOOK_ACCESS_TOKEN_NEW") or os.getenv("FACEBOOK_ACCESS_TOKEN")
 API_VERSION = "v21.0"  # Latest version as of 2025
 BASE_URL = f"https://graph.facebook.com/{API_VERSION}/ads_archive"
 
