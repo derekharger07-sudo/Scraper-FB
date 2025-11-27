@@ -16,14 +16,7 @@ def get_google_trends_timeseries(
     """
     Get historical trend data for keyword(s) over time.
     
-    Args:
-        keyword: Single keyword or comma-separated keywords (e.g., "keyword1,keyword2,keyword3")
-        geo: Country code (default: US)
-        time_range: Time period (default: "today 12-m" = 12 months)
-        category: Category ID (default: 0 = all categories)
-    
-    Returns:
-        Dictionary with timeseries data points, timestamps, and metadata
+    Returns data from SearchAPI with interest_over_time breakdown
     """
     try:
         api_key = os.getenv("SEARCHAPI_KEY")
@@ -45,18 +38,22 @@ def get_google_trends_timeseries(
         
         data = response.json()
         
+        # Extract interest_over_time data from SearchAPI response
+        interest_over_time = data.get("interest_over_time", {})
+        timeline = interest_over_time.get("timeline", []) if isinstance(interest_over_time, dict) else []
+        
         return {
             "status": "success",
             "data_type": "TIMESERIES",
             "keyword": keyword,
             "geo": geo,
             "time_range": time_range,
-            "timeseries": data.get("timeseries", []),
+            "timeseries": timeline,
             "metadata": {
-                "total_data_points": len(data.get("timeseries", [])),
+                "total_data_points": len(timeline),
                 "date_range": {
-                    "start": data.get("timeseries", [{}])[0].get("date", "N/A") if data.get("timeseries") else "N/A",
-                    "end": data.get("timeseries", [{}])[-1].get("date", "N/A") if data.get("timeseries") else "N/A"
+                    "start": timeline[0].get("date", "N/A") if timeline else "N/A",
+                    "end": timeline[-1].get("date", "N/A") if timeline else "N/A"
                 }
             }
         }
@@ -74,14 +71,6 @@ def get_google_trends_geo_map(
 ) -> Dict[str, Any]:
     """
     Get interest by region/geography for a keyword.
-    
-    Args:
-        keyword: Keyword to analyze
-        geo: Country code (default: US)
-        region: Specific region to drill down (optional)
-    
-    Returns:
-        Dictionary with regional breakdown of interest
     """
     try:
         api_key = os.getenv("SEARCHAPI_KEY")
@@ -104,16 +93,19 @@ def get_google_trends_geo_map(
         
         data = response.json()
         
+        # Extract interest_by_region from SearchAPI response
+        interest_by_region = data.get("interest_by_region", [])
+        
         return {
             "status": "success",
             "data_type": "GEO_MAP",
             "keyword": keyword,
             "geo": geo,
             "region": region or "all",
-            "geo_map": data.get("geo_map", []),
+            "geo_map": interest_by_region,
             "metadata": {
-                "total_regions": len(data.get("geo_map", [])),
-                "top_region": data.get("geo_map", [{}])[0] if data.get("geo_map") else None
+                "total_regions": len(interest_by_region),
+                "top_region": interest_by_region[0] if interest_by_region else None
             }
         }
     except Exception as e:
@@ -129,13 +121,6 @@ def get_google_trends_related_queries(
 ) -> Dict[str, Any]:
     """
     Get related search queries for a keyword.
-    
-    Args:
-        keyword: Keyword to analyze
-        geo: Country code (default: US)
-    
-    Returns:
-        Dictionary with related queries (rising and top)
     """
     try:
         api_key = os.getenv("SEARCHAPI_KEY")
@@ -155,15 +140,18 @@ def get_google_trends_related_queries(
         
         data = response.json()
         
+        # Extract related_queries from SearchAPI response
+        related_queries = data.get("related_queries", {})
+        
         return {
             "status": "success",
             "data_type": "RELATED_QUERIES",
             "keyword": keyword,
             "geo": geo,
-            "related_queries": data.get("related_queries", {}),
+            "related_queries": related_queries,
             "metadata": {
-                "top_queries_count": len(data.get("related_queries", {}).get("top", [])),
-                "rising_queries_count": len(data.get("related_queries", {}).get("rising", []))
+                "top_queries_count": len(related_queries.get("top", [])) if isinstance(related_queries, dict) else 0,
+                "rising_queries_count": len(related_queries.get("rising", [])) if isinstance(related_queries, dict) else 0
             }
         }
     except Exception as e:
@@ -179,13 +167,6 @@ def get_google_trends_related_topics(
 ) -> Dict[str, Any]:
     """
     Get related topics for a keyword.
-    
-    Args:
-        keyword: Keyword to analyze
-        geo: Country code (default: US)
-    
-    Returns:
-        Dictionary with related topics (rising and top)
     """
     try:
         api_key = os.getenv("SEARCHAPI_KEY")
@@ -205,15 +186,18 @@ def get_google_trends_related_topics(
         
         data = response.json()
         
+        # Extract related_topics from SearchAPI response
+        related_topics = data.get("related_topics", {})
+        
         return {
             "status": "success",
             "data_type": "RELATED_TOPICS",
             "keyword": keyword,
             "geo": geo,
-            "related_topics": data.get("related_topics", {}),
+            "related_topics": related_topics,
             "metadata": {
-                "top_topics_count": len(data.get("related_topics", {}).get("top", [])),
-                "rising_topics_count": len(data.get("related_topics", {}).get("rising", []))
+                "top_topics_count": len(related_topics.get("top", [])) if isinstance(related_topics, dict) else 0,
+                "rising_topics_count": len(related_topics.get("rising", [])) if isinstance(related_topics, dict) else 0
             }
         }
     except Exception as e:
