@@ -383,8 +383,18 @@
 
             try {
                 const [relatedQueries, relatedTopics] = await Promise.all([
-                    fetch(`${API_URL}/api/google-trends/related-queries?keyword=${encodeURIComponent(keyword)}&geo=US`).then(r => r.json()),
-                    fetch(`${API_URL}/api/google-trends/related-topics?keyword=${encodeURIComponent(keyword)}&geo=US`).then(r => r.json())
+                    fetch(`${API_URL}/api/google-trends/related-queries?keyword=${encodeURIComponent(keyword)}&geo=US`)
+                        .then(r => {
+                            console.log('Related queries response status:', r.status, r.statusText);
+                            if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+                            return r.json();
+                        }),
+                    fetch(`${API_URL}/api/google-trends/related-topics?keyword=${encodeURIComponent(keyword)}&geo=US`)
+                        .then(r => {
+                            console.log('Related topics response status:', r.status, r.statusText);
+                            if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+                            return r.json();
+                        })
                 ]);
 
                 let html = '<div class="trends-grid">';
