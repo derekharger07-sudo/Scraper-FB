@@ -23,18 +23,6 @@ runButton = "Project"
 
 [[workflows.workflow]]
 name = "Server"
-author = "agent"
-
-[workflows.workflow.metadata]
-outputType = "webview"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd product-research-tool-starter && uvicorn app.api.main:app --host 0.0.0.0 --port 5000 --reload"
-waitForPort = 5000
-
-[[workflows.workflow]]
-name = "Server"
 mode = "parallel"
 author = "agent"
 
@@ -47,21 +35,21 @@ args = "cd product-research-tool-starter && PYTHONPATH=/home/runner/workspace/pr
 waitForPort = 5000
 
 [[workflows.workflow]]
-name = "Project"
+name = "Server"
 mode = "parallel"
 author = "agent"
 
 [[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Server"
+task = "shell.exec"
+args = "cd product-research-tool-starter && uvicorn app.api.main:app --host 0.0.0.0 --port 5000"
+waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
 
 [[ports]]
 localPort = 5000
 externalPort = 80
-
-[[ports]]
-localPort = 40821
-externalPort = 3001
 
 [[ports]]
 localPort = 41145
