@@ -40,7 +40,7 @@ def get_google_trends_timeseries(
         
         # Extract interest_over_time data from SearchAPI response
         interest_over_time = data.get("interest_over_time", {})
-        timeline = interest_over_time.get("timeline", []) if isinstance(interest_over_time, dict) else []
+        timeline = interest_over_time.get("timeline_data", []) if isinstance(interest_over_time, dict) else []
         
         return {
             "status": "success",
