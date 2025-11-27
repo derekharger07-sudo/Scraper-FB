@@ -28,7 +28,7 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd product-research-tool-starter && uvicorn app.api.main:app --host 0.0.0.0 --port 5000"
+args = "cd product-research-tool-starter && uvicorn app.api.main:app --host 0.0.0.0 --port 5000 --reload"
 waitForPort = 5000
 
 [workflows.workflow.metadata]
@@ -52,5 +52,5 @@ localPort = 5000
 externalPort = 80
 
 [[ports]]
-localPort = 42399
-externalPort = 3001
+localPort = 43317
+externalPort = 3000

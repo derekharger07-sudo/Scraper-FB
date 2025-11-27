@@ -637,3 +637,13 @@ async def google_trends_related_topics(
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+
+
+# ============================================================
+# Serve Frontend
+# ============================================================
+@app.get("/")
+async def serve_frontend():
+    """Serve the Keyword Intelligence + Ads frontend"""
+    frontend_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "frontend.html")
+    return FileResponse(frontend_path, media_type="text/html")
