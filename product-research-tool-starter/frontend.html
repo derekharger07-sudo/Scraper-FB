@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Facebook Ads Product Research Tool</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
@@ -290,6 +291,17 @@
         .tab-content.active {
             display: block;
         }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            margin: 20px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            box-sizing: border-box;
+            border: 1px solid #e4e6eb;
+        }
     </style>
 </head>
 <body>
@@ -314,6 +326,10 @@
             </div>
             <div class="keyword-examples">
                 <strong>Try:</strong> "iphone case" or "weight loss" or "pet supplies"
+            </div>
+
+            <div class="chart-container" id="chart-container" style="display:none;">
+                <canvas id="trends-chart"></canvas>
             </div>
 
             <div id="keyword-results"></div>
@@ -371,6 +387,8 @@
         });
 
         // Keyword search functionality
+        let trendChart = null;
+
         async function searchKeywordTrends() {
             const keyword = document.getElementById('keyword-input').value.trim();
             if (!keyword) {
@@ -379,10 +397,12 @@
             }
 
             const resultsDiv = document.getElementById('keyword-results');
+            const chartContainer = document.getElementById('chart-container');
             resultsDiv.innerHTML = '<div class="loading">Loading trends...</div>';
+            chartContainer.style.display = 'none';
 
             try {
-                const [relatedQueries, relatedTopics] = await Promise.all([
+                const [relatedQueries, relatedTopics, timeseries] = await Promise.all([
                     fetch(`${API_URL}/api/google-trends/related-queries?keyword=${encodeURIComponent(keyword)}&geo=US`)
                         .then(r => {
                             console.log('Related queries response status:', r.status, r.statusText);
@@ -394,8 +414,20 @@
                             console.log('Related topics response status:', r.status, r.statusText);
                             if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
                             return r.json();
+                        }),
+                    fetch(`${API_URL}/api/google-trends/timeseries?keyword=${encodeURIComponent(keyword)}&geo=US`)
+                        .then(r => {
+                            console.log('Timeseries response status:', r.status, r.statusText);
+                            if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+                            return r.json();
                         })
                 ]);
+
+                // Render timeseries graph
+                if (timeseries.status === 'success' && timeseries.timeseries && timeseries.timeseries.length > 0) {
+                    renderTrendChart(keyword, timeseries.timeseries);
+                    chartContainer.style.display = 'block';
+                }
 
                 let html = '<div class="trends-grid">';
 
@@ -507,6 +539,75 @@
         }
 
         document.getElementById('apply-filters').addEventListener('click', fetchAds);
+
+        // Render Chart.js graph
+        function renderTrendChart(keyword, timeseriesData) {
+            const canvas = document.getElementById('trends-chart');
+            const ctx = canvas.getContext('2d');
+
+            if (trendChart) {
+                trendChart.destroy();
+            }
+
+            // Extract dates and values
+            const labels = timeseriesData.map(d => {
+                if (d.date) {
+                    const date = new Date(d.date);
+                    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                }
+                return '';
+            });
+
+            const values = timeseriesData.map(d => parseInt(d.value) || 0);
+
+            trendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `"${keyword}" Search Interest`,
+                        data: values,
+                        borderColor: '#1877f2',
+                        backgroundColor: 'rgba(24, 119, 242, 0.1)',
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#1877f2',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value;
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
 
         // Initial load - search keyword trends on page load
         searchKeywordTrends();

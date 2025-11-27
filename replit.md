@@ -71,4 +71,5 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 - **Fixed Timeseries Parser**: Changed from timeline → timeline_data to match SearchAPI response structure. Now returns all 53 weeks of historical data with dates and values.
 - **Cleaned up**: Removed debug_page.html (2.3MB), kept only frontend.html (18KB).
 - **RESOLVED - Duplicate Workflows Issue**: Fixed by force-killing all processes and creating single clean workflow. API now returns 200 OK consistently for all endpoints.
-- **Status**: ✅ FULLY FUNCTIONAL - All endpoints working, frontend responsive, SearchAPI integration complete.
+- **Google Trends-Style Graph**: Added Chart.js visualization to display 12-month keyword interest trends as an interactive line graph. Graph shows search interest (0-100 scale) over time, matching Google Trends UI/UX. Renders automatically when searching for keywords.
+- **Status**: ✅ FULLY FUNCTIONAL - All endpoints working, frontend responsive, SearchAPI integration complete, graph visualization live.
