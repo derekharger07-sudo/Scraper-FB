@@ -30,6 +30,14 @@ from app.workers.spyfu_keyword_trends import get_keyword_trends
 # 📊 Import Google Trends service
 from app.workers.dataforseo_trends import get_google_trends
 
+# 📊 Import SearchAPI Google Trends service
+from app.workers.searchapi_trends import (
+    get_google_trends_timeseries,
+    get_google_trends_geo_map,
+    get_google_trends_related_queries,
+    get_google_trends_related_topics
+)
+
 # Add project root to path for imports
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
@@ -587,3 +595,78 @@ async def analyze_ad(request: Request):
         return JSONResponse({"analysis": result})
     except Exception as e:
         return JSONResponse({"error": str(e)}, status_code=500)
+
+
+# 📈 ---------------------------------------------------------
+# 📈  Google Trends (SearchAPI) Routes
+# ---------------------------------------------------------
+
+@app.get("/api/google-trends/timeseries")
+async def google_trends_timeseries(
+    keyword: str = Query(..., description="Keyword(s) to analyze (comma-separated for multiple)"),
+    geo: str = Query("US", description="Country code (default: US)"),
+    time_range: str = Query("today 12-m", description="Time period (default: today 12-m = 12 months)"),
+    category: int = Query(0, description="Category ID (default: 0 = all categories)")
+):
+    """📊 Google Trends - Interest Over Time"""
+    try:
+        result = get_google_trends_timeseries(keyword, geo, time_range, category)
+        if result.get("status") != "success":
+            raise HTTPException(status_code=404, detail=result.get("error", "Unable to fetch timeseries data"))
+        return result
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+
+
+@app.get("/api/google-trends/geo-map")
+async def google_trends_geo_map(
+    keyword: str = Query(..., description="Keyword to analyze"),
+    geo: str = Query("US", description="Country code (default: US)"),
+    region: Optional[str] = Query(None, description="Optional: Specific region to drill down")
+):
+    """📊 Google Trends - Interest by Region"""
+    try:
+        result = get_google_trends_geo_map(keyword, geo, region)
+        if result.get("status") != "success":
+            raise HTTPException(status_code=404, detail=result.get("error", "Unable to fetch geographic data"))
+        return result
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+
+
+@app.get("/api/google-trends/related-queries")
+async def google_trends_related_queries(
+    keyword: str = Query(..., description="Keyword to analyze"),
+    geo: str = Query("US", description="Country code (default: US)")
+):
+    """📊 Google Trends - Related Queries"""
+    try:
+        result = get_google_trends_related_queries(keyword, geo)
+        if result.get("status") != "success":
+            raise HTTPException(status_code=404, detail=result.get("error", "Unable to fetch related queries"))
+        return result
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+
+
+@app.get("/api/google-trends/related-topics")
+async def google_trends_related_topics(
+    keyword: str = Query(..., description="Keyword to analyze"),
+    geo: str = Query("US", description="Country code (default: US)")
+):
+    """📊 Google Trends - Related Topics"""
+    try:
+        result = get_google_trends_related_topics(keyword, geo)
+        if result.get("status") != "success":
+            raise HTTPException(status_code=404, detail=result.get("error", "Unable to fetch related topics"))
+        return result
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
