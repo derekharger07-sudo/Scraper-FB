@@ -70,4 +70,5 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 - **Frontend - Keyword Intelligence**: Added tabbed interface with /api/google-trends endpoints. Frontend uses relative paths (API_URL = window.location.origin) and is now served from FastAPI root route (GET /).
 - **Fixed Timeseries Parser**: Changed from timeline → timeline_data to match SearchAPI response structure. Now returns all 53 weeks of historical data with dates and values.
 - **Cleaned up**: Removed debug_page.html (2.3MB), kept only frontend.html (18KB).
-- **Known Issue - Duplicate Workflows**: System shows 2 "Server" workflows running simultaneously, causing intermittent 404s. When a single workflow processes requests, API returns 200 OK with correct data. Workaround: refresh browser if you see 404s.
+- **RESOLVED - Duplicate Workflows Issue**: Fixed by force-killing all processes and creating single clean workflow. API now returns 200 OK consistently for all endpoints.
+- **Status**: ✅ FULLY FUNCTIONAL - All endpoints working, frontend responsive, SearchAPI integration complete.
