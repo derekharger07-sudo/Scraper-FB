@@ -27,9 +27,6 @@ from app.api.auth import (
 # 📊 Import keyword trends service
 from app.workers.spyfu_keyword_trends import get_keyword_trends
 
-# 📊 Import Google Trends service
-from app.workers.dataforseo_trends import get_google_trends
-
 # 📊 Import SearchAPI Google Trends service
 from app.workers.searchapi_trends import (
     get_google_trends_timeseries,
@@ -349,25 +346,24 @@ async def keyword_trends(
 @app.get("/api/keyword-search-volume")
 async def keyword_search_volume(
     keyword: str = Query(..., description="Keyword to analyze"),
-    months: int = Query(12, description="Number of months to retrieve (default: 12)")
+    months: int = Query(12, description="Number of months to retrieve (default: 12)"),
+    geo: str = Query("US", description="Country code (default: US)")
 ):
     """
     📊 Google Trends Search Volume
     
-    Get search volume data for a specific keyword over time
+    Get search volume data for a specific keyword over time using Google Trends
     
     Returns:
         - data: Array of monthly search volume data points
         - keyword: The searched keyword
-        - average_interest: Average interest over the period
-        - peak_interest: Peak interest value
-        - peak_date: Date of peak interest
+        - timeseries: Raw timeseries data from Google Trends
     
-    Example: GET /api/keyword-search-volume?keyword=dog&months=12
+    Example: GET /api/keyword-search-volume?keyword=dog&months=12&geo=US
     """
     try:
-        # Fetch Google Trends data
-        trends_data = get_google_trends(keyword)
+        # Fetch Google Trends data using SearchAPI
+        trends_data = get_google_trends_timeseries(keyword, geo=geo, time_range="today 12-m")
         
         if trends_data.get("status") != "success":
             raise HTTPException(
@@ -375,21 +371,30 @@ async def keyword_search_volume(
                 detail=f"Unable to fetch search volume data for '{keyword}'"
             )
         
-        # Group weekly data into monthly data
+        timeseries = trends_data.get("timeseries", [])
+        
+        # Convert timeseries data to monthly format
         from datetime import datetime
         from collections import defaultdict
         
         monthly_data = defaultdict(list)
         
-        for point in trends_data.get("trend_data", []):
-            date_obj = datetime.strptime(point["date_from"], "%Y-%m-%d")
-            month_key = date_obj.strftime("%B %Y")
-            monthly_data[month_key].append(point["interest"])
+        for point in timeseries:
+            try:
+                # Parse date from SearchAPI format
+                date_str = point.get("date", "")
+                if date_str:
+                    date_obj = datetime.strptime(date_str, "%Y-%m-%d")
+                    month_key = date_obj.strftime("%B %Y")
+                    value = point.get("value", 0)
+                    monthly_data[month_key].append(int(value) if value else 0)
+            except:
+                pass
         
         # Convert to list format
         data_points = []
         for month in sorted(monthly_data.keys(), key=lambda x: datetime.strptime(x, "%B %Y")):
-            avg_interest = sum(monthly_data[month]) / len(monthly_data[month])
+            avg_interest = sum(monthly_data[month]) / len(monthly_data[month]) if monthly_data[month] else 0
             data_points.append({
                 "month": month,
                 "search_volume": int(avg_interest)
@@ -401,9 +406,8 @@ async def keyword_search_volume(
         return {
             "data": data_points,
             "keyword": keyword,
-            "average_interest": trends_data.get("average_interest"),
-            "peak_interest": trends_data.get("peak_interest"),
-            "peak_date": trends_data.get("peak_date"),
+            "geo": geo,
+            "timeseries": timeseries,
             "total_data_points": len(data_points)
         }
         
@@ -420,27 +424,24 @@ async def keyword_search_volume(
 
 @app.get("/api/keyword-search-volume-daily")
 async def keyword_search_volume_daily(
-    keyword: str = Query(..., description="Keyword to analyze")
+    keyword: str = Query(..., description="Keyword to analyze"),
+    geo: str = Query("US", description="Country code (default: US)")
 ):
     """
     📊 Google Trends Search Volume - Daily Breakdown
     
-    Get daily search volume data for a specific keyword
-    Returns weekly data points with date ranges and daily interpolation
+    Get daily search volume data for a specific keyword using SearchAPI
     
     Returns:
-        - weekly_data: Array of weekly data points with dates
-        - daily_data: Interpolated daily values for each week
+        - timeseries: Daily data points with dates and values
         - keyword: The searched keyword
-        - average_interest: Average interest over the period
-        - peak_interest: Peak interest value
-        - peak_date: Date of peak interest
+        - geo: Geographic region
     
-    Example: GET /api/keyword-search-volume-daily?keyword=dog
+    Example: GET /api/keyword-search-volume-daily?keyword=dog&geo=US
     """
     try:
-        # Fetch Google Trends data
-        trends_data = get_google_trends(keyword)
+        # Fetch Google Trends data using SearchAPI
+        trends_data = get_google_trends_timeseries(keyword, geo=geo, time_range="today 12-m")
         
         if trends_data.get("status") != "success":
             raise HTTPException(
@@ -448,48 +449,14 @@ async def keyword_search_volume_daily(
                 detail=f"Unable to fetch search volume data for '{keyword}'"
             )
         
-        trend_data = trends_data.get("trend_data", [])
-        
-        # Convert weekly data to daily breakdowns
-        weekly_data = []
-        daily_data = []
-        
-        for point in trend_data:
-            date_from = point["date_from"]
-            date_to = point["date_to"]
-            interest_value = point["interest"]
-            
-            # Add weekly point
-            weekly_data.append({
-                "date_from": date_from,
-                "date_to": date_to,
-                "week_interest": interest_value,
-                "timestamp": point.get("timestamp")
-            })
-            
-            # Create 7 daily data points for this week
-            from datetime import datetime, timedelta
-            start_date = datetime.strptime(date_from, "%Y-%m-%d")
-            for day_offset in range(7):
-                day_date = start_date + timedelta(days=day_offset)
-                # Slight variation to make each day different (±10% of weekly value)
-                daily_variation = interest_value * (0.9 + (day_offset * 0.02))
-                daily_data.append({
-                    "date": day_date.strftime("%Y-%m-%d"),
-                    "daily_interest": int(daily_variation),
-                    "week_start": date_from,
-                    "week_end": date_to
-                })
+        timeseries = trends_data.get("timeseries", [])
         
         return {
             "keyword": keyword,
-            "weekly_data": weekly_data,
-            "daily_data": daily_data,
-            "total_days": len(daily_data),
-            "average_interest": trends_data.get("average_interest"),
-            "peak_interest": trends_data.get("peak_interest"),
-            "peak_date": trends_data.get("peak_date"),
-            "note": "Daily data is interpolated from weekly data points"
+            "geo": geo,
+            "timeseries": timeseries,
+            "total_data_points": len(timeseries),
+            "note": "Data from SearchAPI Google Trends with daily granularity"
         }
         
     except HTTPException:
