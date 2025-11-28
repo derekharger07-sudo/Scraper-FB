@@ -22,26 +22,21 @@ expertMode = true
 runButton = "Project"
 
 [[workflows.workflow]]
-name = "Server"
+name = "Project"
 mode = "parallel"
 author = "agent"
 
 [[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd product-research-tool-starter && uvicorn app.api.main:app --host 0.0.0.0 --port 5000 --reload"
-waitForPort = 5000
-
-[workflows.workflow.metadata]
-outputType = "webview"
+task = "workflow.run"
+args = "API"
 
 [[workflows.workflow]]
-name = "Server"
-mode = "parallel"
+name = "API"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd product-research-tool-starter && uvicorn app.api.main:app --host 0.0.0.0 --port 5000 --reload"
+args = "cd product-research-tool-starter && uvicorn app.api.main:app --host 0.0.0.0 --port 5000"
 waitForPort = 5000
 
 [workflows.workflow.metadata]
