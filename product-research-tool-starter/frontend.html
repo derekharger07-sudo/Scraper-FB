@@ -391,7 +391,21 @@
                 <div class="trends-filter">
                     <label for="category-filter">📂</label>
                     <select id="category-filter">
-                        <option value="0">All categories</option>
+                        <option value="12">Arts & Entertainment</option>
+                        <option value="1">Business</option>
+                        <option value="3">Computers & Electronics</option>
+                        <option value="6">Finance</option>
+                        <option value="7">Food & Drink</option>
+                        <option value="9">Gaming</option>
+                        <option value="10">Health & Fitness</option>
+                        <option value="11">Jobs & Education</option>
+                        <option value="13">Hobbies & Leisure</option>
+                        <option value="14">Home & Garden</option>
+                        <option value="15">Internet & Technology</option>
+                        <option value="16">News & Events</option>
+                        <option value="19">Sports</option>
+                        <option value="20">Travel & Vacation</option>
+                        <option value="21">Real Estate</option>
                     </select>
                 </div>
             </div>
@@ -474,8 +488,9 @@
             chartContainer.style.display = 'none';
 
             try {
-                // Only fetch timeseries to focus on the graph
-                const timeseriesResponse = await fetch(`/api/google-trends/timeseries?keyword=${encodeURIComponent(keyword)}&geo=${encodeURIComponent(geo)}&time_range=${encodeURIComponent(timeRange)}`)
+                // Fetch timeseries with category support
+                const category = document.getElementById('category-filter').value || '12';
+                const timeseriesResponse = await fetch(`/api/google-trends/timeseries?keyword=${encodeURIComponent(keyword)}&geo=${encodeURIComponent(geo)}&time_range=${encodeURIComponent(timeRange)}&category=${encodeURIComponent(category)}`)
                     .then(r => {
                         console.log('Timeseries response status:', r.status, r.statusText);
                         if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);

@@ -17,9 +17,11 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 **Google Trends Dashboard** (Updated Nov 28, 2025):
 - Clean Google Trends-style interface for keyword search volume tracking
 - Shows 12-month historical data with timeseries graph visualization
-- Filters for country (US, GB, CA, AU, DE, FR), time range (1-day to 12-month), and categories
+- Category-based trending support: Arts & Entertainment, Business, Computers & Electronics, Finance, Food & Drink, Gaming, Health & Fitness, and more
+- Filters for country (US, GB, CA, AU, DE, FR), time range (1-day to 12-month), and trending categories
 - Focus on visual interest-over-time graph showing search volume trends
 - Default keyword set to "winter" for easy demonstration
+- Supports both keyword-based and category-based trend searches
 
 ### Technical Implementations
 -   **Facebook Marketing API Scraper**: Integrates with Facebook Graph API v21.0 for scraping ads with permanent image URLs, using a parallel architecture.
@@ -37,7 +39,7 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Root Domain Extraction**: Extracts root domains from URLs for external API calls.
 -   **Trustpilot Integration**: Extracts Trustpilot ratings and review counts using ScrapingBee API.
 -   **Cascading Supplier Detection Funnel**: Identifies suppliers like CJ Dropshipping, DSers, Printful, and Printify by scanning HTML.
--   **Google Trends Integration (SearchAPI)**: Provides real-time keyword volume tracking with 12-month historical data and interest-over-time visualization.
+-   **Google Trends Integration (SearchAPI)**: Provides real-time category and keyword trend tracking with 12-month historical data and interest-over-time visualization. Now supports category-based trending for market insights without keyword queries.
 
 ### Feature Specifications
 -   API endpoints for health checks and product opportunity cards.
@@ -47,6 +49,7 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   Detailed product information extraction (name, price, platform).
 -   Dynamic scoring and ranking of product opportunities.
 -   Real-time keyword intelligence dashboard with Google Trends-style graph visualization.
+-   Category-based trend analysis for market research and insights.
 
 ### System Design Choices
 -   **Modular Architecture**: Organized into `api`, `workers`, `scoring`, `models`, and `db` directories.
@@ -54,26 +57,34 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Rescan Worker**: Daily worker for detecting inactive ads.
 -   **Database Schema Compatibility**: NOT NULL columns have database-level defaults for backward compatibility.
 -   **API Timeout Optimization**: 60-second timeout for SearchAPI calls to accommodate longer response times on complex queries.
+-   **Flexible Trend Search**: Supports both keyword-based searches (when keyword provided) and category-based trends (when using category ID).
 
 ## Recent Changes (Nov 28, 2025)
-### Fixed Issues
-- Resolved HTTP 404 errors on related-queries and related-topics endpoints
+### Backend Fixes
+- Updated SearchAPI integration to support category-based trending
+- Modified `/api/google-trends/timeseries` to use category parameter for "Interest Over Time - Overall Category Trend"
+- Fixed HTTP 404 errors on API endpoints
 - Removed duplicate route definitions in FastAPI main.py
 - Increased SearchAPI timeout from 30s → 60s to prevent premature timeouts
 - Fixed route registration issues that were causing intermittent endpoint failures
+- Updated API URL routing to use absolute paths for Replit proxy compatibility
 
 ### UI Improvements
 - Redesigned Keyword Intelligence tab to match Google Trends interface
-- Added filter controls: Country selector, Time range dropdown, Category selector
+- Added category filter controls: 15+ trending categories (Arts & Entertainment, Business, etc.)
+- Changed filter dropdowns: Country selector, Time range, and Category selector
 - Increased chart height from 300px to 450px for better visibility
 - Removed auto-search on page load to avoid rate limiting issues
 - Changed default search keyword to "winter" for demonstration
-- Simplified interface to focus on timeseries graph only (removed related queries/topics panels)
+- Simplified interface to focus on timeseries graph only
+- Made category filter update chart in real-time
 
 ### API Improvements
-- Modified /api/google-trends/timeseries endpoint to accept time_range parameter
-- All SearchAPI calls now use 60-second timeout to handle complex queries
+- Modified /api/google-trends/timeseries endpoint to accept category parameter
+- All SearchAPI calls now use 60-second timeout
+- Support for category-based trends without keyword queries
 - Improved error handling for timeout and rate-limit scenarios
+- Frontend API calls now use absolute paths instead of window.location.origin
 
 ## External Dependencies
 -   **PostgreSQL**: Primary database.
@@ -85,5 +96,5 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Pytesseract, OpenCV-Python, Pillow**: For OCR and image/video processing.
 -   **Uvicorn**: ASGI server.
 -   **ScrapingBee API**: For Trustpilot integration.
--   **SearchAPI**: For Google Trends data and keyword intelligence (now with optimized timeouts).
+-   **SearchAPI**: For Google Trends data - now supports category-based trending for market research.
 -   **Chart.js**: For Google Trends-style graph visualization in frontend.
