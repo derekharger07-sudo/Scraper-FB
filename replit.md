@@ -6,12 +6,20 @@ This project is a Product Research Tool designed to discover and analyze product
 ## User Preferences
 - MUST use SpyFu API for traffic data - never switch to SimilarWeb without explicit request
 - SpyFu integration is non-negotiable even if API has issues
+- Google Trends interface should focus on timeseries graph visualization showing search volume over time
 
 ## System Architecture
 The application is built with FastAPI for the web API, SQLModel as the ORM, and Playwright for web scraping. PostgreSQL is used as the primary database.
 
 ### UI/UX Decisions
-The system focuses on providing clear, actionable product opportunity cards. Ads are scored and categorized with star ratings (1-5 stars) based on a weighted formula. Filters are implemented to ensure only high-quality, relevant product ads are displayed. A Keyword Trends Dashboard provides visualizable 12-month SEO & PPC trend data.
+The system focuses on providing clear, actionable product opportunity cards. Ads are scored and categorized with star ratings (1-5 stars) based on a weighted formula. Filters are implemented to ensure only high-quality, relevant product ads are displayed. 
+
+**Google Trends Dashboard** (Updated Nov 28, 2025):
+- Clean Google Trends-style interface for keyword search volume tracking
+- Shows 12-month historical data with timeseries graph visualization
+- Filters for country (US, GB, CA, AU, DE, FR), time range (1-day to 12-month), and categories
+- Focus on visual interest-over-time graph showing search volume trends
+- Default keyword set to "winter" for easy demonstration
 
 ### Technical Implementations
 -   **Facebook Marketing API Scraper**: Integrates with Facebook Graph API v21.0 for scraping ads with permanent image URLs, using a parallel architecture.
@@ -29,7 +37,7 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Root Domain Extraction**: Extracts root domains from URLs for external API calls.
 -   **Trustpilot Integration**: Extracts Trustpilot ratings and review counts using ScrapingBee API.
 -   **Cascading Supplier Detection Funnel**: Identifies suppliers like CJ Dropshipping, DSers, Printful, and Printify by scanning HTML.
--   **Keyword Trends Dashboard**: Provides 12-month SEO & PPC trend data for keywords.
+-   **Google Trends Integration (SearchAPI)**: Provides real-time keyword volume tracking with 12-month historical data and interest-over-time visualization.
 
 ### Feature Specifications
 -   API endpoints for health checks and product opportunity cards.
@@ -45,6 +53,27 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Database Models**: `AdCreative` for raw data, `OpportunityCard` for processed data.
 -   **Rescan Worker**: Daily worker for detecting inactive ads.
 -   **Database Schema Compatibility**: NOT NULL columns have database-level defaults for backward compatibility.
+-   **API Timeout Optimization**: 60-second timeout for SearchAPI calls to accommodate longer response times on complex queries.
+
+## Recent Changes (Nov 28, 2025)
+### Fixed Issues
+- Resolved HTTP 404 errors on related-queries and related-topics endpoints
+- Removed duplicate route definitions in FastAPI main.py
+- Increased SearchAPI timeout from 30s → 60s to prevent premature timeouts
+- Fixed route registration issues that were causing intermittent endpoint failures
+
+### UI Improvements
+- Redesigned Keyword Intelligence tab to match Google Trends interface
+- Added filter controls: Country selector, Time range dropdown, Category selector
+- Increased chart height from 300px to 450px for better visibility
+- Removed auto-search on page load to avoid rate limiting issues
+- Changed default search keyword to "winter" for demonstration
+- Simplified interface to focus on timeseries graph only (removed related queries/topics panels)
+
+### API Improvements
+- Modified /api/google-trends/timeseries endpoint to accept time_range parameter
+- All SearchAPI calls now use 60-second timeout to handle complex queries
+- Improved error handling for timeout and rate-limit scenarios
 
 ## External Dependencies
 -   **PostgreSQL**: Primary database.
@@ -56,4 +85,5 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Pytesseract, OpenCV-Python, Pillow**: For OCR and image/video processing.
 -   **Uvicorn**: ASGI server.
 -   **ScrapingBee API**: For Trustpilot integration.
--   **SearchAPI**: For Google Trends data and keyword intelligence.
+-   **SearchAPI**: For Google Trends data and keyword intelligence (now with optimized timeouts).
+-   **Chart.js**: For Google Trends-style graph visualization in frontend.

@@ -294,13 +294,54 @@
         .chart-container {
             position: relative;
             width: 100%;
-            height: 300px;
+            height: 450px;
             margin: 20px 0;
-            background: #f8f9fa;
+            background: white;
             border-radius: 8px;
-            padding: 15px;
+            padding: 20px;
             box-sizing: border-box;
             border: 1px solid #e4e6eb;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .chart-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .google-trends-filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            align-items: center;
+        }
+        .trends-filter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .trends-filter select {
+            width: auto;
+            padding: 8px 12px;
+            font-size: 13px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .trends-filter label {
+            margin: 0;
+            font-weight: 500;
+            font-size: 13px;
+            color: #333;
+        }
+        .trends-grid {
+            display: none;
+        }
+        .trends-grid.show {
+            display: grid;
         }
     </style>
 </head>
@@ -317,18 +358,46 @@
     <!-- Keyword Intelligence Tab -->
     <div id="keywords" class="tab-content active">
         <div class="keyword-section">
-            <div class="keyword-title">📊 Keyword Intelligence</div>
-            <div class="keyword-subtitle">Track Keyword Search Volume Trends. Analyze 12-month keyword search volume trends using Google Trends-style normalization. Discover seasonal patterns and market opportunities in real-time.</div>
+            <div class="keyword-title">📊 Google Trends Search Volume</div>
+            <div class="keyword-subtitle">Track how often a term is searched on Google. See real-time search interest and discover seasonal patterns in your market.</div>
             
             <div class="keyword-search">
-                <input type="text" id="keyword-input" placeholder="Enter a keyword..." value="dog">
-                <button id="search-keyword">Search Trends</button>
+                <input type="text" id="keyword-input" placeholder="Search term..." value="winter">
+                <button id="search-keyword">Search</button>
             </div>
-            <div class="keyword-examples">
-                <strong>Try:</strong> "iphone case" or "weight loss" or "pet supplies"
+
+            <div class="google-trends-filters">
+                <div class="trends-filter">
+                    <label for="country-filter">📍</label>
+                    <select id="country-filter">
+                        <option value="US">United States</option>
+                        <option value="GB">United Kingdom</option>
+                        <option value="CA">Canada</option>
+                        <option value="AU">Australia</option>
+                        <option value="DE">Germany</option>
+                        <option value="FR">France</option>
+                    </select>
+                </div>
+                <div class="trends-filter">
+                    <label for="time-filter">⏱️</label>
+                    <select id="time-filter">
+                        <option value="today 12-m" selected>Past 12 months</option>
+                        <option value="today 1-m">Past month</option>
+                        <option value="today 1-w">Past week</option>
+                        <option value="today 1-d">Past day</option>
+                        <option value="today 3-m">Past 3 months</option>
+                    </select>
+                </div>
+                <div class="trends-filter">
+                    <label for="category-filter">📂</label>
+                    <select id="category-filter">
+                        <option value="0">All categories</option>
+                    </select>
+                </div>
             </div>
 
             <div class="chart-container" id="chart-container" style="display:none;">
+                <div class="chart-title">Interest over time</div>
                 <canvas id="trends-chart"></canvas>
             </div>
 
@@ -396,83 +465,40 @@
                 return;
             }
 
+            const geo = document.getElementById('country-filter').value || 'US';
+            const timeRange = document.getElementById('time-filter').value || 'today 12-m';
             const resultsDiv = document.getElementById('keyword-results');
             const chartContainer = document.getElementById('chart-container');
             resultsDiv.innerHTML = '<div class="loading">Loading trends...</div>';
             chartContainer.style.display = 'none';
 
             try {
-                const [relatedQueries, relatedTopics, timeseries] = await Promise.all([
-                    fetch(`${API_URL}/api/google-trends/related-queries?keyword=${encodeURIComponent(keyword)}&geo=US`)
-                        .then(r => {
-                            console.log('Related queries response status:', r.status, r.statusText);
-                            if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
-                            return r.json();
-                        }),
-                    fetch(`${API_URL}/api/google-trends/related-topics?keyword=${encodeURIComponent(keyword)}&geo=US`)
-                        .then(r => {
-                            console.log('Related topics response status:', r.status, r.statusText);
-                            if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
-                            return r.json();
-                        }),
-                    fetch(`${API_URL}/api/google-trends/timeseries?keyword=${encodeURIComponent(keyword)}&geo=US`)
-                        .then(r => {
-                            console.log('Timeseries response status:', r.status, r.statusText);
-                            if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
-                            return r.json();
-                        })
-                ]);
+                // Only fetch timeseries to focus on the graph
+                const timeseriesResponse = await fetch(`${API_URL}/api/google-trends/timeseries?keyword=${encodeURIComponent(keyword)}&geo=${encodeURIComponent(geo)}&time_range=${encodeURIComponent(timeRange)}`)
+                    .then(r => {
+                        console.log('Timeseries response status:', r.status, r.statusText);
+                        if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+                        return r.json();
+                    });
 
                 // Render timeseries graph
-                if (timeseries.status === 'success' && timeseries.timeseries && timeseries.timeseries.length > 0) {
-                    renderTrendChart(keyword, timeseries.timeseries);
+                if (timeseriesResponse.status === 'success' && timeseriesResponse.timeseries && timeseriesResponse.timeseries.length > 0) {
+                    renderTrendChart(keyword, timeseriesResponse.timeseries);
                     chartContainer.style.display = 'block';
-                }
-
-                let html = '<div class="trends-grid">';
-
-                // Related Queries Panel
-                if (relatedQueries.status === 'success' && relatedQueries.related_queries?.top) {
-                    const queries = relatedQueries.related_queries.top.slice(0, 10);
-                    html += '<div class="trends-panel"><div class="trends-panel-title">🔍 Related Queries</div><ul class="trends-list">';
-                    queries.forEach(q => {
-                        html += `
-                            <li class="trends-item">
-                                <span class="trends-item-name">${q.query}</span>
-                                <span class="trends-item-value">${q.extracted_value}</span>
-                            </li>
-                        `;
-                    });
-                    html += '</ul></div>';
+                    resultsDiv.innerHTML = '';
                 } else {
-                    html += '<div class="trends-panel"><div class="error-message">Failed to fetch related queries: ' + (relatedQueries.error || '404 Not Found') + '</div></div>';
+                    resultsDiv.innerHTML = `<div class="error-message">No data available for "${keyword}" in ${geo}</div>`;
                 }
-
-                // Related Topics Panel
-                if (relatedTopics.status === 'success' && relatedTopics.related_topics?.top) {
-                    const topics = relatedTopics.related_topics.top.slice(0, 10);
-                    html += '<div class="trends-panel"><div class="trends-panel-title">📌 Related Topics</div><ul class="trends-list">';
-                    topics.forEach(t => {
-                        html += `
-                            <li class="trends-item">
-                                <span class="trends-item-name">${t.title}</span>
-                                <span class="trends-item-value">${t.extracted_value}</span>
-                            </li>
-                        `;
-                    });
-                    html += '</ul></div>';
-                } else {
-                    html += '<div class="trends-panel"><div class="error-message">Failed to fetch related topics: ' + (relatedTopics.error || '404 Not Found') + '</div></div>';
-                }
-
-                html += '</div>';
-                resultsDiv.innerHTML = html;
             } catch (error) {
                 resultsDiv.innerHTML = `<div class="error-message">Error: ${error.message}</div>`;
                 console.error('Error:', error);
             }
         }
 
+        // Update chart when filters change
+        document.getElementById('country-filter').addEventListener('change', searchKeywordTrends);
+        document.getElementById('time-filter').addEventListener('change', searchKeywordTrends);
+        
         document.getElementById('search-keyword').addEventListener('click', searchKeywordTrends);
         document.getElementById('keyword-input').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') searchKeywordTrends();
@@ -609,8 +635,8 @@
             });
         }
 
-        // Initial load - search keyword trends on page load
-        searchKeywordTrends();
+        // Don't auto-search on page load - let user click Search button
+        // searchKeywordTrends();
     </script>
 </body>
 </html>
