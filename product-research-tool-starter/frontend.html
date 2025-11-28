@@ -591,16 +591,22 @@
                 trendChart.destroy();
             }
 
-            // Extract dates and values
+            // Extract dates and values from SearchAPI response format
             const labels = timeseriesData.map(d => {
                 if (d.date) {
-                    const date = new Date(d.date);
-                    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                    // Remove the special unicode dashes from date range
+                    return d.date.replace(/\u2009/g, ' ').split(' – ')[0].trim();
                 }
                 return '';
             });
 
-            const values = timeseriesData.map(d => parseInt(d.value) || 0);
+            const values = timeseriesData.map(d => {
+                // Extract value from nested structure: d.values[0].extracted_value
+                if (d.values && d.values.length > 0) {
+                    return parseInt(d.values[0].extracted_value) || 0;
+                }
+                return 0;
+            });
 
             trendChart = new Chart(ctx, {
                 type: 'line',
