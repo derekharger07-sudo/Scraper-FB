@@ -292,12 +292,6 @@ def _startup():
     init_db()
 
 
-@app.get("/")
-def serve_frontend():
-    frontend_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "frontend.html")
-    return FileResponse(frontend_path)
-
-
 @app.get("/health")
 def health():
     return {"ok": True}

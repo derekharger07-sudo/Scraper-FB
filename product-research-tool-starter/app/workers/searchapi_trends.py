@@ -33,7 +33,7 @@ def get_google_trends_timeseries(
             "cat": category
         }
         
-        response = requests.get(SEARCHAPI_BASE_URL, params=params, timeout=30)
+        response = requests.get(SEARCHAPI_BASE_URL, params=params, timeout=60)
         response.raise_for_status()
         
         data = response.json()
@@ -88,7 +88,7 @@ def get_google_trends_geo_map(
         if region:
             params["region"] = region
         
-        response = requests.get(SEARCHAPI_BASE_URL, params=params, timeout=30)
+        response = requests.get(SEARCHAPI_BASE_URL, params=params, timeout=60)
         response.raise_for_status()
         
         data = response.json()
@@ -135,7 +135,7 @@ def get_google_trends_related_queries(
             "geo": geo
         }
         
-        response = requests.get(SEARCHAPI_BASE_URL, params=params, timeout=30)
+        response = requests.get(SEARCHAPI_BASE_URL, params=params, timeout=60)
         response.raise_for_status()
         
         data = response.json()
@@ -181,7 +181,7 @@ def get_google_trends_related_topics(
             "geo": geo
         }
         
-        response = requests.get(SEARCHAPI_BASE_URL, params=params, timeout=30)
+        response = requests.get(SEARCHAPI_BASE_URL, params=params, timeout=60)
         response.raise_for_status()
         
         data = response.json()
