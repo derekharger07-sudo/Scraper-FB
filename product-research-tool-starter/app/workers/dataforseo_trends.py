@@ -1,6 +1,9 @@
 """
 DataForSEO Google Trends API Integration
-Fetches 12-month Google Trends data for keywords
+Fetches Google Trends data for keywords with support for:
+- Current year data (53 weekly points)
+- 5-year historical data (262 weekly points)
+- Custom date ranges
 """
 
 import os
@@ -16,6 +19,209 @@ logger = logging.getLogger(__name__)
 DATAFORSEO_LOGIN = os.getenv("DATAFORSEO_LOGIN")
 DATAFORSEO_PASSWORD = os.getenv("DATAFORSEO_PASSWORD")
 DATAFORSEO_API_URL = "https://api.dataforseo.com/v3/keywords_data/google_trends/explore/live"
+
+
+def get_dataforseo_trends_5year(keyword: str, location_name: str = "United States", data_type: str = "web") -> Dict[str, Any]:
+    """
+    Fetch 5 years of Google Trends data for a keyword using DataForSEO API.
+    Returns 262 weekly data points covering the full 5-year span.
+    
+    Args:
+        keyword: The keyword to analyze
+        location_name: Location name (e.g., "United States")
+        data_type: Type of data (web, news, images, youtube, froogle)
+        
+    Returns:
+        Dictionary with 262 weekly data points for 5 years
+    """
+    if not DATAFORSEO_LOGIN or not DATAFORSEO_PASSWORD:
+        logger.error("DataForSEO credentials not found")
+        return {"status": "error", "error": "DataForSEO credentials not configured"}
+    
+    try:
+        logger.info(f"Fetching 5-year Google Trends data for: {keyword}")
+        
+        # Calculate 5-year date range
+        end_date = datetime.now()
+        start_date = end_date - timedelta(days=365*5)
+        
+        date_from = start_date.strftime("%Y-%m-%d")
+        date_to = end_date.strftime("%Y-%m-%d")
+        
+        # Create auth
+        credentials = f"{DATAFORSEO_LOGIN}:{DATAFORSEO_PASSWORD}"
+        encoded_credentials = base64.b64encode(credentials.encode()).decode()
+        
+        payload = [{
+            "keywords": [keyword],
+            "location_name": location_name,
+            "date_from": date_from,
+            "date_to": date_to,
+            "type": data_type
+        }]
+        
+        headers = {
+            "Authorization": f"Basic {encoded_credentials}",
+            "Content-Type": "application/json"
+        }
+        
+        response = requests.post(DATAFORSEO_API_URL, json=payload, headers=headers, timeout=60)
+        response.raise_for_status()
+        
+        data = response.json()
+        
+        if data.get("status_code") != 20000:
+            error_msg = data.get("status_message", "Unknown error")
+            logger.error(f"DataForSEO error: {error_msg}")
+            return {"status": "error", "error": error_msg}
+        
+        # Extract trend data
+        tasks = data.get("tasks", [])
+        if not tasks or not tasks[0].get("result"):
+            return {"status": "error", "error": "No trend data returned"}
+        
+        result = tasks[0]["result"][0]
+        items = result.get("items", [])
+        
+        # Extract graph data
+        trend_data = []
+        for item in items:
+            if item.get("type") == "google_trends_graph":
+                for point in item.get("data", []):
+                    if not point.get("missing_data", False) and point.get("values"):
+                        trend_data.append({
+                            "date": point.get("date_from"),
+                            "date_from": point.get("date_from"),
+                            "date_to": point.get("date_to"),
+                            "value": point["values"][0],
+                            "timestamp": point.get("timestamp")
+                        })
+        
+        trend_data.sort(key=lambda x: x["date"])
+        
+        result_data = {
+            "status": "success",
+            "keyword": keyword,
+            "location": location_name,
+            "date_range": {
+                "from": date_from,
+                "to": date_to,
+                "label": f"Past 5 years ({date_from} to {date_to})"
+            },
+            "total_points": len(trend_data),
+            "data": trend_data,
+            "metadata": {
+                "data_source": "DataForSEO",
+                "granularity": "weekly",
+                "first_date": trend_data[0].get("date") if trend_data else "N/A",
+                "last_date": trend_data[-1].get("date") if trend_data else "N/A"
+            }
+        }
+        
+        logger.info(f"✅ 5-year data for '{keyword}': {len(trend_data)} points")
+        return result_data
+        
+    except Exception as e:
+        logger.error(f"Error fetching 5-year trends for {keyword}: {e}")
+        return {"status": "error", "error": str(e)}
+
+
+def get_dataforseo_trends_custom(keyword: str, date_from: str, date_to: str, location_name: str = "United States", data_type: str = "web") -> Dict[str, Any]:
+    """
+    Fetch custom date range Google Trends data.
+    
+    Args:
+        keyword: The keyword to analyze
+        date_from: Start date (YYYY-MM-DD format)
+        date_to: End date (YYYY-MM-DD format)
+        location_name: Location name
+        data_type: Type of data
+        
+    Returns:
+        Dictionary with trend data for the specified date range
+    """
+    if not DATAFORSEO_LOGIN or not DATAFORSEO_PASSWORD:
+        logger.error("DataForSEO credentials not found")
+        return {"status": "error", "error": "DataForSEO credentials not configured"}
+    
+    try:
+        logger.info(f"Fetching custom range trends for: {keyword} ({date_from} to {date_to})")
+        
+        # Create auth
+        credentials = f"{DATAFORSEO_LOGIN}:{DATAFORSEO_PASSWORD}"
+        encoded_credentials = base64.b64encode(credentials.encode()).decode()
+        
+        payload = [{
+            "keywords": [keyword],
+            "location_name": location_name,
+            "date_from": date_from,
+            "date_to": date_to,
+            "type": data_type
+        }]
+        
+        headers = {
+            "Authorization": f"Basic {encoded_credentials}",
+            "Content-Type": "application/json"
+        }
+        
+        response = requests.post(DATAFORSEO_API_URL, json=payload, headers=headers, timeout=60)
+        response.raise_for_status()
+        
+        data = response.json()
+        
+        if data.get("status_code") != 20000:
+            error_msg = data.get("status_message", "Unknown error")
+            return {"status": "error", "error": error_msg}
+        
+        # Extract trend data
+        tasks = data.get("tasks", [])
+        if not tasks or not tasks[0].get("result"):
+            return {"status": "error", "error": "No trend data returned"}
+        
+        result = tasks[0]["result"][0]
+        items = result.get("items", [])
+        
+        # Extract graph data
+        trend_data = []
+        for item in items:
+            if item.get("type") == "google_trends_graph":
+                for point in item.get("data", []):
+                    if not point.get("missing_data", False) and point.get("values"):
+                        trend_data.append({
+                            "date": point.get("date_from"),
+                            "date_from": point.get("date_from"),
+                            "date_to": point.get("date_to"),
+                            "value": point["values"][0],
+                            "timestamp": point.get("timestamp")
+                        })
+        
+        trend_data.sort(key=lambda x: x["date"])
+        
+        result_data = {
+            "status": "success",
+            "keyword": keyword,
+            "location": location_name,
+            "date_range": {
+                "from": date_from,
+                "to": date_to,
+                "label": f"Custom range ({date_from} to {date_to})"
+            },
+            "total_points": len(trend_data),
+            "data": trend_data,
+            "metadata": {
+                "data_source": "DataForSEO",
+                "granularity": "weekly",
+                "first_date": trend_data[0].get("date") if trend_data else "N/A",
+                "last_date": trend_data[-1].get("date") if trend_data else "N/A"
+            }
+        }
+        
+        logger.info(f"✅ Custom range data for '{keyword}': {len(trend_data)} points")
+        return result_data
+        
+    except Exception as e:
+        logger.error(f"Error fetching custom range trends: {e}")
+        return {"status": "error", "error": str(e)}
 
 
 def get_google_trends(keyword: str, location_code: int = 2840) -> Dict[str, Any]:
