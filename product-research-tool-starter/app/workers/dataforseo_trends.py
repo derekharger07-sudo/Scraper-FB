@@ -126,6 +126,108 @@ def get_dataforseo_trends_5year(keyword: str, location_name: str = "United State
         return {"status": "error", "error": str(e)}
 
 
+def get_dataforseo_trends_hourly(keyword: str, location_name: str = "United States", data_type: str = "web") -> Dict[str, Any]:
+    """
+    Fetch hourly Google Trends data for the last 7 days.
+    Returns approximately 53-56 hourly data points (real-time data).
+    
+    Args:
+        keyword: The keyword to analyze
+        location_name: Location name (e.g., "United States")
+        data_type: Type of data (web, news, images, youtube, froogle)
+        
+    Returns:
+        Dictionary with ~53 hourly data points for the last 7 days
+    """
+    if not DATAFORSEO_LOGIN or not DATAFORSEO_PASSWORD:
+        logger.error("DataForSEO credentials not found")
+        return {"status": "error", "error": "DataForSEO credentials not configured"}
+    
+    try:
+        logger.info(f"Fetching hourly Google Trends data for: {keyword}")
+        
+        # Create auth
+        credentials = f"{DATAFORSEO_LOGIN}:{DATAFORSEO_PASSWORD}"
+        encoded_credentials = base64.b64encode(credentials.encode()).decode()
+        
+        # For hourly data, omit date parameters to get real-time hourly data
+        payload = [{
+            "keywords": [keyword],
+            "location_name": location_name,
+            "granularity": "hourly",
+            "type": data_type
+        }]
+        
+        headers = {
+            "Authorization": f"Basic {encoded_credentials}",
+            "Content-Type": "application/json"
+        }
+        
+        response = requests.post(DATAFORSEO_API_URL, json=payload, headers=headers, timeout=60)
+        response.raise_for_status()
+        
+        data = response.json()
+        
+        if data.get("status_code") != 20000:
+            error_msg = data.get("status_message", "Unknown error")
+            logger.error(f"DataForSEO error: {error_msg}")
+            return {"status": "error", "error": error_msg}
+        
+        # Extract trend data
+        tasks = data.get("tasks", [])
+        if not tasks or not tasks[0].get("result"):
+            return {"status": "error", "error": "No trend data returned"}
+        
+        result = tasks[0]["result"][0]
+        items = result.get("items", [])
+        
+        # Extract graph data
+        trend_data = []
+        for item in items:
+            if item.get("type") == "google_trends_graph":
+                for point in item.get("data", []):
+                    if not point.get("missing_data", False) and point.get("values"):
+                        trend_data.append({
+                            "date": point.get("date_from"),
+                            "date_from": point.get("date_from"),
+                            "date_to": point.get("date_to"),
+                            "value": point["values"][0],
+                            "timestamp": point.get("timestamp")
+                        })
+        
+        trend_data.sort(key=lambda x: x["date"])
+        
+        # Get date range from data
+        first_date = trend_data[0].get("date") if trend_data else "N/A"
+        last_date = trend_data[-1].get("date") if trend_data else "N/A"
+        
+        result_data = {
+            "status": "success",
+            "keyword": keyword,
+            "location": location_name,
+            "date_range": {
+                "from": first_date,
+                "to": last_date,
+                "label": f"Last 7 days (hourly data)"
+            },
+            "total_points": len(trend_data),
+            "data": trend_data,
+            "metadata": {
+                "data_source": "DataForSEO",
+                "granularity": "hourly",
+                "first_date": first_date,
+                "last_date": last_date
+            }
+        }
+        
+        logger.info(f"✅ Hourly data for '{keyword}': {len(trend_data)} points")
+        return result_data
+        
+    except Exception as e:
+        logger.error(f"Error fetching hourly trends for {keyword}: {e}")
+        return {"status": "error", "error": str(e)}
+
+
 def get_dataforseo_trends_custom(keyword: str, date_from: str, date_to: str, location_name: str = "United States", data_type: str = "web") -> Dict[str, Any]:
     """
     Fetch custom date range Google Trends data.
