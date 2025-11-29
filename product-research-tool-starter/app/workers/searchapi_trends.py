@@ -10,7 +10,7 @@ SEARCHAPI_BASE_URL = "https://www.searchapi.io/api/v1/search"
 def get_google_trends_timeseries(
     keyword: str = "",
     geo: str = "US",
-    time_range: str = "today 12-m",
+    time_range: str = "today 5-y",
     category: int = 12
 ) -> Dict[str, Any]:
     """
@@ -18,7 +18,7 @@ def get_google_trends_timeseries(
     Uses cat parameter for Interest Over Time - Overall Category Trend.
     When keyword is provided, uses keyword-based search.
     
-    Returns data from SearchAPI with interest_over_time breakdown
+    Returns 5 years of data from SearchAPI with interest_over_time breakdown
     """
     try:
         api_key = os.getenv("SEARCHAPI_KEY")
@@ -30,7 +30,8 @@ def get_google_trends_timeseries(
             "api_key": api_key,
             "data_type": "TIMESERIES",
             "geo": geo,
-            "cat": category
+            "cat": category,
+            "time_range": time_range
         }
         
         # Add keyword if provided (keyword search), otherwise use category trend
