@@ -60,18 +60,15 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Flexible Trend Search**: Supports both keyword-based searches (when keyword provided) and category-based trends (when using category ID).
 
 ## Recent Changes (Dec 2, 2025)
-### DataForSEO Re-enabled with Dual Graph UI
-- **PyTrends** (FREE): Main frontend graph + 3 endpoints
-  - Green line chart showing 12-month data with adjustable timeframe
-  - Fast, lightweight, no API key needed
-- **DataForSEO** (PAID): Secondary graph + 2 endpoints
-  - Blue line chart showing 5-year historical data
-  - Button: "📈 Show 5-Year Data" to compare with PyTrends
-  - Dual visualization for short-term (PyTrends) vs long-term (DataForSEO) trends
-- **New Account**: adnuvra.com credentials (Base64 encoded, stored in Replit Secrets)
+### DataForSEO Only - PyTrends Removed
+- **Removed**: All PyTrends integration and endpoints (free library removed)
+- **Active**: DataForSEO API only for Google Trends analysis
+  - Blue line chart showing 5-year historical data (261 weekly points)
+  - Single unified interface - no switching between providers
+- **Account**: adnuvra.com credentials (Base64 encoded, stored in Replit Secrets)
 - **API Endpoints**:
-  - `/api/pytrends/interest-over-time` - 52 weekly points (12m)
   - `/api/dataforseo/google-trends/5year` - 262 weekly points (5y)
+  - `/api/dataforseo/google-trends/custom` - custom date range queries
 
 ## External Dependencies
 -   **PostgreSQL**: Primary database.
