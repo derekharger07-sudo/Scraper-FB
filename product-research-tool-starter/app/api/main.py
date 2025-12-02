@@ -625,7 +625,7 @@ async def dataforseo_trends_custom(
 @app.get("/")
 async def serve_frontend():
     """Serve the Keyword Intelligence + Ads frontend"""
-    frontend_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "frontend.html")
+    frontend_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "frontend_v2.html")
     return FileResponse(
         frontend_path, 
         media_type="text/html",
