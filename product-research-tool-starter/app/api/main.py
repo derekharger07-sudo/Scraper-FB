@@ -31,10 +31,10 @@ from app.workers.pytrends_wrapper import (
     get_pytrends_related_queries
 )
 
-# 📊 Import DataForSEO Google Trends service (5-year data + hourly)
+# 📊 Import DataForSEO Google Trends service (5-year data)
 from app.workers.dataforseo_trends import (
     get_dataforseo_trends_custom,
-    get_dataforseo_trends_hourly
+    get_dataforseo_trends_5year
 )
 
 # Add project root to path for imports
@@ -621,17 +621,17 @@ async def pytrends_related_queries(
 # 📊  DataForSEO Google Trends Routes (5-year data)
 # ---------------------------------------------------------
 
-@app.get("/api/dataforseo/google-trends/hourly-7days")
-async def dataforseo_trends_hourly_7days(
+@app.get("/api/dataforseo/google-trends/5year-direct")
+async def dataforseo_trends_5year_direct(
     keyword: str = Query(..., description="Keyword to analyze"),
     location: str = Query("United States", description="Location (default: United States)"),
     data_type: str = Query("web", description="Data type: web, news, images, youtube, froogle")
 ):
-    """📊 DataForSEO - Hourly Google Trends Data (Last 7 Days, ~53 hourly points)"""
+    """📊 DataForSEO - 5 Years of Google Trends Data (262 weekly points)"""
     try:
-        result = get_dataforseo_trends_hourly(keyword, location, data_type)
+        result = get_dataforseo_trends_5year(keyword, location, data_type)
         if result.get("status") != "success":
-            raise HTTPException(status_code=404, detail=result.get("error", "Unable to fetch hourly trends"))
+            raise HTTPException(status_code=404, detail=result.get("error", "Unable to fetch 5-year trends"))
         return result
     except HTTPException:
         raise
