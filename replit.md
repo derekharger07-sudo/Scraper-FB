@@ -60,15 +60,13 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Flexible Trend Search**: Supports both keyword-based searches (when keyword provided) and category-based trends (when using category ID).
 
 ## Recent Changes (Dec 2, 2025)
-### Streamlined to PyTrends Only
-- **Removed all paid APIs**: SearchAPI, DataForSEO endpoints deleted
-- **One source, zero cost**: PyTrends is the only Google Trends provider
-- **3 PyTrends Endpoints**:
-  - `/api/pytrends/interest-over-time` - 52 weekly points (12-month) + custom timeframes
-  - `/api/pytrends/interest-by-region` - regional breakdown (countries/US states)
-  - `/api/pytrends/related-queries` - top 25 + rising 10 queries
-- **Frontend**: Simplified to Country + Timeframe filters
-- **Cost**: $0 - completely free
+### DataForSEO Re-enabled with New Account
+- **PyTrends** (FREE): Main frontend graph + 3 endpoints for basic trends
+- **DataForSEO** (PAID): 3 additional endpoints for advanced analytics
+  - `/api/dataforseo/google-trends/hourly-7days` - ~52 hourly data points (last 7 days)
+  - `/api/dataforseo/google-trends/5year` - 262 weekly data points (full 5-year history)
+  - `/api/dataforseo/google-trends/custom` - custom date range queries
+- **New Account**: Using provided adnuvra.com credentials (Base64 encoded)
 
 ## External Dependencies
 -   **PostgreSQL**: Primary database.
