@@ -59,32 +59,32 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **API Timeout Optimization**: 60-second timeout for SearchAPI calls to accommodate longer response times on complex queries.
 -   **Flexible Trend Search**: Supports both keyword-based searches (when keyword provided) and category-based trends (when using category ID).
 
-## Recent Changes (Nov 28, 2025)
-### Backend Fixes
+## Recent Changes (Dec 2, 2025)
+### DataForSEO & PyTrends Integration
+- **DataForSEO API**: Added 3 new endpoints for Google Trends data with historical depth
+  - `/api/dataforseo/google-trends/hourly-7days` - ~52 hourly data points (last 7 days) - real-time tracking
+  - `/api/dataforseo/google-trends/5year` - 262 weekly data points (5-year historical)
+  - `/api/dataforseo/google-trends/custom` - custom date range with up to 262 weekly points
+- **PyTrends Integration**: Added FREE Google Trends API with 3 endpoints
+  - `/api/pytrends/interest-over-time` - ~52 weekly points (12-month history, free alternative)
+  - `/api/pytrends/interest-by-region` - regional interest breakdown (countries/US states)
+  - `/api/pytrends/related-queries` - top 25 + rising 10 related search queries
+
+### API Comparison
+| Endpoint | Data Points | Time Range | Cost | Granularity |
+|----------|-----------|-----------|------|-------------|
+| DataForSEO Hourly | ~52 | Last 7 days | Paid | Hourly |
+| DataForSEO 5-Year | 262 | Full 5 years | Paid | Weekly |
+| DataForSEO Custom | 262 | Any range | Paid | Weekly |
+| PyTrends (Free) | 52 | 12 months | FREE | Weekly |
+| SearchAPI | 53 | 12 months | Paid | Weekly |
+
+### Previous Updates (Nov 28, 2025)
 - Updated SearchAPI integration to support category-based trending
-- Modified `/api/google-trends/timeseries` to use category parameter for "Interest Over Time - Overall Category Trend"
-- Fixed HTTP 404 errors on API endpoints
-- Removed duplicate route definitions in FastAPI main.py
-- Increased SearchAPI timeout from 30s → 60s to prevent premature timeouts
-- Fixed route registration issues that were causing intermittent endpoint failures
-- Updated API URL routing to use absolute paths for Replit proxy compatibility
-
-### UI Improvements
-- Redesigned Keyword Intelligence tab to match Google Trends interface
-- Added category filter controls: 15+ trending categories (Arts & Entertainment, Business, etc.)
-- Changed filter dropdowns: Country selector, Time range, and Category selector
-- Increased chart height from 300px to 450px for better visibility
-- Removed auto-search on page load to avoid rate limiting issues
-- Changed default search keyword to "winter" for demonstration
-- Simplified interface to focus on timeseries graph only
-- Made category filter update chart in real-time
-
-### API Improvements
-- Modified /api/google-trends/timeseries endpoint to accept category parameter
-- All SearchAPI calls now use 60-second timeout
-- Support for category-based trends without keyword queries
-- Improved error handling for timeout and rate-limit scenarios
-- Frontend API calls now use absolute paths instead of window.location.origin
+- Modified `/api/google-trends/timeseries` to use category parameter
+- Increased SearchAPI timeout from 30s → 60s
+- Redesigned Keyword Intelligence tab with Google Trends interface
+- Added category filter controls with 15+ trending categories
 
 ## External Dependencies
 -   **PostgreSQL**: Primary database.

@@ -41,6 +41,13 @@ from app.workers.dataforseo_trends import (
     get_dataforseo_trends_hourly
 )
 
+# 📊 Import PyTrends service (free Google Trends API)
+from app.workers.pytrends_wrapper import (
+    get_pytrends_interest_over_time,
+    get_pytrends_interest_by_region,
+    get_pytrends_related_queries
+)
+
 # Add project root to path for imports
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
@@ -698,6 +705,63 @@ async def dataforseo_trends_custom(
         result = get_dataforseo_trends_custom(keyword, date_from, date_to, location, data_type)
         if result.get("status") != "success":
             raise HTTPException(status_code=404, detail=result.get("error", "Unable to fetch trend data"))
+        return result
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+
+
+# 📊 ---------------------------------------------------------
+# 📊  PyTrends Routes (FREE - No Auth Required)
+# ---------------------------------------------------------
+
+@app.get("/api/pytrends/interest-over-time")
+async def pytrends_interest_over_time(
+    keyword: str = Query(..., description="Keyword to analyze"),
+    timeframe: str = Query("today 12-m", description="Time period: today 12-m, today 3-m, now 7-d, etc."),
+    location: str = Query("US", description="Location code (US, GB, CA, AU, DE, FR, IN, JP)")
+):
+    """📊 PyTrends - Interest Over Time (Free, Weekly Data, ~53 points for 12-m)"""
+    try:
+        result = get_pytrends_interest_over_time(keyword, timeframe, location)
+        if result.get("status") != "success":
+            raise HTTPException(status_code=404, detail=result.get("error", "Unable to fetch PyTrends data"))
+        return result
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+
+
+@app.get("/api/pytrends/interest-by-region")
+async def pytrends_interest_by_region(
+    keyword: str = Query(..., description="Keyword to analyze"),
+    resolution: str = Query("COUNTRY", description="COUNTRY for countries, REGION for US states"),
+    location: str = Query("US", description="Location code")
+):
+    """📊 PyTrends - Interest by Geographic Region"""
+    try:
+        result = get_pytrends_interest_by_region(keyword, resolution, location)
+        if result.get("status") != "success":
+            raise HTTPException(status_code=404, detail=result.get("error", "Unable to fetch regional data"))
+        return result
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+
+
+@app.get("/api/pytrends/related-queries")
+async def pytrends_related_queries(
+    keyword: str = Query(..., description="Keyword to analyze"),
+    location: str = Query("US", description="Location code")
+):
+    """📊 PyTrends - Top and Rising Related Queries"""
+    try:
+        result = get_pytrends_related_queries(keyword, location)
+        if result.get("status") != "success":
+            raise HTTPException(status_code=404, detail=result.get("error", "Unable to fetch related queries"))
         return result
     except HTTPException:
         raise
