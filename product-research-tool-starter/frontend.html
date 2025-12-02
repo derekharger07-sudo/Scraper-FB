@@ -395,10 +395,11 @@
             <div class="chart-container" id="chart-container" style="display:none;">
                 <div class="chart-title">Interest over time (Free - PyTrends, 12 months)</div>
                 <canvas id="trends-chart"></canvas>
-                <button id="compare-button" style="margin-top: 10px; width: auto; min-width: 150px;">📈 Show 5-Year Data</button>
             </div>
 
-            <div class="chart-container" id="dataforseo-chart-container" style="display:none; margin-top: 20px;">
+            <button id="compare-button" style="display:none; margin-top: 10px; margin-bottom: 20px; width: auto; min-width: 150px;">📈 Show 5-Year Data</button>
+
+            <div class="chart-container" id="dataforseo-chart-container" style="display:none;">
                 <div class="chart-title">Interest over time (DataForSEO, 5 years)</div>
                 <canvas id="dataforseo-chart"></canvas>
             </div>
@@ -493,6 +494,7 @@
                 if (response.status === 'success' && response.data && response.data.length > 0) {
                     renderTrendChart(keyword, response.data);
                     chartContainer.style.display = 'block';
+                    document.getElementById('compare-button').style.display = 'inline-block';
                     resultsDiv.innerHTML = `<div style="color: #28a745; padding: 10px; background: #d4edda; border-radius: 4px; margin-top: 10px;">✅ PyTrends: ${response.total_points} data points found (${response.metadata.granularity})</div>`;
                 } else {
                     resultsDiv.innerHTML = `<div class="error-message">No data available for "${keyword}" in ${location}</div>`;
