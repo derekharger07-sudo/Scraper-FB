@@ -411,11 +411,55 @@
             </div>
 
             <div class="chart-container" id="chart-container" style="display:none;">
-                <div class="chart-title">Interest over time</div>
+                <div class="chart-title">Interest over time (Paid - SearchAPI + DataForSEO)</div>
                 <canvas id="trends-chart"></canvas>
             </div>
 
             <div id="keyword-results"></div>
+
+            <!-- PyTrends Section (FREE) -->
+            <div class="keyword-section" style="margin-top: 30px; border-top: 2px solid #e4e6eb; padding-top: 20px;">
+                <div class="keyword-title">📈 PyTrends - Free Google Trends (No API Key)</div>
+                <div class="keyword-subtitle">Free alternative using PyTrends library. Get 12 months of weekly data without any API keys or costs.</div>
+                
+                <div class="keyword-search">
+                    <input type="text" id="pytrends-keyword-input" placeholder="Search term..." value="winter">
+                    <button id="search-pytrends-keyword">Search PyTrends</button>
+                </div>
+
+                <div class="google-trends-filters">
+                    <div class="trends-filter">
+                        <label for="pytrends-country-filter">📍</label>
+                        <select id="pytrends-country-filter">
+                            <option value="US">United States</option>
+                            <option value="GB">United Kingdom</option>
+                            <option value="CA">Canada</option>
+                            <option value="AU">Australia</option>
+                            <option value="DE">Germany</option>
+                            <option value="FR">France</option>
+                            <option value="IN">India</option>
+                            <option value="JP">Japan</option>
+                        </select>
+                    </div>
+                    <div class="trends-filter">
+                        <label for="pytrends-timeframe-filter">⏱️</label>
+                        <select id="pytrends-timeframe-filter">
+                            <option value="today 12-m" selected>Past 12 months</option>
+                            <option value="today 3-m">Past 3 months</option>
+                            <option value="today 1-m">Past month</option>
+                            <option value="today 1-w">Past week</option>
+                            <option value="today 1-d">Past day</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="chart-container" id="pytrends-chart-container" style="display:none;">
+                    <div class="chart-title">Interest over time (Free - PyTrends)</div>
+                    <canvas id="pytrends-chart"></canvas>
+                </div>
+
+                <div id="pytrends-results"></div>
+            </div>
         </div>
     </div>
 
@@ -660,6 +704,122 @@
                 }
             });
         }
+
+        // PyTrends functionality
+        let pytrends_chart = null;
+
+        async function searchPytrendsTrends() {
+            const keyword = document.getElementById('pytrends-keyword-input').value.trim();
+            if (!keyword) {
+                alert('Please enter a keyword');
+                return;
+            }
+
+            const location = document.getElementById('pytrends-country-filter').value || 'US';
+            const timeframe = document.getElementById('pytrends-timeframe-filter').value || 'today 12-m';
+            const resultsDiv = document.getElementById('pytrends-results');
+            const chartContainer = document.getElementById('pytrends-chart-container');
+            resultsDiv.innerHTML = '<div class="loading">Loading PyTrends data...</div>';
+            chartContainer.style.display = 'none';
+
+            try {
+                const response = await fetch(`/api/pytrends/interest-over-time?keyword=${encodeURIComponent(keyword)}&timeframe=${encodeURIComponent(timeframe)}&location=${encodeURIComponent(location)}`)
+                    .then(r => {
+                        console.log('PyTrends response status:', r.status);
+                        if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+                        return r.json();
+                    });
+
+                if (response.status === 'success' && response.data && response.data.length > 0) {
+                    renderPytrendsChart(keyword, response.data, response.metadata || {});
+                    chartContainer.style.display = 'block';
+                    resultsDiv.innerHTML = `<div style="color: #28a745; padding: 10px; background: #d4edda; border-radius: 4px; margin-top: 10px;">✅ ${response.total_points} data points found (${response.metadata.granularity})</div>`;
+                } else {
+                    resultsDiv.innerHTML = `<div style="color: #d32f2f; padding: 10px; background: #ffebee; border-radius: 4px;">No data available for "${keyword}" in ${location}</div>`;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `<div style="color: #d32f2f; padding: 10px; background: #ffebee; border-radius: 4px;">Error: ${error.message}</div>`;
+                console.error('Error:', error);
+            }
+        }
+
+        // Render PyTrends Chart.js graph
+        function renderPytrendsChart(keyword, data, metadata) {
+            const canvas = document.getElementById('pytrends-chart');
+            const ctx = canvas.getContext('2d');
+
+            if (pytrends_chart) {
+                pytrends_chart.destroy();
+            }
+
+            // Extract dates and values
+            const labels = data.map(d => {
+                const date = new Date(d.date);
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            });
+
+            const values = data.map(d => d.value || 0);
+
+            pytrends_chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `"${keyword}" Search Interest (PyTrends - Free)`,
+                        data: values,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#10b981',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value;
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // PyTrends event listeners
+        document.getElementById('search-pytrends-keyword').addEventListener('click', searchPytrendsTrends);
+        document.getElementById('pytrends-keyword-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchPytrendsTrends();
+        });
+        document.getElementById('pytrends-country-filter').addEventListener('change', searchPytrendsTrends);
+        document.getElementById('pytrends-timeframe-filter').addEventListener('change', searchPytrendsTrends);
 
         // Don't auto-search on page load - let user click Search button
         // searchKeywordTrends();
