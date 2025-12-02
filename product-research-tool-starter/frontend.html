@@ -393,8 +393,14 @@
             </div>
 
             <div class="chart-container" id="chart-container" style="display:none;">
-                <div class="chart-title">Interest over time (Free - PyTrends)</div>
+                <div class="chart-title">Interest over time (Free - PyTrends, 12 months)</div>
                 <canvas id="trends-chart"></canvas>
+                <button id="compare-button" style="margin-top: 10px; width: auto; min-width: 150px;">📈 Show 5-Year Data</button>
+            </div>
+
+            <div class="chart-container" id="dataforseo-chart-container" style="display:none; margin-top: 20px;">
+                <div class="chart-title">Interest over time (DataForSEO, 5 years)</div>
+                <canvas id="dataforseo-chart"></canvas>
             </div>
 
             <div id="keyword-results"></div>
@@ -454,6 +460,8 @@
 
         // Keyword search functionality
         let trendChart = null;
+        let dataforseoChart = null;
+        let currentKeyword = null;
 
         async function searchKeywordTrends() {
             const keyword = document.getElementById('keyword-input').value.trim();
@@ -462,12 +470,15 @@
                 return;
             }
 
+            currentKeyword = keyword;
             const location = document.getElementById('country-filter').value || 'US';
             const timeframe = document.getElementById('time-filter').value || 'today 12-m';
             const resultsDiv = document.getElementById('keyword-results');
             const chartContainer = document.getElementById('chart-container');
+            const dataforseoContainer = document.getElementById('dataforseo-chart-container');
             resultsDiv.innerHTML = '<div class="loading">Loading trends...</div>';
             chartContainer.style.display = 'none';
+            dataforseoContainer.style.display = 'none';
 
             try {
                 // Fetch PyTrends data (free)
@@ -482,13 +493,47 @@
                 if (response.status === 'success' && response.data && response.data.length > 0) {
                     renderTrendChart(keyword, response.data);
                     chartContainer.style.display = 'block';
-                    resultsDiv.innerHTML = `<div style="color: #28a745; padding: 10px; background: #d4edda; border-radius: 4px; margin-top: 10px;">✅ ${response.total_points} data points found (${response.metadata.granularity})</div>`;
+                    resultsDiv.innerHTML = `<div style="color: #28a745; padding: 10px; background: #d4edda; border-radius: 4px; margin-top: 10px;">✅ PyTrends: ${response.total_points} data points found (${response.metadata.granularity})</div>`;
                 } else {
                     resultsDiv.innerHTML = `<div class="error-message">No data available for "${keyword}" in ${location}</div>`;
                 }
             } catch (error) {
                 resultsDiv.innerHTML = `<div class="error-message">Error: ${error.message}</div>`;
                 console.error('Error:', error);
+            }
+        }
+
+        async function searchDataForSEO() {
+            if (!currentKeyword) {
+                alert('Please search for a keyword first');
+                return;
+            }
+
+            const keyword = currentKeyword;
+            const location = 'United States';
+            const dataforseoContainer = document.getElementById('dataforseo-chart-container');
+            const resultsDiv = document.getElementById('keyword-results');
+            
+            resultsDiv.innerHTML = '<div class="loading">Loading 5-year data...</div>';
+
+            try {
+                const response = await fetch(`/api/dataforseo/google-trends/5year?keyword=${encodeURIComponent(keyword)}&location=${encodeURIComponent(location)}`)
+                    .then(r => {
+                        console.log('DataForSEO response status:', r.status, r.statusText);
+                        if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+                        return r.json();
+                    });
+
+                if (response.status === 'success' && response.data && response.data.length > 0) {
+                    renderDataForSEOChart(keyword, response.data);
+                    dataforseoContainer.style.display = 'block';
+                    resultsDiv.innerHTML = `<div style="color: #28a745; padding: 10px; background: #d4edda; border-radius: 4px; margin-top: 10px;">✅ DataForSEO: ${response.data.length} data points found (5-year history)</div>`;
+                } else {
+                    resultsDiv.innerHTML = `<div class="error-message">No 5-year data available for "${keyword}"</div>`;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="error-message">Error fetching 5-year data: ${error.message}</div>`;
+                console.error('DataForSEO Error:', error);
             }
         }
 
@@ -500,6 +545,8 @@
         document.getElementById('keyword-input').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') searchKeywordTrends();
         });
+        
+        document.getElementById('compare-button').addEventListener('click', searchDataForSEO);
 
         // Ads functionality
         function getBadge(daysRunning) {
@@ -593,6 +640,77 @@
                         fill: true,
                         pointRadius: 3,
                         pointBackgroundColor: '#10b981',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value;
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Chart.js graph (DataForSEO format)
+        function renderDataForSEOChart(keyword, data) {
+            const canvas = document.getElementById('dataforseo-chart');
+            const ctx = canvas.getContext('2d');
+
+            if (dataforseoChart) {
+                dataforseoChart.destroy();
+            }
+
+            // Extract dates and values from DataForSEO response format
+            const labels = data.map(d => {
+                const dateStr = d.date || d.time;
+                const date = new Date(dateStr);
+                return date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+            });
+
+            const values = data.map(d => d.value || 0);
+
+            dataforseoChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `"${keyword}" Search Interest (DataForSEO - 5 Years)`,
+                        data: values,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 2,
+                        pointBackgroundColor: '#3b82f6',
                         pointBorderColor: '#fff',
                         pointBorderWidth: 2
                     }]
