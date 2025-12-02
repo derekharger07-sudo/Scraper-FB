@@ -60,13 +60,20 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Flexible Trend Search**: Supports both keyword-based searches (when keyword provided) and category-based trends (when using category ID).
 
 ## Recent Changes (Dec 2, 2025)
+### Frontend Switched to PyTrends (FREE)
+- **Main Keyword Intelligence Graph**: Now powered by PyTrends API (completely free)
+  - Removed SearchAPI/DataForSEO dependency for main graph
+  - Green trend line indicates free PyTrends data
+  - Simplified filters: Country + Timeframe (removed category filter)
+  - Displays 52 weekly data points for selected timeframe
+
 ### DataForSEO & PyTrends Integration
 - **DataForSEO API**: Added 3 new endpoints for Google Trends data with historical depth
   - `/api/dataforseo/google-trends/hourly-7days` - ~52 hourly data points (last 7 days) - real-time tracking
   - `/api/dataforseo/google-trends/5year` - 262 weekly data points (5-year historical)
   - `/api/dataforseo/google-trends/custom` - custom date range with up to 262 weekly points
-- **PyTrends Integration**: Added FREE Google Trends API with 3 endpoints
-  - `/api/pytrends/interest-over-time` - ~52 weekly points (12-month history, free alternative)
+- **PyTrends Integration**: FREE Google Trends API with 3 endpoints
+  - `/api/pytrends/interest-over-time` - ~52 weekly points (12-month history) - now used on main graph
   - `/api/pytrends/interest-by-region` - regional interest breakdown (countries/US states)
   - `/api/pytrends/related-queries` - top 25 + rising 10 related search queries
 
