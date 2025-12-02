@@ -60,38 +60,15 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Flexible Trend Search**: Supports both keyword-based searches (when keyword provided) and category-based trends (when using category ID).
 
 ## Recent Changes (Dec 2, 2025)
-### Frontend Switched to PyTrends (FREE)
-- **Main Keyword Intelligence Graph**: Now powered by PyTrends API (completely free)
-  - Removed SearchAPI/DataForSEO dependency for main graph
-  - Green trend line indicates free PyTrends data
-  - Simplified filters: Country + Timeframe (removed category filter)
-  - Displays 52 weekly data points for selected timeframe
-
-### DataForSEO & PyTrends Integration
-- **DataForSEO API**: Added 3 new endpoints for Google Trends data with historical depth
-  - `/api/dataforseo/google-trends/hourly-7days` - ~52 hourly data points (last 7 days) - real-time tracking
-  - `/api/dataforseo/google-trends/5year` - 262 weekly data points (5-year historical)
-  - `/api/dataforseo/google-trends/custom` - custom date range with up to 262 weekly points
-- **PyTrends Integration**: FREE Google Trends API with 3 endpoints
-  - `/api/pytrends/interest-over-time` - ~52 weekly points (12-month history) - now used on main graph
-  - `/api/pytrends/interest-by-region` - regional interest breakdown (countries/US states)
-  - `/api/pytrends/related-queries` - top 25 + rising 10 related search queries
-
-### API Comparison
-| Endpoint | Data Points | Time Range | Cost | Granularity |
-|----------|-----------|-----------|------|-------------|
-| DataForSEO Hourly | ~52 | Last 7 days | Paid | Hourly |
-| DataForSEO 5-Year | 262 | Full 5 years | Paid | Weekly |
-| DataForSEO Custom | 262 | Any range | Paid | Weekly |
-| PyTrends (Free) | 52 | 12 months | FREE | Weekly |
-| SearchAPI | 53 | 12 months | Paid | Weekly |
-
-### Previous Updates (Nov 28, 2025)
-- Updated SearchAPI integration to support category-based trending
-- Modified `/api/google-trends/timeseries` to use category parameter
-- Increased SearchAPI timeout from 30s → 60s
-- Redesigned Keyword Intelligence tab with Google Trends interface
-- Added category filter controls with 15+ trending categories
+### Streamlined to PyTrends Only
+- **Removed all paid APIs**: SearchAPI, DataForSEO endpoints deleted
+- **One source, zero cost**: PyTrends is the only Google Trends provider
+- **3 PyTrends Endpoints**:
+  - `/api/pytrends/interest-over-time` - 52 weekly points (12-month) + custom timeframes
+  - `/api/pytrends/interest-by-region` - regional breakdown (countries/US states)
+  - `/api/pytrends/related-queries` - top 25 + rising 10 queries
+- **Frontend**: Simplified to Country + Timeframe filters
+- **Cost**: $0 - completely free
 
 ## External Dependencies
 -   **PostgreSQL**: Primary database.
