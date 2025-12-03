@@ -60,13 +60,15 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Flexible Trend Search**: Supports both keyword-based searches (when keyword provided) and category-based trends (when using category ID).
 
 ## Recent Changes (Dec 3, 2025)
-### Location Filter & DataForSEO API Integration
+### Location Filter, Related Queries & DataForSEO API Integration
 - **Fixed**: DataForSEO API now working correctly (returns ~53 weekly data points)
 - **Added**: Location filter dropdown for keyword search (US, UK, CA, AU, DE, FR)
-- **UI**: Clean interface with 5-year trend graph visualization showing weekly search volume
-- **Note**: DataForSEO returns 1-year recent data (not 5-year), but provides reliable, paid data source
+- **Added**: Related Queries section showing up to 5 related keywords when DataForSEO provides them
+- **UI**: Clean interface with trend graph visualization + related queries panel
+- **Note**: DataForSEO returns 1-year recent data (~53 weekly points), reliable paid data source
+- **API Response**: Now includes `related_queries` array with top 5 similar keywords
 - **API Endpoints**:
-  - `/api/dataforseo/google-trends/5year` - Recent 1-year weekly data with location parameter
+  - `/api/dataforseo/google-trends/5year` - Recent 1-year weekly data + related queries with location parameter
   - `/api/dataforseo/google-trends/custom` - Custom date range queries with location parameter
 
 ## External Dependencies

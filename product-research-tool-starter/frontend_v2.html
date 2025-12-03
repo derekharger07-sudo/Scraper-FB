@@ -388,6 +388,11 @@
                 <canvas id="trends-chart"></canvas>
             </div>
 
+            <div class="trends-panel" id="related-queries-container" style="display:none; margin-top: 20px;">
+                <div class="trends-panel-title">🔍 Related Queries</div>
+                <ul class="trends-list" id="related-queries-list"></ul>
+            </div>
+
             <div id="keyword-results"></div>
         </div>
     </div>
@@ -472,7 +477,21 @@
                 if (response.status === 'success' && response.data && response.data.length > 0) {
                     renderTrendChart(keyword, response.data);
                     chartContainer.style.display = 'block';
-                    resultsDiv.innerHTML = `<div style="color: #28a745; padding: 10px; background: #d4edda; border-radius: 4px; margin-top: 10px;">✅ ${response.total_points} data points found (5-year weekly data)</div>`;
+                    resultsDiv.innerHTML = `<div style="color: #28a745; padding: 10px; background: #d4edda; border-radius: 4px; margin-top: 10px;">✅ ${response.total_points} data points found (weekly data)</div>`;
+                    
+                    // Show related queries if available
+                    if (response.related_queries && response.related_queries.length > 0) {
+                        const relatedList = document.getElementById('related-queries-list');
+                        relatedList.innerHTML = response.related_queries.map((q, i) => 
+                            `<li class="trends-item" style="padding: 10px 0; display: flex; justify-content: space-between; align-items: center;">
+                                <span><strong>${i+1}.</strong> ${q.query}</span>
+                                <span style="font-weight: 600; color: #1877f2;">${q.value}</span>
+                            </li>`
+                        ).join('');
+                        document.getElementById('related-queries-container').style.display = 'block';
+                    } else {
+                        document.getElementById('related-queries-container').style.display = 'none';
+                    }
                 } else {
                     resultsDiv.innerHTML = `<div class="error-message">No data available for "${keyword}"</div>`;
                 }
