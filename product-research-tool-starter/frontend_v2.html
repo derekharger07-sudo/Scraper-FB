@@ -389,8 +389,13 @@
             </div>
 
             <div class="trends-panel" id="related-queries-container" style="display:none; margin-top: 20px;">
-                <div class="trends-panel-title">🔍 Related Queries</div>
-                <ul class="trends-list" id="related-queries-list"></ul>
+                <div class="trends-panel-title">🔍 Top Related Queries</div>
+                <ul class="trends-list" id="related-queries-top-list"></ul>
+            </div>
+
+            <div class="trends-panel" id="rising-queries-container" style="display:none; margin-top: 15px;">
+                <div class="trends-panel-title">📈 Rising Related Queries</div>
+                <ul class="trends-list" id="related-queries-rising-list"></ul>
             </div>
 
             <div id="keyword-results"></div>
@@ -479,18 +484,32 @@
                     chartContainer.style.display = 'block';
                     resultsDiv.innerHTML = `<div style="color: #28a745; padding: 10px; background: #d4edda; border-radius: 4px; margin-top: 10px;">✅ ${response.total_points} data points found (weekly data)</div>`;
                     
-                    // Show related queries if available
-                    if (response.related_queries && response.related_queries.length > 0) {
-                        const relatedList = document.getElementById('related-queries-list');
-                        relatedList.innerHTML = response.related_queries.map((q, i) => 
+                    // Show top related queries if available
+                    if (response.related_queries_top && response.related_queries_top.length > 0) {
+                        const topList = document.getElementById('related-queries-top-list');
+                        topList.innerHTML = response.related_queries_top.map((q, i) => 
                             `<li class="trends-item" style="padding: 10px 0; display: flex; justify-content: space-between; align-items: center;">
                                 <span><strong>${i+1}.</strong> ${q.query}</span>
-                                <span style="font-weight: 600; color: #1877f2;">${q.value}</span>
+                                <span style="font-weight: 600; color: #1877f2;">${q.value}%</span>
                             </li>`
                         ).join('');
                         document.getElementById('related-queries-container').style.display = 'block';
                     } else {
                         document.getElementById('related-queries-container').style.display = 'none';
+                    }
+
+                    // Show rising related queries if available
+                    if (response.related_queries_rising && response.related_queries_rising.length > 0) {
+                        const risingList = document.getElementById('related-queries-rising-list');
+                        risingList.innerHTML = response.related_queries_rising.map((q, i) => 
+                            `<li class="trends-item" style="padding: 10px 0; display: flex; justify-content: space-between; align-items: center;">
+                                <span><strong>${i+1}.</strong> ${q.query}</span>
+                                <span style="font-weight: 600; color: #ff6b6b;">${q.value}%</span>
+                            </li>`
+                        ).join('');
+                        document.getElementById('rising-queries-container').style.display = 'block';
+                    } else {
+                        document.getElementById('rising-queries-container').style.display = 'none';
                     }
                 } else {
                     resultsDiv.innerHTML = `<div class="error-message">No data available for "${keyword}"</div>`;

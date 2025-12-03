@@ -93,15 +93,26 @@ def get_dataforseo_trends_5year(keyword: str, location_name: str = "United State
         first_date = trend_data[0].get("date") if trend_data else "N/A"
         last_date = trend_data[-1].get("date") if trend_data else "N/A"
         
-        # Extract related queries/topics if available
-        related_queries = []
-        for item in items:
-            if item.get("type") == "related_searches":
-                for query_data in item.get("data", []):
-                    related_queries.append({
-                        "query": query_data.get("keyword"),
-                        "value": query_data.get("search_volume", query_data.get("percentage", 0))
-                    })
+        # Extract related queries - both top and rising
+        related_queries_top = []
+        related_queries_rising = []
+        
+        if result.get("related_queries"):
+            related = result.get("related_queries", {})
+            
+            # Extract top related queries
+            for query_data in related.get("top", []):
+                related_queries_top.append({
+                    "query": query_data.get("keyword"),
+                    "value": query_data.get("percentage", 0)
+                })
+            
+            # Extract rising related queries
+            for query_data in related.get("rising", []):
+                related_queries_rising.append({
+                    "query": query_data.get("keyword"),
+                    "value": query_data.get("percentage", 0)
+                })
         
         result_data = {
             "status": "success",
@@ -114,7 +125,8 @@ def get_dataforseo_trends_5year(keyword: str, location_name: str = "United State
             },
             "total_points": len(trend_data),
             "data": trend_data,
-            "related_queries": related_queries[:5] if related_queries else [],
+            "related_queries_top": related_queries_top[:5] if related_queries_top else [],
+            "related_queries_rising": related_queries_rising[:5] if related_queries_rising else [],
             "metadata": {
                 "data_source": "DataForSEO",
                 "granularity": "weekly",
@@ -123,7 +135,7 @@ def get_dataforseo_trends_5year(keyword: str, location_name: str = "United State
             }
         }
         
-        logger.info(f"✅ Trend data for '{keyword}': {len(trend_data)} points ({first_date} to {last_date}), {len(related_queries)} related queries")
+        logger.info(f"✅ Trend data for '{keyword}': {len(trend_data)} points, {len(related_queries_top)} top queries, {len(related_queries_rising)} rising queries")
         return result_data
         
     except Exception as e:

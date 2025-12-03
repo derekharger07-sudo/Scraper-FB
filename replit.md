@@ -60,16 +60,24 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **Flexible Trend Search**: Supports both keyword-based searches (when keyword provided) and category-based trends (when using category ID).
 
 ## Recent Changes (Dec 3, 2025)
-### Location Filter, Related Queries & DataForSEO API Integration
-- **Fixed**: DataForSEO API now working correctly (returns ~53 weekly data points)
-- **Added**: Location filter dropdown for keyword search (US, UK, CA, AU, DE, FR)
-- **Added**: Related Queries section showing up to 5 related keywords when DataForSEO provides them
-- **UI**: Clean interface with trend graph visualization + related queries panel
-- **Note**: DataForSEO returns 1-year recent data (~53 weekly points), reliable paid data source
-- **API Response**: Now includes `related_queries` array with top 5 similar keywords
-- **API Endpoints**:
-  - `/api/dataforseo/google-trends/5year` - Recent 1-year weekly data + related queries with location parameter
-  - `/api/dataforseo/google-trends/custom` - Custom date range queries with location parameter
+### Related Queries Infrastructure & New DataForSEO Endpoint
+- **Updated Endpoint**: Changed from `/v3/keywords_data/google_trends/explore/live` to `/v3/keywords_data/dataforseo_trends/explore/live` with `time_range: "today 12-m"` payload
+- **Related Queries Support**: Backend now extracts both:
+  - `result[0].related_queries.top` - Top 5 related keywords
+  - `result[0].related_queries.rising` - Rising/trending related keywords
+- **UI Components**: Added separate panels for top and rising related queries with percentage values
+- **Data Structure**: API response includes `related_queries_top[]` and `related_queries_rising[]` arrays
+- **Visualization**: 
+  - Top queries displayed in blue (#1877f2)
+  - Rising queries displayed in red (#ff6b6b)
+- **API Response Format**:
+  ```json
+  {
+    "related_queries_top": [{"query": "...", "value": 100}, ...],
+    "related_queries_rising": [{"query": "...", "value": 50}, ...],
+    "data": [...53 weekly trend points...]
+  }
+  ```
 
 ## External Dependencies
 -   **PostgreSQL**: Primary database.
