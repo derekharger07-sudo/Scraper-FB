@@ -23,8 +23,8 @@ DATAFORSEO_API_URL = "https://api.dataforseo.com/v3/keywords_data/google_trends/
 
 def get_dataforseo_trends_5year(keyword: str, location_name: str = "United States", data_type: str = "web") -> Dict[str, Any]:
     """
-    Fetch 5 years of Google Trends data for a keyword using DataForSEO API.
-    Returns 262 weekly data points covering the full 5-year span.
+    Fetch recent Google Trends data for a keyword using DataForSEO API.
+    Returns ~53 weekly data points (most recent year of data).
     
     Args:
         keyword: The keyword to analyze
@@ -32,21 +32,14 @@ def get_dataforseo_trends_5year(keyword: str, location_name: str = "United State
         data_type: Type of data (web, news, images, youtube, froogle)
         
     Returns:
-        Dictionary with 262 weekly data points for 5 years
+        Dictionary with weekly data points for recent trends
     """
     if not DATAFORSEO_LOGIN or not DATAFORSEO_PASSWORD:
         logger.error("DataForSEO credentials not found")
         return {"status": "error", "error": "DataForSEO credentials not configured"}
     
     try:
-        logger.info(f"Fetching 5-year Google Trends data for: {keyword}")
-        
-        # Calculate 5-year date range
-        end_date = datetime.now()
-        start_date = end_date - timedelta(days=365*5)
-        
-        date_from = start_date.strftime("%Y-%m-%d")
-        date_to = end_date.strftime("%Y-%m-%d")
+        logger.info(f"Fetching recent Google Trends data for: {keyword}")
         
         # Create auth
         credentials = f"{DATAFORSEO_LOGIN}:{DATAFORSEO_PASSWORD}"
@@ -55,8 +48,6 @@ def get_dataforseo_trends_5year(keyword: str, location_name: str = "United State
         payload = [{
             "keywords": [keyword],
             "location_name": location_name,
-            "date_from": date_from,
-            "date_to": date_to,
             "type": data_type
         }]
         
@@ -88,7 +79,7 @@ def get_dataforseo_trends_5year(keyword: str, location_name: str = "United State
         for item in items:
             if item.get("type") == "google_trends_graph":
                 for point in item.get("data", []):
-                    if not point.get("missing_data", False) and point.get("values"):
+                    if point.get("values"):
                         trend_data.append({
                             "date": point.get("date_from"),
                             "date_from": point.get("date_from"),
@@ -99,30 +90,33 @@ def get_dataforseo_trends_5year(keyword: str, location_name: str = "United State
         
         trend_data.sort(key=lambda x: x["date"])
         
+        first_date = trend_data[0].get("date") if trend_data else "N/A"
+        last_date = trend_data[-1].get("date") if trend_data else "N/A"
+        
         result_data = {
             "status": "success",
             "keyword": keyword,
             "location": location_name,
             "date_range": {
-                "from": date_from,
-                "to": date_to,
-                "label": f"Past 5 years ({date_from} to {date_to})"
+                "from": first_date,
+                "to": last_date,
+                "label": f"Past year trends ({first_date} to {last_date})"
             },
             "total_points": len(trend_data),
             "data": trend_data,
             "metadata": {
                 "data_source": "DataForSEO",
                 "granularity": "weekly",
-                "first_date": trend_data[0].get("date") if trend_data else "N/A",
-                "last_date": trend_data[-1].get("date") if trend_data else "N/A"
+                "first_date": first_date,
+                "last_date": last_date
             }
         }
         
-        logger.info(f"✅ 5-year data for '{keyword}': {len(trend_data)} points")
+        logger.info(f"✅ Trend data for '{keyword}': {len(trend_data)} points ({first_date} to {last_date})")
         return result_data
         
     except Exception as e:
-        logger.error(f"Error fetching 5-year trends for {keyword}: {e}")
+        logger.error(f"Error fetching trends for {keyword}: {e}")
         return {"status": "error", "error": str(e)}
 
 
