@@ -126,6 +126,85 @@ def get_dataforseo_trends_5year(keyword: str, location_name: str = "United State
         return {"status": "error", "error": str(e)}
 
 
+def get_dataforseo_related_queries(keyword: str, location_name: str = "United States", data_type: str = "web") -> Dict[str, Any]:
+    """
+    Fetch related queries for a keyword using DataForSEO API.
+    Returns top related search queries similar to the input keyword.
+    
+    Args:
+        keyword: The keyword to analyze
+        location_name: Location name (e.g., "United States")
+        data_type: Type of data (web, news, images, youtube, froogle)
+        
+    Returns:
+        Dictionary with related queries and their relevance scores
+    """
+    if not DATAFORSEO_LOGIN or not DATAFORSEO_PASSWORD:
+        logger.error("DataForSEO credentials not found")
+        return {"status": "error", "error": "DataForSEO credentials not configured"}
+    
+    try:
+        logger.info(f"Fetching related queries for: {keyword}")
+        
+        # Create auth
+        credentials = f"{DATAFORSEO_LOGIN}:{DATAFORSEO_PASSWORD}"
+        encoded_credentials = base64.b64encode(credentials.encode()).decode()
+        
+        payload = [{
+            "keywords": [keyword],
+            "location_name": location_name,
+            "type": data_type
+        }]
+        
+        headers = {
+            "Authorization": f"Basic {encoded_credentials}",
+            "Content-Type": "application/json"
+        }
+        
+        response = requests.post(DATAFORSEO_API_URL, json=payload, headers=headers, timeout=60)
+        response.raise_for_status()
+        
+        data = response.json()
+        
+        if data.get("status_code") != 20000:
+            error_msg = data.get("status_message", "Unknown error")
+            logger.error(f"DataForSEO error: {error_msg}")
+            return {"status": "error", "error": error_msg}
+        
+        # Extract related queries data
+        tasks = data.get("tasks", [])
+        if not tasks or not tasks[0].get("result"):
+            return {"status": "error", "error": "No related queries data returned"}
+        
+        result = tasks[0]["result"][0]
+        items = result.get("items", [])
+        
+        # Extract related queries
+        related_queries = []
+        for item in items:
+            if item.get("type") == "related_searches":
+                for query_data in item.get("data", []):
+                    related_queries.append({
+                        "query": query_data.get("keyword"),
+                        "volume": query_data.get("search_volume", 0),
+                        "relative": query_data.get("percentage", 0)
+                    })
+        
+        # Sort by relative percentage descending and take top 5
+        related_queries = sorted(related_queries, key=lambda x: x.get("relative", 0), reverse=True)[:5]
+        
+        return {
+            "status": "success",
+            "keyword": keyword,
+            "location": location_name,
+            "related_queries": related_queries
+        }
+        
+    except Exception as e:
+        logger.error(f"Error fetching related queries: {str(e)}")
+        return {"status": "error", "error": str(e)}
+
+
 def get_dataforseo_trends_custom(keyword: str, date_from: str, date_to: str, location_name: str = "United States", data_type: str = "web") -> Dict[str, Any]:
     """
     Fetch custom date range Google Trends data.

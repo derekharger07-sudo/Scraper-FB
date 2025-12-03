@@ -619,6 +619,25 @@ async def dataforseo_trends_custom(
         raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
 
 
+@app.get("/api/dataforseo/google-trends/related-queries")
+async def dataforseo_related_queries(
+    keyword: str = Query(..., description="Keyword to analyze"),
+    location: str = Query("United States", description="Location (default: United States)"),
+    data_type: str = Query("web", description="Data type: web, news, images, youtube, froogle")
+):
+    """📊 DataForSEO - Related Queries for Google Trends"""
+    try:
+        from app.workers.dataforseo_trends import get_dataforseo_related_queries
+        result = get_dataforseo_related_queries(keyword, location, data_type)
+        if result.get("status") != "success":
+            raise HTTPException(status_code=404, detail=result.get("error", "Unable to fetch related queries"))
+        return result
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+
+
 # ============================================================
 # Serve Frontend
 # ============================================================

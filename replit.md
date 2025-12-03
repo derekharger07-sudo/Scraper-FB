@@ -59,16 +59,15 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **API Timeout Optimization**: 60-second timeout for SearchAPI calls to accommodate longer response times on complex queries.
 -   **Flexible Trend Search**: Supports both keyword-based searches (when keyword provided) and category-based trends (when using category ID).
 
-## Recent Changes (Dec 2, 2025)
-### DataForSEO Only - PyTrends Removed
-- **Removed**: All PyTrends integration and endpoints (free library removed)
-- **Active**: DataForSEO API only for Google Trends analysis
-  - Blue line chart showing 5-year historical data (261 weekly points)
-  - Single unified interface - no switching between providers
-- **Account**: adnuvra.com credentials (Base64 encoded, stored in Replit Secrets)
+## Recent Changes (Dec 3, 2025)
+### Location Filters & Related Queries - DataForSEO Enhancement
+- **Added**: Location filter dropdown for keyword search (US, UK, CA, AU, DE, FR)
+- **Added**: Related Queries feature showing top 5 related search terms with relevance bars (like Google Trends)
+- **Enhanced**: Frontend now fetches location-specific trend data and related queries
 - **API Endpoints**:
-  - `/api/dataforseo/google-trends/5year` - 262 weekly points (5y)
-  - `/api/dataforseo/google-trends/custom` - custom date range queries
+  - `/api/dataforseo/google-trends/5year` - 262 weekly points with location parameter
+  - `/api/dataforseo/google-trends/custom` - custom date range queries with location parameter
+  - `/api/dataforseo/google-trends/related-queries` - NEW endpoint for related queries (top 5)
 
 ## External Dependencies
 -   **PostgreSQL**: Primary database.

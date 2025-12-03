@@ -369,9 +369,28 @@
                 <button id="search-keyword">Search</button>
             </div>
 
+            <div class="trends-filter" style="margin: 15px 0; display: flex; gap: 15px; align-items: center;">
+                <label style="margin: 0;">
+                    <strong>Location:</strong>
+                    <select id="trends-location" style="width: auto; margin-left: 8px;">
+                        <option value="United States">🇺🇸 United States</option>
+                        <option value="United Kingdom">🇬🇧 United Kingdom</option>
+                        <option value="Canada">🇨🇦 Canada</option>
+                        <option value="Australia">🇦🇺 Australia</option>
+                        <option value="Germany">🇩🇪 Germany</option>
+                        <option value="France">🇫🇷 France</option>
+                    </select>
+                </label>
+            </div>
+
             <div class="chart-container" id="chart-container" style="display:none;">
                 <div class="chart-title">Interest over time (5-year historical data)</div>
                 <canvas id="trends-chart"></canvas>
+            </div>
+
+            <div class="trends-panel" id="related-queries-container" style="display:none; margin-top: 20px;">
+                <div class="trends-panel-title">🔍 Related Queries</div>
+                <ul class="trends-list" id="related-queries-list"></ul>
             </div>
 
             <div id="keyword-results"></div>
@@ -439,7 +458,7 @@
                 return;
             }
 
-            const location = 'United States';
+            const location = document.getElementById('trends-location').value;
             const resultsDiv = document.getElementById('keyword-results');
             const chartContainer = document.getElementById('chart-container');
             resultsDiv.innerHTML = '<div class="loading">Loading 5-year trend data...</div>';
@@ -461,6 +480,29 @@
                     resultsDiv.innerHTML = `<div style="color: #28a745; padding: 10px; background: #d4edda; border-radius: 4px; margin-top: 10px;">✅ ${response.total_points} data points found (5-year weekly data)</div>`;
                 } else {
                     resultsDiv.innerHTML = `<div class="error-message">No data available for "${keyword}"</div>`;
+                }
+
+                // Fetch related queries
+                try {
+                    const relatedResponse = await fetch(`/api/dataforseo/google-trends/related-queries?keyword=${encodeURIComponent(keyword)}&location=${encodeURIComponent(location)}`);
+                    const relatedData = await relatedResponse.json();
+
+                    if (relatedData.status === 'success' && relatedData.related_queries && relatedData.related_queries.length > 0) {
+                        document.getElementById('related-queries-list').innerHTML = relatedData.related_queries.map((q, i) => 
+                            `<li class="trends-item" style="padding: 10px 0; display: flex; justify-content: space-between; align-items: center;">
+                                <span><strong>${i+1}.</strong> ${q.query}</span>
+                                <div style="display: flex; gap: 10px; align-items: center;">
+                                    <div style="width: 100px; height: 4px; background: #e4e6eb; border-radius: 2px; overflow: hidden;">
+                                        <div style="width: ${q.relative}%; height: 100%; background: #1877f2;"></div>
+                                    </div>
+                                    <span style="font-weight: 600; color: #1877f2; min-width: 30px;">${q.relative}%</span>
+                                </div>
+                            </li>`
+                        ).join('');
+                        document.getElementById('related-queries-container').style.display = 'block';
+                    }
+                } catch (relatedError) {
+                    console.log('Related queries fetch skipped:', relatedError);
                 }
             } catch (error) {
                 resultsDiv.innerHTML = `<div class="error-message">Error: ${error.message}</div>`;
