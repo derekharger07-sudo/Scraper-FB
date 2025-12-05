@@ -59,25 +59,22 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **API Timeout Optimization**: 60-second timeout for SearchAPI calls to accommodate longer response times on complex queries.
 -   **Flexible Trend Search**: Supports both keyword-based searches (when keyword provided) and category-based trends (when using category ID).
 
-## Recent Changes (Dec 3, 2025)
-### Related Queries Infrastructure & New DataForSEO Endpoint
-- **Updated Endpoint**: Changed from `/v3/keywords_data/google_trends/explore/live` to `/v3/keywords_data/dataforseo_trends/explore/live` with `time_range: "today 12-m"` payload
-- **Related Queries Support**: Backend now extracts both:
-  - `result[0].related_queries.top` - Top 5 related keywords
-  - `result[0].related_queries.rising` - Rising/trending related keywords
-- **UI Components**: Added separate panels for top and rising related queries with percentage values
-- **Data Structure**: API response includes `related_queries_top[]` and `related_queries_rising[]` arrays
-- **Visualization**: 
-  - Top queries displayed in blue (#1877f2)
-  - Rising queries displayed in red (#ff6b6b)
-- **API Response Format**:
-  ```json
-  {
-    "related_queries_top": [{"query": "...", "value": 100}, ...],
-    "related_queries_rising": [{"query": "...", "value": 50}, ...],
-    "data": [...53 weekly trend points...]
-  }
-  ```
+## Recent Changes (Dec 5, 2025)
+### Daily Data Support & Dual View System
+- **New Endpoint**: `/api/dataforseo/google-trends/7day` returns 8 daily data points (last 7 days)
+- **Dual View Selector**: Frontend now supports both weekly and daily granularity:
+  - 📊 Weekly (1 Year) - 53 weekly data points
+  - 📈 Daily (7 Days) - 8 daily data points (one per day)
+- **Dynamic Granularity**: API response includes `granularity: "daily"` or `"weekly"` field
+- **Infrastructure Ready**: 
+  - Related queries panels (top & rising) configured
+  - Both views share same Chart.js visualization
+  - Location filter works with both view types
+  - Dynamic loading message based on selected view
+- **Working Endpoints**:
+  - `/api/dataforseo/google-trends/5year` - 53 weekly points
+  - `/api/dataforseo/google-trends/7day` - 8 daily points
+  - `/api/dataforseo/google-trends/custom` - Custom date ranges
 
 ## External Dependencies
 -   **PostgreSQL**: Primary database.

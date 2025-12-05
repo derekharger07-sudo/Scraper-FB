@@ -381,6 +381,13 @@
                         <option value="France">🇫🇷 France</option>
                     </select>
                 </label>
+                <label style="margin: 0;">
+                    <strong>View:</strong>
+                    <select id="trends-view" style="width: auto; margin-left: 8px;">
+                        <option value="5year">📊 Weekly (1 Year)</option>
+                        <option value="7day">📈 Daily (7 Days)</option>
+                    </select>
+                </label>
             </div>
 
             <div class="chart-container" id="chart-container" style="display:none;">
@@ -464,14 +471,16 @@
             }
 
             const location = document.getElementById('trends-location').value;
+            const view = document.getElementById('trends-view').value;
             const resultsDiv = document.getElementById('keyword-results');
             const chartContainer = document.getElementById('chart-container');
-            resultsDiv.innerHTML = '<div class="loading">Loading 5-year trend data...</div>';
+            resultsDiv.innerHTML = `<div class="loading">Loading trend data (${view === '7day' ? 'daily' : 'weekly'})...</div>`;
             chartContainer.style.display = 'none';
 
             try {
-                // Fetch DataForSEO 5-year data
-                const response = await fetch(`/api/dataforseo/google-trends/5year?keyword=${encodeURIComponent(keyword)}&location=${encodeURIComponent(location)}`)
+                // Fetch DataForSEO data based on selected view
+                const endpoint = view === '7day' ? '/api/dataforseo/google-trends/7day' : '/api/dataforseo/google-trends/5year';
+                const response = await fetch(`${endpoint}?keyword=${encodeURIComponent(keyword)}&location=${encodeURIComponent(location)}`)
                     .then(r => {
                         console.log('DataForSEO response status:', r.status, r.statusText);
                         if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
@@ -482,7 +491,8 @@
                 if (response.status === 'success' && response.data && response.data.length > 0) {
                     renderTrendChart(keyword, response.data);
                     chartContainer.style.display = 'block';
-                    resultsDiv.innerHTML = `<div style="color: #28a745; padding: 10px; background: #d4edda; border-radius: 4px; margin-top: 10px;">✅ ${response.total_points} data points found (weekly data)</div>`;
+                    const granularity = response.granularity || 'weekly';
+                    resultsDiv.innerHTML = `<div style="color: #28a745; padding: 10px; background: #d4edda; border-radius: 4px; margin-top: 10px;">✅ ${response.total_points} data points found (${granularity} data)</div>`;
                     
                     // Show top related queries if available
                     if (response.related_queries_top && response.related_queries_top.length > 0) {

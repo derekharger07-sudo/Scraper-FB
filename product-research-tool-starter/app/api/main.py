@@ -27,7 +27,8 @@ from app.api.auth import (
 # 📊 Import DataForSEO Google Trends service
 from app.workers.dataforseo_trends import (
     get_dataforseo_trends_custom,
-    get_dataforseo_trends_5year
+    get_dataforseo_trends_5year,
+    get_dataforseo_trends_7day
 )
 
 # Add project root to path for imports
@@ -586,6 +587,24 @@ async def dataforseo_trends_5year(
         result = get_dataforseo_trends_5year(keyword, location, data_type)
         if result.get("status") != "success":
             raise HTTPException(status_code=404, detail=result.get("error", "Unable to fetch 5-year trends"))
+        return result
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+
+
+@app.get("/api/dataforseo/google-trends/7day")
+async def dataforseo_trends_7day(
+    keyword: str = Query(..., description="Keyword to analyze"),
+    location: str = Query("United States", description="Location (default: United States)"),
+    data_type: str = Query("web", description="Data type: web, news, images, youtube, froogle")
+):
+    """📊 DataForSEO - Last 7 Days of Google Trends Data (Daily Granularity)"""
+    try:
+        result = get_dataforseo_trends_7day(keyword, location, data_type)
+        if result.get("status") != "success":
+            raise HTTPException(status_code=404, detail=result.get("error", "Unable to fetch 7-day trends"))
         return result
     except HTTPException:
         raise
