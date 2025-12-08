@@ -1,33 +1,34 @@
 """
-Proxy Configuration Template
+Proxy Configuration - Load from proxies.txt file
 
-Store actual proxies as environment variables in Replit secrets.
-This file shows the structure only.
-
-Format: PROXIES_LIST=[proxy1,proxy2,...] where each proxy is:
-  - "http://username:password@host:port"
-  - "socks5://username:password@host:port"
+Provides utilities to load and manage proxy list for scraping.
 """
 
 import os
 from typing import List
 
-# Parse proxies from environment variable (comma-separated)
+# Parse proxies from proxies.txt file
 def get_proxy_list() -> List[str]:
     """
-    Load proxy list from PROXIES_LIST environment variable.
+    Load proxy list from proxies.txt file.
     
     Returns:
         List of proxy URLs in format: http://user:pass@host:port
     """
-    proxies_env = os.getenv("PROXIES_LIST", "")
+    proxies_file = os.path.join(
+        os.path.dirname(__file__), 
+        "proxies.txt"
+    )
     
-    if not proxies_env:
+    if not os.path.exists(proxies_file):
         return []
     
-    # Split by comma and strip whitespace
-    proxies = [p.strip() for p in proxies_env.split(",") if p.strip()]
-    return proxies
+    try:
+        with open(proxies_file, 'r') as f:
+            proxies = [line.strip() for line in f if line.strip()]
+        return proxies
+    except Exception:
+        return []
 
 
 def get_proxy_for_request(index: int = 0) -> str:

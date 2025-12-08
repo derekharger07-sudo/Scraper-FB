@@ -59,22 +59,18 @@ The system focuses on providing clear, actionable product opportunity cards. Ads
 -   **API Timeout Optimization**: 60-second timeout for SearchAPI calls to accommodate longer response times on complex queries.
 -   **Flexible Trend Search**: Supports both keyword-based searches (when keyword provided) and category-based trends (when using category ID).
 
-## Recent Changes (Dec 5, 2025)
-### Daily Data Support & Dual View System
-- **New Endpoint**: `/api/dataforseo/google-trends/7day` returns 8 daily data points (last 7 days)
-- **Dual View Selector**: Frontend now supports both weekly and daily granularity:
-  - 📊 Weekly (1 Year) - 53 weekly data points
-  - 📈 Daily (7 Days) - 8 daily data points (one per day)
-- **Dynamic Granularity**: API response includes `granularity: "daily"` or `"weekly"` field
-- **Infrastructure Ready**: 
-  - Related queries panels (top & rising) configured
-  - Both views share same Chart.js visualization
-  - Location filter works with both view types
-  - Dynamic loading message based on selected view
-- **Working Endpoints**:
-  - `/api/dataforseo/google-trends/5year` - 53 weekly points
-  - `/api/dataforseo/google-trends/7day` - 8 daily points
-  - `/api/dataforseo/google-trends/custom` - Custom date ranges
+## Recent Changes (Dec 8, 2025)
+### Proxy Rotation Infrastructure & Daily Trends
+- **Proxy Manager**: Added `config/proxy_manager.py` for rotating 50 proxies
+  - Auto-rotation: 50 ads/proxy or 5 minutes (configurable)
+  - Error tracking: Rotates on timeout/block
+  - Stats tracking: Monitors proxy health
+- **Proxy Storage**: 50 proxies loaded from `config/proxies.txt`
+- **Daily Data Support**: `/api/dataforseo/google-trends/7day` endpoint live
+  - 8 daily data points (last 7 days)
+  - Dual view selector: Weekly (1 Year) vs Daily (7 Days)
+  - Same Chart.js visualization for both granularities
+- **Frontend Updates**: View selector dropdown added for time range selection
 
 ## External Dependencies
 -   **PostgreSQL**: Primary database.
