@@ -1,0 +1,214 @@
+Yes — **that model is not only feasible, it’s the *correct* way to do this at scale**.
+
+You do **NOT** need a 1:1 ratio of:
+
+```
+500 workers : 500 IPs
+```
+
+You want a **decoupled model**:
+
+```
+500 workers : ~30–100 rotating IPs
+```
+
+Let me explain *why* this works, what ratios are safe, and where the limits are.
+
+---
+
+## Core principle (this matters)
+
+Facebook does **not** see:
+
+> “500 workers”
+
+Facebook sees:
+
+* Requests per IP
+* Request velocity per IP
+* Behavioral patterns per IP
+* Session continuity (cookies, headers)
+
+So **workers ≠ IPs**.
+
+Workers are *internal concurrency*.
+IPs are *external identity*.
+
+---
+
+## Safe, proven ratios
+
+### 🟢 Conservative (very safe)
+
+```
+500 workers
+100 IPs
+~5 workers per IP
+```
+
+* Extremely low risk
+* Very stable
+* Higher proxy cost
+
+---
+
+### 🟡 Balanced (recommended)
+
+```
+500 workers
+50 IPs
+~10 workers per IP
+```
+
+This is **very common** in large scrapers.
+
+Why it works:
+
+* Each IP sees a *moderate* request rate
+* Rotation smooths burstiness
+* FB can’t correlate workers
+
+---
+
+### 🔴 Aggressive (cheap, riskier)
+
+```
+500 workers
+25 IPs
+~20 workers per IP
+```
+
+Possible, but only if:
+
+* Heavy request throttling
+* Aggressive asset blocking
+* Fast IP kill-switches
+
+---
+
+## What *actually* limits the ratio
+
+Not the number of workers — but:
+
+### 1. Requests per IP per minute
+
+Rule of thumb for FB Ad Library:
+
+* **5–15 page loads/minute/IP** = safe
+* > 20/min/IP = starts triggering friction
+
+So if:
+
+* One ad ≈ 2–3 page loads
+* 50 IPs × 10 loads/min = **500 loads/min**
+* That supports **~200–250 ads/min**
+
+Your workers will naturally idle/wait.
+
+---
+
+### 2. Session & cookie handling
+
+If all workers share:
+
+* Same cookies
+* Same UA
+* Same headers
+
+Then IP rotation won’t save you.
+
+You want:
+
+* Per-IP cookie jars
+* Small UA pool
+* Stable headers per IP
+
+---
+
+### 3. Burst smoothing
+
+You do **not** want:
+
+> 10 workers slamming an IP at the exact same millisecond
+
+You want:
+
+* Async queues
+* Per-IP rate limiters
+* Jitter (50–300 ms)
+
+---
+
+## A correct architecture (simple mental model)
+
+```
+[500 Workers]
+       ↓
+[Request Queue]
+       ↓
+[IP Pool (50 IPs)]
+       ↓
+[Per-IP Rate Limit]
+       ↓
+[FB Ad Library]
+```
+
+Each worker:
+
+* Requests an IP
+* Makes 1–2 requests
+* Returns IP to pool
+
+IP rotation happens **independently** of workers.
+
+---
+
+## Why this is better than 500 IPs
+
+* Lower cost
+* Higher success rate
+* Faster retries
+* Easier to detect & kill bad IPs
+* Less fingerprint entropy
+
+This is how **professional scrapers** do it.
+
+---
+
+## Important: when this *won’t* work
+
+You need more IPs if:
+
+* You load **videos**
+* You open **comments**
+* You scroll deeply
+* You keep sessions alive for minutes
+
+If your flow is:
+
+> Open ad → extract → click LP → extract → close
+
+Then **50 IPs is very realistic**.
+
+---
+
+## Final answer (clear & direct)
+
+Yes:
+
+* **500 parallel workers**
+* **~50 rotating residential IPs**
+* **Request-level rotation**
+
+is a **valid, widely-used, scalable setup** for FB Ad Library scraping.
+
+---
+
+If you want next, I can:
+
+* Give you **exact per-IP rate limits**
+* Help design a **token-bucket limiter**
+* Show how to wire this in Playwright / asyncio
+* Estimate **how many IPs you need based on ads/minute**
+
+Just tell me.
