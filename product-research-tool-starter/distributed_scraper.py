@@ -5,7 +5,8 @@
 - Per-keyword proxy rotation (rotate after each keyword finishes)
 - 246 keywords for maximum product coverage
 - URL-only extraction (10x faster, no page loading)
-- Deduplication: skips duplicate ads and SpyFu lookups
+- Deduplication: skips duplicate ads and DataForSEO lookups
+- DataForSEO for traffic estimation (replaced SpyFu)
 - Thread-safe database access
 - Saves logs for each worker
 """
@@ -25,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from app.workers.run_test_scraper import main as run_test_scraper
 from app.db.repo import db_get_ad_by_hash, db_insert_ad, db_domain_exists, db_insert_domain, make_creative_hash
-from app.workers.spyfu_api import get_seo_clicks
+from app.workers.dataforseo_traffic import get_domain_traffic  # Replaced SpyFu with DataForSEO
 from app.utils.r2_uploader import r2_uploader
 from sqlmodel import Session, select
 from app.db.repo import engine
@@ -129,17 +130,17 @@ def process_keyword(keyword: str, worker_id: int, logger: logging.Logger, proxy:
                 logger.warning(f"Skipping ad - no domain for '{keyword}'")
                 continue
             
-            # Handle SpyFu lookup with deduplication
+            # Handle DataForSEO traffic lookup with deduplication (replaced SpyFu)
             domain_data = retry_on_db_locked(db_domain_exists, domain)
             
             if not domain_data:
                 try:
-                    spyfu_data = get_seo_clicks(domain)
-                    seo_clicks = spyfu_data.get("seo_clicks", 0) if spyfu_data.get("status") == "ok" else 0
+                    traffic_data = get_domain_traffic(domain)
+                    seo_clicks = traffic_data.get("seo_clicks", 0) if traffic_data.get("status") == "ok" else 0
                     retry_on_db_locked(db_insert_domain, domain, seo_clicks=seo_clicks)
-                    logger.info(f"SpyFu: {domain} → {seo_clicks:,} SEO clicks")
+                    logger.info(f"DataForSEO: {domain} → {seo_clicks:,} organic traffic")
                 except Exception as e:
-                    logger.error(f"SpyFu error for {domain}: {e}")
+                    logger.error(f"DataForSEO error for {domain}: {e}")
                     retry_on_db_locked(db_insert_domain, domain, seo_clicks=0)
                     seo_clicks = 0
             else:
