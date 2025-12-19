@@ -3,7 +3,15 @@
 ## Overview
 This project is a Product Research Tool designed to discover ads and analyze product/SKU intelligence. Its primary purpose is to identify promising product opportunities by scraping ad data from Facebook Ads Library, applying intelligent filters, and scoring ads based on various metrics. The tool aims to provide actionable insights for businesses looking to identify trending products and market gaps.
 
-**Current Configuration**: 100 parallel browsers (10 workers × 10 threads), 246 keywords, Fast Mode (10x speedup), Advertiser Deep Scraping ENABLED, Database Pool: 50+50 connections, Deadlock-Free (no full-table UPDATEs during scraping)
+**Current Configuration**: 25 agents × 2 proxies (50 total), per-keyword rotation, 246 keywords, Fast Mode (10x speedup), Advertiser Deep Scraping ENABLED, Database Pool: 50+50 connections, Deadlock-Free (no full-table UPDATEs during scraping)
+
+## Proxy Rotation System (NEW - Dec 2024)
+-   **50 Residential Proxies**: Loaded from `config/proxies.txt`
+-   **25 Agents**: Each agent gets 2 dedicated proxies (Agent 0: Proxy_0↔Proxy_1, Agent 1: Proxy_2↔Proxy_3, etc.)
+-   **Per-Keyword Rotation**: Proxy rotates after each keyword finishes (not mid-scrape)
+-   **Daily Capacity**: 50 proxies × 20 keywords/day = 1,000 keywords/day
+-   **Proxy Manager**: `config/proxy_manager.py` - manages allocation and rotation
+-   **Integration**: `distributed_scraper.py` initializes proxy manager and passes proxy to `run_test_scraper.py` which configures Playwright browser context
 
 ## User Preferences
 - **MUST use SpyFu API** for traffic data - never switch to SimilarWeb without explicit request

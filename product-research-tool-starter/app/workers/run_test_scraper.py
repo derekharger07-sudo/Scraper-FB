@@ -19,6 +19,10 @@ from app.workers.traffic_estimator import estimate_monthly_visits, get_tier_from
 from app.workers.platform_detector import detect_platform_from_html_only
 import requests
 
+# 🆕 PROXY SUPPORT - Set by distributed_scraper before each keyword
+CURRENT_PROXY: Optional[str] = None
+SCRAPE_ADVERTISER_ADS: bool = True
+
 # ---------- ADVERTISER PAGE SCRAPING ----------
 async def extract_page_id_from_html(page: Page, advertiser_url: str) -> str | None:
     """
@@ -722,14 +726,25 @@ async def run_test_scrape(keyword: Optional[str] = None, limit: Optional[int] = 
                 '--disable-site-isolation-trials'
             ]
         )
-        context = await browser.new_context(
-            viewport={"width": 1366, "height": 850},
-            user_agent=(
+        
+        # 🆕 Build context options with optional proxy
+        context_options = {
+            "viewport": {"width": 1366, "height": 850},
+            "user_agent": (
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                 "AppleWebKit/537.36 (KHTML, like Gecko) "
                 "Chrome/120.0.0.0 Safari/537.36"
             )
-        )
+        }
+        
+        # 🆕 Add proxy if CURRENT_PROXY is set
+        if CURRENT_PROXY:
+            # Parse proxy URL: http://user:pass@host:port
+            proxy_url = CURRENT_PROXY
+            context_options["proxy"] = {"server": proxy_url}
+            print(f"🔒 Using proxy: {proxy_url[:30]}...")
+        
+        context = await browser.new_context(**context_options)
         page = await context.new_page()
 
         total_ads = 0

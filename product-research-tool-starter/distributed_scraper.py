@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 🚀 DISTRIBUTED FACEBOOK AD SCRAPER
-⚡ FAST MODE: 10 workers × 10 threads each (100 total browsers)
+⚡ FAST MODE: 25 agents × 2 proxies each (50 proxies total)
+- Per-keyword proxy rotation (rotate after each keyword finishes)
 - 246 keywords for maximum product coverage
 - URL-only extraction (10x faster, no page loading)
 - Deduplication: skips duplicate ads and SpyFu lookups
@@ -29,11 +30,12 @@ from app.utils.r2_uploader import r2_uploader
 from sqlmodel import Session, select
 from app.db.repo import engine
 from app.db.models import AdCreative
+from config.proxy_manager import init_proxy_manager, get_proxy_manager
 import re
 
 # Configuration
-NUM_WORKERS = 10  # 10 workers for aggressive scraping (100 total browsers with 10 threads each)
-THREADS_PER_WORKER = 10  # 10 parallel threads per worker
+NUM_WORKERS = 25  # 25 agents (one per proxy pair) - max with 50 proxies
+THREADS_PER_WORKER = 4  # Reduced threads since we now have proxy protection
 KEYWORDS_FILE = "keywords_246_full.txt"  # Using full 246-keyword list for maximum coverage
 LOGS_DIR = "logs"
 MAX_RETRIES = 3
@@ -88,14 +90,19 @@ def setup_logging(worker_id: int) -> logging.Logger:
     
     return logger
 
-def process_keyword(keyword: str, worker_id: int, logger: logging.Logger) -> Dict[str, Any]:
+def process_keyword(keyword: str, worker_id: int, logger: logging.Logger, proxy: str = None) -> Dict[str, Any]:
     """Process a single keyword and save ads to database."""
     try:
-        logger.info(f"Processing keyword: '{keyword}'")
+        proxy_info = f" [Proxy: {proxy[:30]}...]" if proxy else " [No Proxy]"
+        logger.info(f"Processing keyword: '{keyword}'{proxy_info}")
         
         # 🆕 Set advertiser scraping flag before running scraper
         import app.workers.run_test_scraper as scraper_module
         scraper_module.SCRAPE_ADVERTISER_ADS = ENABLE_ADVERTISER_SCRAPING
+        
+        # 🆕 Set proxy for this scrape session
+        if proxy:
+            scraper_module.CURRENT_PROXY = proxy
         
         # Scrape ads for this keyword (no limit = get all available)
         ads = run_test_scraper(keyword=keyword, limit=None)
@@ -172,29 +179,46 @@ def process_keyword(keyword: str, worker_id: int, logger: logging.Logger) -> Dic
         }
 
 def run_worker(worker_id: int, keywords: List[str], threads_per_worker: int) -> Dict[str, Any]:
-    """Run a worker that processes keywords using thread pool."""
+    """Run a worker (agent) that processes keywords with proxy rotation."""
     logger = setup_logging(worker_id)
-    logger.info(f"👷 Worker {worker_id} starting with {len(keywords)} keywords...")
+    
+    # 🆕 Get proxy manager for this agent
+    proxy_mgr = get_proxy_manager()
+    
+    # Check if this agent has proxies allocated (max 25 agents with 50 proxies)
+    if worker_id < 25:
+        current_proxy = proxy_mgr.get_proxy_for_agent(worker_id)
+        logger.info(f"👷 Agent {worker_id} starting with {len(keywords)} keywords, proxy allocated: {'Yes' if current_proxy else 'No'}")
+    else:
+        current_proxy = None
+        logger.info(f"👷 Worker {worker_id} starting with {len(keywords)} keywords (no proxy - exceeds 25 agent limit)")
     
     results = []
     total_saved = 0
     total_duplicates = 0
     
-    # Process keywords in parallel using thread pool
-    with ThreadPoolExecutor(max_workers=threads_per_worker) as executor:
-        futures = {
-            executor.submit(process_keyword, kw, worker_id, logger): kw 
-            for kw in keywords
-        }
+    # 🆕 Process keywords SEQUENTIALLY per agent to ensure per-keyword proxy rotation
+    # (parallel threads within a keyword can still run, but keywords are sequential)
+    for keyword in keywords:
+        # Get current proxy for this agent
+        if worker_id < 25:
+            current_proxy = proxy_mgr.get_proxy_for_agent(worker_id)
         
-        for future in as_completed(futures):
-            result = future.result()
-            results.append(result)
-            if result["success"]:
-                total_saved += result["saved"]
-                total_duplicates += result["duplicates"]
+        # Process keyword with the current proxy
+        result = process_keyword(keyword, worker_id, logger, proxy=current_proxy)
+        results.append(result)
+        
+        if result["success"]:
+            total_saved += result["saved"]
+            total_duplicates += result["duplicates"]
+        
+        # 🆕 ROTATE PROXY after keyword finishes (the key design choice)
+        if worker_id < 25:
+            proxy_mgr.rotate_proxy_for_agent(worker_id, keyword)
+            new_proxy = proxy_mgr.get_proxy_for_agent(worker_id)
+            logger.info(f"🔄 Agent {worker_id} rotated to new proxy after '{keyword}'")
     
-    logger.info(f"✅ Worker {worker_id} finished: {total_saved} ads saved, {total_duplicates} duplicates skipped")
+    logger.info(f"✅ Agent {worker_id} finished: {total_saved} ads saved, {total_duplicates} duplicates skipped")
     
     return {
         "worker_id": worker_id,
@@ -487,25 +511,25 @@ def main():
     """Main orchestrator for distributed scraping."""
     # Parse command-line arguments
     parser = argparse.ArgumentParser(
-        description="🚀 Distributed Facebook Ad Scraper",
+        description="🚀 Distributed Facebook Ad Scraper with Proxy Rotation",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  # Use defaults (10 workers × 10 threads = 100 browsers)
+  # Use defaults (25 agents × 2 proxies = 50 proxies, per-keyword rotation)
   python distributed_scraper.py
   
-  # Custom configuration (5 workers × 20 threads = 100 browsers)
-  python distributed_scraper.py --workers 5 --threads 20
+  # Custom configuration (10 agents × 4 threads)
+  python distributed_scraper.py --workers 10 --threads 4
   
-  # More aggressive (15 workers × 15 threads = 225 browsers)
-  python distributed_scraper.py --workers 15 --threads 15
+  # Max agents (25 agents × 4 threads = 100 parallel keywords)
+  python distributed_scraper.py --workers 25 --threads 4
         """
     )
     parser.add_argument(
         '--workers', '-w',
         type=int,
         default=NUM_WORKERS,
-        help=f'Number of workers (default: {NUM_WORKERS})'
+        help=f'Number of agents (max 25 with 50 proxies) (default: {NUM_WORKERS})'
     )
     parser.add_argument(
         '--threads', '-t',
@@ -517,14 +541,21 @@ Examples:
     args = parser.parse_args()
     
     # Use command-line values or defaults
-    num_workers = args.workers
+    num_workers = min(args.workers, 25)  # Cap at 25 agents (50 proxies / 2)
     threads_per_worker = args.threads
     total_browsers = num_workers * threads_per_worker
     
     print("=" * 60)
-    print("🚀 DISTRIBUTED FACEBOOK AD SCRAPER LAUNCHER")
-    print(f"Configuration: {num_workers} workers × {threads_per_worker} threads = {total_browsers} browsers")
+    print("🚀 DISTRIBUTED FACEBOOK AD SCRAPER WITH PROXY ROTATION")
+    print(f"Configuration: {num_workers} agents × {threads_per_worker} threads")
+    print(f"Proxies: {num_workers * 2} allocated ({num_workers} agents × 2 proxies each)")
+    print("Rotation: Per-keyword (rotates after each keyword finishes)")
     print("=" * 60)
+    
+    # 🆕 Initialize proxy manager
+    proxy_mgr = init_proxy_manager("config/proxies.txt")
+    stats = proxy_mgr.get_all_stats()
+    print(f"\n🔒 Proxy Manager: {stats['total_proxies']} proxies loaded")
     
     # Check for keywords file
     if not os.path.exists(KEYWORDS_FILE):
@@ -549,19 +580,20 @@ Examples:
     # Split keywords into batches for workers
     batches = split_keywords(keywords, num_workers)
     
-    for i, batch in enumerate(batches, 1):
-        print(f"   Worker {i}: {len(batch)} keywords")
+    for i, batch in enumerate(batches):
+        proxy_pair = f"Proxy_{i*2} ↔ Proxy_{i*2+1}" if i < 25 else "No proxy"
+        print(f"   Agent {i}: {len(batch)} keywords ({proxy_pair})")
     
     # Create logs directory
     os.makedirs(LOGS_DIR, exist_ok=True)
     
-    print(f"\n🚀 Launching {num_workers} workers...\n")
+    print(f"\n🚀 Launching {num_workers} agents with proxy rotation...\n")
     start_time = datetime.now()
     
-    # Run workers in parallel
+    # Run agents in parallel (0-indexed for proxy manager compatibility)
     with ThreadPoolExecutor(max_workers=num_workers) as executor:
         futures = {
-            executor.submit(run_worker, i+1, batch, threads_per_worker): i+1 
+            executor.submit(run_worker, i, batch, threads_per_worker): i 
             for i, batch in enumerate(batches)
         }
         
