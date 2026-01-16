@@ -24,10 +24,10 @@ logger = logging.getLogger(__name__)
 # Configuration
 TARGET_ADS = 50
 ADS_PER_PAGE = 30
-MAX_RETRIES = 3
-RETRY_DELAY = 5  # seconds before retry
-RATE_LIMIT_DELAY = 2.0  # seconds between HTTP requests (conservative)
-POST_BOOTSTRAP_DELAY = 3  # seconds to wait after bootstrap before API calls
+MAX_RETRIES = 5
+RETRY_DELAY = 10  # seconds before retry
+RATE_LIMIT_DELAY = 3.0  # seconds between HTTP requests (conservative)
+POST_BOOTSTRAP_DELAY = 5  # seconds to wait after bootstrap before API calls
 OUTPUT_DIR = Path(__file__).parent.parent.parent / "out"
 
 # GraphQL endpoint
