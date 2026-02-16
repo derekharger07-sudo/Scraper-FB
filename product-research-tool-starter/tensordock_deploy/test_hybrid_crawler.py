@@ -471,6 +471,50 @@ class HybridFacebookCrawler:
 
         return {"ads": [], "next_cursor": None, "error": "max_retries"}
 
+    def _parse_ad_snapshot(self, ad: Dict[str, Any]) -> Dict[str, Any]:
+        """Extracts key metrics from the messy snapshot into a clean format."""
+        snapshot = ad.get("snapshot", {})
+        # Sometimes the structure is double-nested
+        if "snapshot" in snapshot and isinstance(snapshot["snapshot"], dict):
+            inner = snapshot["snapshot"]
+        else:
+            inner = snapshot
+
+        body_text = inner.get("body", {}).get("text", "")
+        
+        # Extract images
+        images = []
+        for img in inner.get("images", []):
+            url = img.get("resized_image_url") or img.get("original_image_url")
+            if url:
+                images.append(url)
+        
+        # Extract videos
+        videos = []
+        for vid in inner.get("videos", []):
+            url = vid.get("video_hd_url") or vid.get("video_sd_url")
+            if url:
+                videos.append(url)
+
+        return {
+            "ad_archive_id": ad.get("ad_archive_id"),
+            "page_name": ad.get("page_name"),
+            "page_id": ad.get("page_id"),
+            "start_date": ad.get("start_date"),
+            "is_active": ad.get("is_active"),
+            "cta_text": inner.get("cta_text"),
+            "cta_type": inner.get("cta_type"),
+            "link_url": inner.get("link_url"),
+            "link_title": inner.get("title"),
+            "link_description": inner.get("link_description"),
+            "body_text": body_text,
+            "image_urls": images,
+            "video_urls": videos,
+            "page_like_count": inner.get("page_like_count"),
+            "page_profile_picture_url": inner.get("page_profile_picture_url"),
+            "raw_snapshot": snapshot # Keep original just in case
+        }
+
     async def scrape(
         self, keyword: str, target_count: int = TARGET_ADS
     ) -> List[Dict]:
@@ -506,7 +550,10 @@ class HybridFacebookCrawler:
                 logger.info("📭 No more ads")
                 break
 
-            all_ads.extend(ads)
+            for ad in ads:
+                clean_ad = self._parse_ad_snapshot(ad)
+                all_ads.append(clean_ad)
+
             logger.info(f"📊 Total: {len(all_ads)} ads")
 
             cursor = result.get("next_cursor")
