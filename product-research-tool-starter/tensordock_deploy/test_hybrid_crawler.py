@@ -173,16 +173,14 @@ class HybridFacebookCrawler:
         }
         
         # Configure proxy for httpx if available
-        proxies = None
+        # In httpx sync Client, the parameter is 'proxy', not 'proxies'
+        proxy = None
         if self.proxy:
-            proxies = {
-                "http://": self.proxy,
-                "https://": self.proxy,
-            }
+            proxy = self.proxy
         
         return httpx.Client(
             headers=headers,
-            proxies=proxies,
+            proxy=proxy,
             timeout=30.0,
             follow_redirects=True
         )
