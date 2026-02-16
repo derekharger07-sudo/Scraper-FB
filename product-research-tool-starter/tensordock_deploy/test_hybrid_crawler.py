@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-🔀 HYBRID FACEBOOK AD LIBRARY CRAWLER (STANDALONE for TensorDock)
-- Playwright for bootstrap (bypass anti-bot)
+HYBRID FACEBOOK AD LIBRARY CRAWLER (STANDALONE for TensorDock)
+- Playwright for bootstrap (bypass anti-bot + capture real GraphQL request)
 - HTTP for fast pagination (low resource usage)
-- Best of both worlds: ~90% HTTP, ~10% browser
+- Intercepts the REAL doc_id and variables from the browser
 
 DEPLOY TO TENSORDOCK:
   pip3 install httpx playwright
@@ -21,30 +21,27 @@ import asyncio
 import httpx
 from pathlib import Path
 from typing import Optional, Dict, Any, List
+from urllib.parse import parse_qs, unquote
 from playwright.async_api import async_playwright
 import logging
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Configuration
 TARGET_ADS = 50
 ADS_PER_PAGE = 30
 MAX_RETRIES = 5
-RETRY_DELAY = 10  # seconds before retry
-RATE_LIMIT_DELAY = 3.0  # seconds between HTTP requests (conservative)
-POST_BOOTSTRAP_DELAY = 5  # seconds to wait after bootstrap before API calls
-OUTPUT_DIR = Path(__file__).parent / "out"  # Standalone - outputs to ./out/
+RETRY_DELAY = 10
+RATE_LIMIT_DELAY = 3.0
+POST_BOOTSTRAP_DELAY = 5
+OUTPUT_DIR = Path(__file__).parent / "out"
 
-# GraphQL endpoint
 GRAPHQL_URL = "https://www.facebook.com/api/graphql/"
-DOC_ID = "25464068859919530"
 
-# Browser headers to reuse
 BASE_HEADERS = {
     "Accept": "*/*",
     "Accept-Language": "en-US,en;q=0.9",
-    "Accept-Encoding": "identity",  # No compression - simpler handling
+    "Accept-Encoding": "identity",
     "Origin": "https://www.facebook.com",
     "Referer": "https://www.facebook.com/ads/library/",
     "Sec-Fetch-Dest": "empty",
@@ -54,8 +51,6 @@ BASE_HEADERS = {
 
 
 class HybridFacebookCrawler:
-    """Hybrid crawler: Playwright bootstrap + HTTP pagination"""
-    
     def __init__(self, proxy: Optional[str] = None):
         self.proxy = proxy
         self.cookies = {}
@@ -65,26 +60,59 @@ class HybridFacebookCrawler:
         self.jazoest = None
         self.user_agent = None
         self.http_client = None
-        
+        self.captured_doc_id = None
+        self.captured_variables_template = None
+        self.captured_form_fields = {}
+
     async def playwright_bootstrap(self, keyword: str) -> bool:
-        """
-        Use Playwright to bootstrap - gets past anti-bot protection
-        Extracts cookies and tokens for HTTP requests
-        """
-        logger.info(f"🌐 Playwright Bootstrap: '{keyword}'")
-        
+        logger.info(f"Playwright Bootstrap: '{keyword}'")
+
         url = f"https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&media_type=all&q={keyword}&search_type=keyword_unordered"
-        
+
+        captured_requests = []
+
+        async def intercept_graphql(route):
+            request = route.request
+            if "api/graphql" in request.url and request.method == "POST":
+                try:
+                    post_data = request.post_data or ""
+                    parsed = parse_qs(post_data)
+
+                    doc_id = parsed.get("doc_id", [""])[0]
+                    variables_str = parsed.get("variables", [""])[0]
+                    fb_friendly = parsed.get("fb_api_req_friendly_name", [""])[0]
+
+                    if doc_id and variables_str:
+                        try:
+                            variables = json.loads(variables_str)
+                        except:
+                            variables = {}
+
+                        full_form = {k: v[0] if len(v) == 1 else v for k, v in parsed.items()}
+
+                        captured_requests.append({
+                            "friendly_name": fb_friendly,
+                            "doc_id": doc_id,
+                            "variables": variables,
+                            "full_form_body": full_form,
+                            "raw_post_data": post_data,
+                        })
+                        logger.info(f"CAPTURED GraphQL: {fb_friendly} doc_id={doc_id}")
+                        logger.info(f"  Variables keys: {list(variables.keys())}")
+                        logger.info(f"  Form field count: {len(full_form)}")
+                except Exception as e:
+                    logger.debug(f"Failed to parse GraphQL request: {e}")
+
+            await route.continue_()
+
         try:
             async with async_playwright() as p:
-                # Launch browser with optional proxy
                 launch_args = {
                     "headless": True,
-                    "args": ["--disable-blink-features=AutomationControlled"]
+                    "args": ["--disable-blink-features=AutomationControlled"],
                 }
-                
+
                 if self.proxy:
-                    # Parse proxy URL
                     proxy_parts = self.proxy.replace("http://", "").split("@")
                     if len(proxy_parts) == 2:
                         auth, host = proxy_parts
@@ -92,353 +120,486 @@ class HybridFacebookCrawler:
                         launch_args["proxy"] = {
                             "server": f"http://{host}",
                             "username": user,
-                            "password": pwd
+                            "password": pwd,
                         }
-                
+
                 browser = await p.chromium.launch(**launch_args)
                 context = await browser.new_context(
                     viewport={"width": 1920, "height": 1080},
-                    user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+                    user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
                 )
-                
+
                 page = await context.new_page()
-                
-                # Navigate and wait for page to load
-                logger.info("📄 Loading Ad Library page...")
-                await page.goto(url, wait_until="networkidle", timeout=30000)
-                
-                # Wait a bit for JS to execute
-                await asyncio.sleep(2)
-                
-                # Get cookies
+
+                await page.route("**/*", intercept_graphql)
+
+                logger.info("Loading Ad Library page...")
+                await page.goto(url, wait_until="networkidle", timeout=60000)
+
+                await asyncio.sleep(3)
+
+                await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+                await asyncio.sleep(3)
+
                 cookies = await context.cookies()
                 self.cookies = {c["name"]: c["value"] for c in cookies}
-                self.cookie_header = "; ".join([f"{c['name']}={c['value']}" for c in cookies])
-                logger.info(f"🍪 Got {len(cookies)} cookies")
-                
-                # Get page content and extract tokens
+                self.cookie_header = "; ".join(
+                    [f"{c['name']}={c['value']}" for c in cookies]
+                )
+                logger.info(f"Got {len(cookies)} cookies")
+
                 html = await page.content()
-                
-                # Extract fb_dtsg
+
                 self.fb_dtsg = (
-                    self._extract_token(html, r'"DTSGInitialData".*?"token":"([^"]+)"') or
-                    self._extract_token(html, r'"dtsg":{"token":"([^"]+)"') or
-                    self._extract_token(html, r'{"name":"fb_dtsg","value":"([^"]+)"}')
+                    self._extract_token(
+                        html, r'"DTSGInitialData".*?"token":"([^"]+)"'
+                    )
+                    or self._extract_token(html, r'"dtsg":\{"token":"([^"]+)"')
+                    or self._extract_token(
+                        html, r'\{"name":"fb_dtsg","value":"([^"]+)"\}'
+                    )
                 )
-                
-                # Extract lsd
-                self.lsd = (
-                    self._extract_token(html, r'"LSD".*?"token":"([^"]+)"') or
-                    self._extract_token(html, r'{"name":"lsd","value":"([^"]+)"}')
+
+                self.lsd = self._extract_token(
+                    html, r'"LSD".*?"token":"([^"]+)"'
+                ) or self._extract_token(
+                    html, r'\{"name":"lsd","value":"([^"]+)"\}'
                 )
-                
-                # Extract jazoest
+
                 self.jazoest = self._extract_token(html, r'"jazoest":"(\d+)"')
-                
-                # Get user agent
+
                 self.user_agent = await page.evaluate("navigator.userAgent")
-                
+
                 await browser.close()
-                
+
+                if captured_requests:
+                    best = None
+                    for req in captured_requests:
+                        name = req["friendly_name"].lower()
+                        if "adlibrary" in name and ("search" in name or "pagination" in name):
+                            best = req
+                            break
+                    if not best:
+                        for req in captured_requests:
+                            if "adlibrary" in req["friendly_name"].lower():
+                                best = req
+                                break
+                    if not best:
+                        best = captured_requests[-1]
+
+                    self.captured_doc_id = best["doc_id"]
+                    self.captured_variables_template = best["variables"]
+                    self.captured_form_fields = best["full_form_body"]
+                    logger.info(f"Using captured doc_id: {self.captured_doc_id}")
+                    logger.info(f"Captured variable keys: {list(self.captured_variables_template.keys())}")
+                    logger.info(f"Captured form fields: {list(self.captured_form_fields.keys())}")
+
+                    OUTPUT_DIR.mkdir(exist_ok=True)
+                    with open(OUTPUT_DIR / "captured_request.json", "w") as f:
+                        json.dump({"doc_id": best["doc_id"], "variables": best["variables"], "form_fields": list(best["full_form_body"].keys()), "all_captured": [{"friendly_name": r["friendly_name"], "doc_id": r["doc_id"], "var_keys": list(r["variables"].keys())} for r in captured_requests]}, f, indent=2)
+                    logger.info(f"Saved captured request details to out/captured_request.json")
+                else:
+                    logger.warning("No GraphQL requests captured! Will try with known doc_id.")
+
                 if self.fb_dtsg and self.lsd:
-                    logger.info(f"✅ Bootstrap success! fb_dtsg={self.fb_dtsg[:20]}..., lsd={self.lsd[:10]}...")
-                    logger.info(f"⏳ Waiting {POST_BOOTSTRAP_DELAY}s before API calls...")
+                    logger.info(
+                        f"Bootstrap success! fb_dtsg={self.fb_dtsg[:20]}..., lsd={self.lsd[:10]}..."
+                    )
+                    logger.info(
+                        f"Waiting {POST_BOOTSTRAP_DELAY}s before API calls..."
+                    )
                     await asyncio.sleep(POST_BOOTSTRAP_DELAY)
                     return True
                 else:
-                    logger.warning(f"⚠️ Missing tokens: fb_dtsg={bool(self.fb_dtsg)}, lsd={bool(self.lsd)}")
-                    # Save HTML for debugging
+                    logger.warning(
+                        f"Missing tokens: fb_dtsg={bool(self.fb_dtsg)}, lsd={bool(self.lsd)}"
+                    )
                     debug_file = OUTPUT_DIR / "debug_bootstrap.html"
                     OUTPUT_DIR.mkdir(exist_ok=True)
                     with open(debug_file, "w") as f:
                         f.write(html[:50000])
-                    logger.info(f"💾 Saved bootstrap HTML to {debug_file}")
+                    logger.info(f"Saved bootstrap HTML to {debug_file}")
                     return False
-                    
+
         except Exception as e:
-            logger.error(f"❌ Playwright bootstrap error: {e}")
+            logger.error(f"Playwright bootstrap error: {e}")
             return False
-    
+
     def _extract_token(self, html: str, pattern: str) -> Optional[str]:
-        """Extract token from HTML using regex"""
         match = re.search(pattern, html)
         return match.group(1) if match else None
-    
+
     def _create_http_client(self) -> httpx.Client:
-        """Create HTTP client with browser cookies and proxy support"""
         headers = {
             **BASE_HEADERS,
-            "User-Agent": self.user_agent or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "User-Agent": self.user_agent
+            or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
             "Cookie": self.cookie_header,
         }
-        
-        # Configure proxy for httpx if available
-        # In httpx sync Client, the parameter is 'proxy', not 'proxies'
-        proxy = None
-        if self.proxy:
-            proxy = self.proxy
-        
+
+        proxy = self.proxy if self.proxy else None
+
         return httpx.Client(
             headers=headers,
             proxy=proxy,
             timeout=30.0,
-            follow_redirects=True
+            follow_redirects=True,
         )
-    
-    def fetch_ads_page(self, keyword: str, cursor: Optional[str] = None) -> Dict[str, Any]:
-        """
-        Fetch ads page using HTTP (fast, low resource)
-        Uses tokens from Playwright bootstrap
-        """
+
+    def fetch_ads_page(
+        self, keyword: str, cursor: Optional[str] = None
+    ) -> Dict[str, Any]:
         if not self.http_client:
             self.http_client = self._create_http_client()
-        
-        # Build variables
-        variables = {
-            "queryString": keyword,
-            "country": "US",
-            "activeStatus": "ACTIVE",
-            "adType": "ALL",
-            "mediaType": "ALL",
-            "first": ADS_PER_PAGE,
-            "cursor": cursor,
-            "forwardCursor": cursor,
-            "search_type": "keyword_unordered",
-            "ad_type": "all",
-            "q": keyword,
-            "view_all_id": None,
-            "collated_results_offset": 0
-        }
-        
-        # Build form data
-        form_data = {
-            "fb_dtsg": self.fb_dtsg,
-            "lsd": self.lsd,
-            "fb_api_req_friendly_name": "AdLibrarySearchPaginationQuery",
-            "doc_id": DOC_ID,
-            "variables": json.dumps(variables)
-        }
-        
-        if self.jazoest:
-            form_data["jazoest"] = self.jazoest
-        
+
+        if self.captured_variables_template:
+            variables = json.loads(json.dumps(self.captured_variables_template))
+            for key in variables:
+                key_lower = key.lower()
+                if "forwardcursor" in key_lower or key == "forwardCursor":
+                    variables[key] = cursor or ""
+                elif key == "cursor":
+                    variables[key] = cursor or ""
+                elif "backwardcursor" in key_lower or key == "backwardCursor":
+                    variables[key] = ""
+                elif key == "first":
+                    variables[key] = ADS_PER_PAGE
+                elif key == "queryString":
+                    variables[key] = keyword
+                elif key == "q":
+                    variables[key] = keyword
+        else:
+            variables = {
+                "queryString": keyword,
+                "country": "US",
+                "activeStatus": "ACTIVE",
+                "adType": "ALL",
+                "mediaType": "ALL",
+                "first": ADS_PER_PAGE,
+                "forwardCursor": cursor or "",
+            }
+
+        doc_id = self.captured_doc_id or "25464068859919530"
+
+        if self.captured_form_fields:
+            form_data = dict(self.captured_form_fields)
+            form_data["fb_dtsg"] = self.fb_dtsg
+            form_data["lsd"] = self.lsd
+            form_data["doc_id"] = doc_id
+            form_data["variables"] = json.dumps(variables)
+            if self.jazoest:
+                form_data["jazoest"] = self.jazoest
+        else:
+            form_data = {
+                "fb_dtsg": self.fb_dtsg,
+                "lsd": self.lsd,
+                "fb_api_req_friendly_name": "AdLibrarySearchPaginationQuery",
+                "doc_id": doc_id,
+                "variables": json.dumps(variables),
+            }
+            if self.jazoest:
+                form_data["jazoest"] = self.jazoest
+
         headers = {
             "Content-Type": "application/x-www-form-urlencoded",
-            "X-FB-Friendly-Name": "AdLibrarySearchPaginationQuery",
+            "X-FB-Friendly-Name": form_data.get("fb_api_req_friendly_name", "AdLibrarySearchPaginationQuery"),
             "X-FB-LSD": self.lsd or "",
         }
-        
+
         for attempt in range(MAX_RETRIES):
             try:
                 time.sleep(RATE_LIMIT_DELAY)
-                
+
                 response = self.http_client.post(
-                    GRAPHQL_URL,
-                    data=form_data,
-                    headers=headers
+                    GRAPHQL_URL, data=form_data, headers=headers
                 )
-                
+
                 if response.status_code == 429:
-                    wait = RETRY_DELAY * (2 ** attempt)
-                    logger.warning(f"⏳ Rate limited, waiting {wait}s...")
+                    wait = RETRY_DELAY * (2**attempt)
+                    logger.warning(f"Rate limited, waiting {wait}s...")
                     time.sleep(wait)
                     continue
-                
+
                 if response.status_code >= 500:
-                    wait = RETRY_DELAY * (2 ** attempt)
-                    logger.warning(f"⏳ Server error {response.status_code}, waiting {wait}s...")
+                    wait = RETRY_DELAY * (2**attempt)
+                    logger.warning(
+                        f"Server error {response.status_code}, waiting {wait}s..."
+                    )
                     time.sleep(wait)
                     continue
-                
+
                 if response.status_code == 403:
-                    logger.warning("⚠️ Got 403 - tokens may have expired, need re-bootstrap")
-                    return {"ads": [], "next_cursor": None, "error": "token_expired"}
-                
+                    logger.warning(
+                        "Got 403 - tokens may have expired, need re-bootstrap"
+                    )
+                    return {
+                        "ads": [],
+                        "next_cursor": None,
+                        "error": "token_expired",
+                    }
+
                 if response.status_code != 200:
-                    return {"ads": [], "next_cursor": None, "error": f"HTTP {response.status_code}"}
-                
-                # Parse response - handle encoding issues
+                    return {
+                        "ads": [],
+                        "next_cursor": None,
+                        "error": f"HTTP {response.status_code}",
+                    }
+
                 try:
                     data = response.json()
                 except Exception:
-                    # Try to decode manually if auto-decode fails
                     import gzip
                     import zlib
+
                     try:
                         content = gzip.decompress(response.content)
-                        data = json.loads(content.decode('utf-8'))
+                        data = json.loads(content.decode("utf-8"))
                     except:
                         try:
-                            content = zlib.decompress(response.content, 16 + zlib.MAX_WBITS)
-                            data = json.loads(content.decode('utf-8'))
+                            content = zlib.decompress(
+                                response.content, 16 + zlib.MAX_WBITS
+                            )
+                            data = json.loads(content.decode("utf-8"))
                         except:
-                            # Last resort: try raw content
-                            data = json.loads(response.content.decode('utf-8', errors='ignore'))
-                
-                # Check for errors in response
+                            data = json.loads(
+                                response.content.decode("utf-8", errors="ignore")
+                            )
+
                 if "errors" in data:
-                    errors = data['errors']
-                    # Check if it's a rate limit error
-                    is_rate_limit = any(e.get('code') == 1675004 for e in errors)
+                    errors = data["errors"]
+                    is_rate_limit = any(
+                        e.get("code") == 1675004 for e in errors
+                    )
                     if is_rate_limit:
-                        wait = RETRY_DELAY * (2 ** attempt)
-                        logger.warning(f"⏳ Rate limited, waiting {wait}s before retry...")
+                        wait = RETRY_DELAY * (2**attempt)
+                        logger.warning(
+                            f"Rate limited (GraphQL), waiting {wait}s before retry..."
+                        )
                         time.sleep(wait)
                         continue
-                    logger.error(f"GraphQL errors: {errors}")
-                    return {"ads": [], "next_cursor": None, "error": "graphql_error"}
-                
-                # Navigate to ads
-                search_results = data.get("data", {}).get("ad_library_main", {}).get("search_results_connection", {})
+
+                    logger.error(f"GraphQL errors: {json.dumps(errors[:2], indent=2)}")
+
+                    if data.get("data"):
+                        logger.info("Response has data despite errors, trying to parse...")
+                    else:
+                        OUTPUT_DIR.mkdir(exist_ok=True)
+                        debug_file = OUTPUT_DIR / f"debug_graphql_error_{attempt}.json"
+                        with open(debug_file, "w") as f:
+                            json.dump({"sent_variables": variables, "sent_doc_id": doc_id, "response": data}, f, indent=2)
+                        logger.info(f"Saved error debug to {debug_file}")
+                        return {
+                            "ads": [],
+                            "next_cursor": None,
+                            "error": "graphql_error",
+                        }
+
+                search_results = (
+                    data.get("data", {})
+                    .get("ad_library_main", {})
+                    .get("search_results_connection", {})
+                )
+
+                if not search_results:
+                    possible_paths = [
+                        data.get("data", {}).get("ad_library_main", {}),
+                        data.get("data", {}),
+                    ]
+                    for path_data in possible_paths:
+                        if isinstance(path_data, dict):
+                            for key, val in path_data.items():
+                                if isinstance(val, dict) and "edges" in val:
+                                    search_results = val
+                                    logger.info(f"Found results at alternate path: {key}")
+                                    break
+                        if search_results:
+                            break
+
                 edges = search_results.get("edges", [])
                 page_info = search_results.get("page_info", {})
-                
+
                 ads = []
                 for edge in edges:
                     node = edge.get("node", {})
                     collated_results = node.get("collated_results", [])
-                    
-                    for ad in collated_results:
-                        ads.append({
-                            "ad_archive_id": ad.get("ad_archive_id"),
-                            "page_name": ad.get("page_name"),
-                            "page_id": ad.get("page_id"),
-                            "start_date": ad.get("start_date"),
-                            "end_date": ad.get("end_date"),
-                            "is_active": ad.get("is_active"),
-                            "snapshot": ad
-                        })
-                
+
+                    if not collated_results:
+                        ads.append(
+                            {
+                                "ad_archive_id": node.get("ad_archive_id"),
+                                "page_name": node.get("page_name"),
+                                "page_id": node.get("page_id"),
+                                "start_date": node.get("start_date"),
+                                "end_date": node.get("end_date"),
+                                "is_active": node.get("is_active"),
+                                "snapshot": node,
+                            }
+                        )
+                    else:
+                        for ad in collated_results:
+                            ads.append(
+                                {
+                                    "ad_archive_id": ad.get("ad_archive_id"),
+                                    "page_name": ad.get("page_name"),
+                                    "page_id": ad.get("page_id"),
+                                    "start_date": ad.get("start_date"),
+                                    "end_date": ad.get("end_date"),
+                                    "is_active": ad.get("is_active"),
+                                    "snapshot": ad,
+                                }
+                            )
+
                 next_cursor = page_info.get("end_cursor")
                 has_next = page_info.get("has_next_page", False)
-                
-                logger.info(f"📄 HTTP fetch: {len(ads)} ads, has_next={has_next}")
-                
+
+                logger.info(
+                    f"HTTP fetch: {len(ads)} ads, has_next={has_next}"
+                )
+
                 return {
                     "ads": ads,
                     "next_cursor": next_cursor if has_next else None,
-                    "error": None
+                    "error": None,
                 }
-                
+
             except Exception as e:
                 logger.error(f"HTTP fetch error: {e}")
                 if attempt < MAX_RETRIES - 1:
                     time.sleep(RETRY_DELAY)
                     continue
                 return {"ads": [], "next_cursor": None, "error": str(e)}
-        
+
         return {"ads": [], "next_cursor": None, "error": "max_retries"}
-    
-    async def scrape(self, keyword: str, target_count: int = TARGET_ADS) -> List[Dict]:
-        """Main scrape: Playwright bootstrap + HTTP pagination"""
-        logger.info(f"🚀 Hybrid scrape: '{keyword}' (target: {target_count})")
-        
-        # Step 1: Playwright bootstrap
+
+    async def scrape(
+        self, keyword: str, target_count: int = TARGET_ADS
+    ) -> List[Dict]:
+        logger.info(f"Hybrid scrape: '{keyword}' (target: {target_count})")
+
         if not await self.playwright_bootstrap(keyword):
-            logger.error("❌ Bootstrap failed")
+            logger.error("Bootstrap failed")
             return []
-        
-        # Step 2: HTTP pagination
+
         all_ads = []
         cursor = None
         page = 0
-        
+
         while len(all_ads) < target_count:
             page += 1
-            logger.info(f"📖 HTTP page {page}...")
-            
+            logger.info(f"HTTP page {page}...")
+
             result = self.fetch_ads_page(keyword, cursor)
-            
+
             if result.get("error") == "token_expired":
-                logger.warning("🔄 Re-bootstrapping...")
+                logger.warning("Re-bootstrapping...")
                 if await self.playwright_bootstrap(keyword):
                     continue
                 else:
                     break
-            
+
             if result.get("error"):
-                logger.error(f"❌ Error: {result['error']}")
+                logger.error(f"Error: {result['error']}")
                 break
-            
+
             ads = result.get("ads", [])
             if not ads:
-                logger.info("📭 No more ads")
+                logger.info("No more ads")
                 break
-            
+
             all_ads.extend(ads)
-            logger.info(f"📊 Total: {len(all_ads)} ads")
-            
+            logger.info(f"Total: {len(all_ads)} ads")
+
             cursor = result.get("next_cursor")
             if not cursor:
                 break
-        
+
         return all_ads[:target_count]
-    
+
     def close(self):
-        """Cleanup"""
         if self.http_client:
             self.http_client.close()
 
 
-async def run_test(keyword: str = "dropshipping", target: int = TARGET_ADS, proxy: Optional[str] = None):
-    """Run hybrid crawler test"""
+async def run_test(
+    keyword: str = "dropshipping",
+    target: int = TARGET_ADS,
+    proxy: Optional[str] = None,
+):
     OUTPUT_DIR.mkdir(exist_ok=True)
-    
+
     crawler = HybridFacebookCrawler(proxy=proxy)
-    
+
     try:
         start = time.time()
         ads = await crawler.scrape(keyword, target)
         elapsed = time.time() - start
-        
-        # Save results
+
         output_file = OUTPUT_DIR / f"hybrid_ads_{len(ads)}.json"
         with open(output_file, "w") as f:
-            json.dump({
-                "keyword": keyword,
-                "count": len(ads),
-                "elapsed_seconds": round(elapsed, 2),
-                "ads_per_second": round(len(ads) / elapsed, 2) if elapsed > 0 else 0,
-                "method": "hybrid",
-                "ads": ads
-            }, f, indent=2)
-        
-        logger.info(f"💾 Saved {len(ads)} ads to {output_file}")
-        logger.info(f"⏱️ Time: {elapsed:.2f}s ({len(ads)/elapsed:.2f} ads/sec)")
-        
+            json.dump(
+                {
+                    "keyword": keyword,
+                    "count": len(ads),
+                    "elapsed_seconds": round(elapsed, 2),
+                    "ads_per_second": round(len(ads) / elapsed, 2)
+                    if elapsed > 0
+                    else 0,
+                    "method": "hybrid",
+                    "captured_doc_id": crawler.captured_doc_id,
+                    "ads": ads,
+                },
+                f,
+                indent=2,
+            )
+
+        logger.info(f"Saved {len(ads)} ads to {output_file}")
+        logger.info(
+            f"Time: {elapsed:.2f}s ({len(ads)/elapsed:.2f} ads/sec)"
+        )
+
         return ads
-        
+
     finally:
         crawler.close()
 
 
 if __name__ == "__main__":
     import argparse
-    
-    parser = argparse.ArgumentParser(description="Hybrid Facebook Crawler Test")
-    parser.add_argument("--keyword", "-k", default="dropshipping", help="Keyword")
-    parser.add_argument("--target", "-t", type=int, default=50, help="Target ads")
+
+    parser = argparse.ArgumentParser(
+        description="Hybrid Facebook Crawler Test"
+    )
+    parser.add_argument(
+        "--keyword", "-k", default="dropshipping", help="Keyword"
+    )
+    parser.add_argument(
+        "--target", "-t", type=int, default=50, help="Target ads"
+    )
     parser.add_argument("--proxy", "-p", help="Proxy URL")
-    
+
     args = parser.parse_args()
-    
-    print(f"""
-╔═══════════════════════════════════════════════════════════╗
-║  🔀 HYBRID FACEBOOK CRAWLER TEST                          ║
-║  Playwright Bootstrap + HTTP Pagination                   ║
-║  Keyword: {args.keyword:<45} ║
-║  Target: {args.target} ads                                       ║
-╚═══════════════════════════════════════════════════════════╝
-""")
-    
+
+    print(
+        f"""
+=====================================================
+  HYBRID FACEBOOK CRAWLER TEST
+  Playwright Bootstrap + HTTP Pagination
+  NOW WITH REQUEST INTERCEPTION
+  Keyword: {args.keyword}
+  Target: {args.target} ads
+=====================================================
+"""
+    )
+
     ads = asyncio.run(run_test(args.keyword, args.target, args.proxy))
-    
+
     if ads:
-        print(f"\n✅ SUCCESS: {len(ads)} ads collected")
+        print(f"\nSUCCESS: {len(ads)} ads collected")
         print("\nSample ad:")
         sample = ads[0]
         print(f"  - ad_archive_id: {sample.get('ad_archive_id')}")
         print(f"  - page_name: {sample.get('page_name')}")
         print(f"  - start_date: {sample.get('start_date')}")
     else:
-        print("\n❌ FAILED: No ads collected")
+        print("\nFAILED: No ads collected")
+        print("Check out/debug_graphql_error_0.json for details")
