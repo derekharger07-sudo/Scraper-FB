@@ -496,6 +496,11 @@ class HybridFacebookCrawler:
             if url:
                 videos.append(url)
 
+        # Extract price (look for common patterns like $9.99 or Rs 100)
+        price_text = inner.get("link_description", "") + " " + inner.get("title", "") + " " + body_text
+        price_match = re.search(r'([$€£¥]|Rs\.?|USD|EUR)\s?(\d+([.,]\d{1,2})?)', price_text)
+        price = price_match.group(0) if price_match else None
+
         return {
             "ad_archive_id": ad.get("ad_archive_id"),
             "page_name": ad.get("page_name"),
@@ -510,6 +515,7 @@ class HybridFacebookCrawler:
             "body_text": body_text,
             "image_urls": images,
             "video_urls": videos,
+            "price": price,
             "page_like_count": inner.get("page_like_count"),
             "page_profile_picture_url": inner.get("page_profile_picture_url"),
             "raw_snapshot": snapshot # Keep original just in case

@@ -1,0 +1,55 @@
+"ad_archive_id": "2180856342282827",
+      "page_name": "Ang\u00ea",
+      "page_id": "144719459286954",
+      "start_date": 1719298800,
+      "end_date": 1761634800,
+      "is_active": true,
+      "snapshot": {
+        "ad_archive_id": "2180856342282827",
+        "collation_count": 1,
+        "collation_id": "991502712513534",
+        "page_id": "144719459286954",
+        "snapshot": {
+          "branded_content": null,
+          "page_id": "144719459286954",
+          "page_is_deleted": false,
+          "page_profile_uri": "https://www.facebook.com/useange/",
+          "root_reshared_post": null,
+          "byline": null,
+          "disclaimer_label": null,
+          "page_name": "Ang\u00ea",
+          "page_profile_picture_url": "https://scontent.fyzd1-3.fna.fbcdn.net/v/t39.35426-6/449210049_479873664428547_7743336275639724056_n.jpg?stp=dst-jpg_s60x60_tt6&_nc_cat=101&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=LUpIgzeA1E4Q7kNvwHnGk0a&_nc_oc=AdnS8-D9lvY-zIRQ7frRaVYL9DJmJIwgHAlMXvFYovfiX1xDa-nUZv8XQmz-elYSe8E&_nc_zt=14&_nc_ht=scontent.fyzd1-3.fna&_nc_gid=FPGW_FP4AhbcXYUC33JLbA&oh=00_Afvub6xXvNpj8Ug48UqG7mY5rd5AJ8rFJ7jekttXPZLyhQ&oe=6999649B",
+          "event": null,
+          "caption": "useange.com.br",
+          "cta_text": "Shop now",
+          "cards": [],
+          "body": {
+            "text": "Que tal come\u00e7ar a semana com este look queridinho da Athletica, escolhido pela maravilhosa @pallomaolii ?\n\nAcesse nosso site e confira!"
+          },
+          "cta_type": "SHOP_NOW",
+          "display_format": "IMAGE",
+          "link_description": "Aproveite agora mesmo toda a linha de Roupas e Acess\u00f3rios Fitness Feminino. As melhores condi\u00e7\u00f5es e pre\u00e7os da Internet, com a qualidade Ang\u00ea Moda Fitness. Clique e confira todos os nossos produtos com pre\u00e7os de atacado. Fique por dentro das \u00faltimas tend\u00eancias da Moda Fitness!",
+          "link_url": "https://www.useange.com.br/search?o=1",
+          "images": [
+            {
+              "image_crops": [],
+              "original_image_url": "https://scontent.fyzd1-2.fna.fbcdn.net/v/t39.35426-6/449226270_819001280186743_6663932614251126232_n.jpg?_nc_cat=111&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=TKthTtw8zcwQ7kNvwE1nvv9&_nc_oc=AdnL0CAwV9XJ3Hic6Q7_ipZgtY2tFcCl4WTirG-iugHwrccm4wR_-soqxTWg9biW4cs&_nc_zt=14&_nc_ht=scontent.fyzd1-2.fna&_nc_gid=FPGW_FP4AhbcXYUC33JLbA&oh=00_AfvMVyEg8Wz_mZUL_pbGLgLq_-Yx4P_HsjD4bLTgwb1N-Q&oe=699987C6",
+              "resized_image_url": "https://scontent.fyzd1-3.fna.fbcdn.net/v/t39.35426-6/449242987_1001430414905173_7211506964866433230_n.jpg?stp=dst-jpg_s600x600_tt6&_nc_cat=101&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=-uq_s4LEMGYQ7kNvwF7-4kB&_nc_oc=Adl4etrJBXfZ8oTSxKhjRYhDrE1ydR3M7ktEhO_xhDrgYIYMBNFA0G0OnRtS-w_TyNE&_nc_zt=14&_nc_ht=scontent.fyzd1-3.fna&_nc_gid=FPGW_FP4AhbcXYUC33JLbA&oh=00_AftJ3f8Tq10SoSBouiufO-K5jynUGRkv833Gs-zS608BNw&oe=6999851F",
+              "watermarked_resized_image_url": ""
+            }
+          ],
+          "page_categories": [
+            "Website"
+          ],
+          "page_like_count": 227927,
+          "title": "Roupas Fitness Femininas e Acess\u00f3rios | Ang\u00ea Moda Fitness",
+          "videos": [],
+          "is_reshared": false,
+          "extra_links": [],
+          "extra_texts": [],
+          "extra_images": [],
+          "extra_videos": [],
+          "country_iso_code": null,
+          "brazil_tax_id": null,
+          "additional_info": null,
+          "ec_certificates": []
