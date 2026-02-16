@@ -1,0 +1,24 @@
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:~/fb-ad-scraper$ python3 test_hybrid_crawler.py --keyword "fitness" --target 100 --proxy "http://guqsjgis:6jf4za96znf8@82.23.103.107:7834"
+
+╔═══════════════════════════════════════════════════════════╗
+║  🔀 HYBRID FACEBOOK CRAWLER TEST                          ║
+║  Playwright Bootstrap + HTTP Pagination                   ║
+║  Keyword: fitness                                       ║
+║  Target: 100 ads                                       ║
+╚═══════════════════════════════════════════════════════════╝
+
+INFO:__main__:🚀 Hybrid scrape: 'fitness' (target: 100)
+INFO:__main__:🌐 Playwright Bootstrap: 'fitness'
+INFO:__main__:📄 Loading Ad Library page...
+INFO:__main__:🍪 Got 3 cookies
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdSRFZEUhhPBnZK2j2ZK..., lsd=AdSRFZEUhh...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:📖 HTTP page 1...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [{'message': 'A server error missing_required_variable_value occured. Check server logs for details.', 'severity': 'WARNING'}, {'message': 'A server error missing_required_variable_value occured. Check server logs for details.', 'severity': 'WARNING'}, {'message': 'A server error noncoercible_argument_value occured. Check server logs for details.', 'severity': 'CRITICAL', 'code': 1675012, 'api_error_code': None, 'summary': "Your Request Couldn't be Processed", 'description': 'There was a problem with this request. Try again later.', 'description_html': None, 'description_raw': 'There was a problem with this request. Try again later.', 'is_silent': False, 'is_transient': False, 'is_not_critical': False, 'requires_reauth': False, 'allow_user_retry': False, 'debug_info': None, 'query_path': None, 'fbtrace_id': 'HYMqyZlQmlr', 'www_request_id': 'Ays5vNCw1DEK7LB8iY5hJd6', 'path': ['ad_library_main', 'search_results_connection']}]
+ERROR:__main__:❌ Error: graphql_error
+INFO:__main__:💾 Saved 0 ads to /home/user/fb-ad-scraper/out/hybrid_ads_0.json
+INFO:__main__:⏱️ Time: 18.70s (0.00 ads/sec)
+
+❌ FAILED: No ads collected
+(venv) user@81dfd96e-7fd0-4cbb-8

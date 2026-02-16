@@ -201,7 +201,9 @@ class HybridFacebookCrawler:
             "adType": "ALL",
             "mediaType": "ALL",
             "first": ADS_PER_PAGE,
-            "cursor": cursor
+            "cursor": cursor,
+            "forwardCursor": cursor,  # Add both possible cursor names
+            "search_type": "keyword_unordered" # Required by some versions
         }
         
         # Build form data
