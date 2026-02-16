@@ -65,7 +65,7 @@ class HybridFacebookCrawler:
         self.captured_form_fields = {}
 
     async def playwright_bootstrap(self, keyword: str) -> bool:
-        logger.info(f"Playwright Bootstrap: '{keyword}'")
+        logger.info(f"🌐 Playwright Bootstrap: '{keyword}'")
 
         url = f"https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&media_type=all&q={keyword}&search_type=keyword_unordered"
 
@@ -97,7 +97,7 @@ class HybridFacebookCrawler:
                             "full_form_body": full_form,
                             "raw_post_data": post_data,
                         })
-                        logger.info(f"CAPTURED GraphQL: {fb_friendly} doc_id={doc_id}")
+                        logger.info(f"🛰️ CAPTURED GraphQL: {fb_friendly} doc_id={doc_id}")
                         logger.info(f"  Variables keys: {list(variables.keys())}")
                         logger.info(f"  Form field count: {len(full_form)}")
                 except Exception as e:
@@ -146,7 +146,7 @@ class HybridFacebookCrawler:
                 self.cookie_header = "; ".join(
                     [f"{c['name']}={c['value']}" for c in cookies]
                 )
-                logger.info(f"Got {len(cookies)} cookies")
+                logger.info(f"🍪 Got {len(cookies)} cookies")
 
                 html = await page.content()
 
@@ -203,10 +203,10 @@ class HybridFacebookCrawler:
 
                 if self.fb_dtsg and self.lsd:
                     logger.info(
-                        f"Bootstrap success! fb_dtsg={self.fb_dtsg[:20]}..., lsd={self.lsd[:10]}..."
+                        f"✅ Bootstrap success! fb_dtsg={self.fb_dtsg[:20]}..., lsd={self.lsd[:10]}..."
                     )
                     logger.info(
-                        f"Waiting {POST_BOOTSTRAP_DELAY}s before API calls..."
+                        f"⏳ Waiting {POST_BOOTSTRAP_DELAY}s before API calls..."
                     )
                     await asyncio.sleep(POST_BOOTSTRAP_DELAY)
                     return True
@@ -453,7 +453,7 @@ class HybridFacebookCrawler:
                 has_next = page_info.get("has_next_page", False)
 
                 logger.info(
-                    f"HTTP fetch: {len(ads)} ads, has_next={has_next}"
+                    f"📄 HTTP fetch: {len(ads)} ads, has_next={has_next}"
                 )
 
                 return {
@@ -474,10 +474,10 @@ class HybridFacebookCrawler:
     async def scrape(
         self, keyword: str, target_count: int = TARGET_ADS
     ) -> List[Dict]:
-        logger.info(f"Hybrid scrape: '{keyword}' (target: {target_count})")
+        logger.info(f"🚀 Hybrid scrape: '{keyword}' (target: {target_count})")
 
         if not await self.playwright_bootstrap(keyword):
-            logger.error("Bootstrap failed")
+            logger.error("❌ Bootstrap failed")
             return []
 
         all_ads = []
@@ -486,28 +486,28 @@ class HybridFacebookCrawler:
 
         while len(all_ads) < target_count:
             page += 1
-            logger.info(f"HTTP page {page}...")
+            logger.info(f"📖 HTTP page {page}...")
 
             result = self.fetch_ads_page(keyword, cursor)
 
             if result.get("error") == "token_expired":
-                logger.warning("Re-bootstrapping...")
+                logger.warning("🔄 Re-bootstrapping...")
                 if await self.playwright_bootstrap(keyword):
                     continue
                 else:
                     break
 
             if result.get("error"):
-                logger.error(f"Error: {result['error']}")
+                logger.error(f"❌ Error: {result['error']}")
                 break
 
             ads = result.get("ads", [])
             if not ads:
-                logger.info("No more ads")
+                logger.info("📭 No more ads")
                 break
 
             all_ads.extend(ads)
-            logger.info(f"Total: {len(all_ads)} ads")
+            logger.info(f"📊 Total: {len(all_ads)} ads")
 
             cursor = result.get("next_cursor")
             if not cursor:
@@ -552,9 +552,9 @@ async def run_test(
                 indent=2,
             )
 
-        logger.info(f"Saved {len(ads)} ads to {output_file}")
+        logger.info(f"💾 Saved {len(ads)} ads to {output_file}")
         logger.info(
-            f"Time: {elapsed:.2f}s ({len(ads)/elapsed:.2f} ads/sec)"
+            f"⏱️ Time: {elapsed:.2f}s ({len(ads)/elapsed:.2f} ads/sec)"
         )
 
         return ads
