@@ -506,12 +506,16 @@ class HybridFacebookCrawler:
         price_match = re.search(r'([$€£¥]|Rs\.?|USD|EUR)\s?(\d+([.,]\d{1,2})?)', price_text)
         price = price_match.group(0) if price_match else None
 
+        # Extract duplicate count (collation_count)
+        collation_count = snapshot.get("collation_count", 1)
+
         return {
             "ad_archive_id": ad.get("ad_archive_id"),
             "page_name": ad.get("page_name"),
             "page_id": ad.get("page_id"),
             "start_date": ad.get("start_date"),
             "is_active": ad.get("is_active"),
+            "collation_count": collation_count,
             "cta_text": inner.get("cta_text"),
             "cta_type": inner.get("cta_type"),
             "link_url": inner.get("link_url"),
