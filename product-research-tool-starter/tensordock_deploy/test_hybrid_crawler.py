@@ -165,15 +165,24 @@ class HybridFacebookCrawler:
         return match.group(1) if match else None
     
     def _create_http_client(self) -> httpx.Client:
-        """Create HTTP client with browser cookies"""
+        """Create HTTP client with browser cookies and proxy support"""
         headers = {
             **BASE_HEADERS,
             "User-Agent": self.user_agent or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
             "Cookie": self.cookie_header,
         }
         
+        # Configure proxy for httpx if available
+        proxies = None
+        if self.proxy:
+            proxies = {
+                "http://": self.proxy,
+                "https://": self.proxy,
+            }
+        
         return httpx.Client(
             headers=headers,
+            proxies=proxies,
             timeout=30.0,
             follow_redirects=True
         )
