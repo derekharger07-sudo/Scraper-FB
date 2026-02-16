@@ -205,7 +205,9 @@ class HybridFacebookCrawler:
             "forwardCursor": cursor,
             "search_type": "keyword_unordered",
             "ad_type": "all",
-            "q": keyword
+            "q": keyword,
+            "view_all_id": None,
+            "collated_results_offset": 0
         }
         
         # Build form data
