@@ -28,6 +28,8 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+import random
+
 TARGET_ADS = 50
 ADS_PER_PAGE = 30
 MAX_RETRIES = 5
@@ -49,10 +51,17 @@ BASE_HEADERS = {
     "Sec-Fetch-Site": "same-origin",
 }
 
+def load_proxies() -> List[str]:
+    proxy_file = Path(__file__).parent / "proxies.txt"
+    if not proxy_file.exists():
+        return []
+    with open(proxy_file, "r") as f:
+        return [line.strip() for line in f if line.strip()]
 
 class HybridFacebookCrawler:
     def __init__(self, proxy: Optional[str] = None):
-        self.proxy = proxy
+        self.all_proxies = load_proxies()
+        self.proxy = proxy or (random.choice(self.all_proxies) if self.all_proxies else None)
         self.cookies = {}
         self.cookie_header = ""
         self.fb_dtsg = None
@@ -628,13 +637,14 @@ async def run_test(
     OUTPUT_DIR.mkdir(exist_ok=True)
 
     crawler = HybridFacebookCrawler(proxy=proxy)
+    logger.info(f"🛰️ Using proxy: {crawler.proxy}")
 
     try:
         start = time.time()
         ads = await crawler.scrape(keyword, target)
         elapsed = time.time() - start
 
-        output_file = OUTPUT_DIR / f"hybrid_ads_{len(ads)}.json"
+        output_file = OUTPUT_DIR / f"hybrid_ads_{len(ads)}_{int(time.time())}.json"
         with open(output_file, "w") as f:
             json.dump(
                 {
@@ -645,6 +655,7 @@ async def run_test(
                     if elapsed > 0
                     else 0,
                     "method": "hybrid",
+                    "proxy": crawler.proxy,
                     "captured_doc_id": crawler.captured_doc_id,
                     "ads": ads,
                 },
@@ -662,6 +673,17 @@ async def run_test(
     finally:
         crawler.close()
 
+async def run_parallel_tasks(keywords: List[str], target_per_keyword: int, max_concurrent: int = 3):
+    """Runs multiple scrapers in parallel with different keywords and rotating proxies."""
+    semaphore = asyncio.Semaphore(max_concurrent)
+    
+    async def limited_task(kw):
+        async with semaphore:
+            return await run_test(keyword=kw, target=target_per_keyword)
+            
+    tasks = [limited_task(kw) for kw in keywords]
+    results = await asyncio.gather(*tasks)
+    return results
 
 if __name__ == "__main__":
     import argparse
@@ -670,36 +692,36 @@ if __name__ == "__main__":
         description="Hybrid Facebook Crawler Test"
     )
     parser.add_argument(
-        "--keyword", "-k", default="dropshipping", help="Keyword"
+        "--keywords", "-k", help="Comma-separated keywords (e.g. 'dropshipping,fitness')"
     )
     parser.add_argument(
-        "--target", "-t", type=int, default=50, help="Target ads"
+        "--keyword", help="Single keyword (legacy support)"
     )
-    parser.add_argument("--proxy", "-p", help="Proxy URL")
+    parser.add_argument(
+        "--target", "-t", type=int, default=50, help="Target ads per keyword"
+    )
+    parser.add_argument("--proxy", "-p", help="Manual proxy URL (overrides rotation)")
+    parser.add_argument("--workers", "-w", type=int, default=3, help="Concurrent workers")
 
     args = parser.parse_args()
+    
+    keyword_list = []
+    if args.keywords:
+        keyword_list = [k.strip() for k in args.keywords.split(",")]
+    elif args.keyword:
+        keyword_list = [args.keyword]
+    else:
+        keyword_list = ["dropshipping"]
 
     print(
         f"""
 =====================================================
-  HYBRID FACEBOOK CRAWLER TEST
-  Playwright Bootstrap + HTTP Pagination
-  NOW WITH REQUEST INTERCEPTION
-  Keyword: {args.keyword}
-  Target: {args.target} ads
+  HYBRID FACEBOOK CRAWLER - MULTI-WORKER
+  Keywords: {keyword_list}
+  Workers: {args.workers}
+  Target: {args.target} ads per keyword
 =====================================================
 """
     )
 
-    ads = asyncio.run(run_test(args.keyword, args.target, args.proxy))
-
-    if ads:
-        print(f"\nSUCCESS: {len(ads)} ads collected")
-        print("\nSample ad:")
-        sample = ads[0]
-        print(f"  - ad_archive_id: {sample.get('ad_archive_id')}")
-        print(f"  - page_name: {sample.get('page_name')}")
-        print(f"  - start_date: {sample.get('start_date')}")
-    else:
-        print("\nFAILED: No ads collected")
-        print("Check out/debug_graphql_error_0.json for details")
+    asyncio.run(run_parallel_tasks(keyword_list, args.target, args.workers))
