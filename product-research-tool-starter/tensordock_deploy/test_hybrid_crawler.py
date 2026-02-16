@@ -571,57 +571,43 @@ class HybridFacebookCrawler:
                     all_ads.append(clean_ad)
                     seen_ad_ids.add(ad_id)
                     
-                    # Track page_id for deep scraping
+                    # Track page_id for immediate deep scraping
                     p_id = ad.get("page_id")
                     if p_id and p_id not in seen_page_ids:
                         seen_page_ids.add(p_id)
+                        
+                        # IMMEDIATE DEEP SCRAPE for this advertiser
+                        logger.info(f"🕵️ Page ID {p_id} found. Scraping all ads for this advertiser immediately...")
+                        deep_cursor = None
+                        deep_page = 0
+                        while deep_page < 3:  # Keep it reasonable per advertiser
+                            deep_page += 1
+                            deep_result = self.fetch_ads_page(keyword="", cursor=deep_cursor, page_id=p_id)
+                            if deep_result.get("error"): break
+                            
+                            deep_ads = deep_result.get("ads", [])
+                            if not deep_ads: break
+                            
+                            new_count = 0
+                            for d_ad in deep_ads:
+                                d_id = d_ad.get("ad_archive_id")
+                                if d_id and d_id not in seen_ad_ids:
+                                    all_ads.append(self._parse_ad_snapshot(d_ad))
+                                    seen_ad_ids.add(d_id)
+                                    new_count += 1
+                            
+                            logger.info(f"  ✨ Found {new_count} new ads for advertiser {p_id}")
+                            deep_cursor = deep_result.get("next_cursor")
+                            if not deep_cursor or len(all_ads) >= target_count: break
 
-            logger.info(f"📊 Total (keyword phase): {len(all_ads)} ads")
-            
-            cursor = result.get("next_cursor")
-            if not cursor:
-                break
-            
-            if len(all_ads) >= target_count:
-                break
-
-        # Step 2: Deep Scraping Phase (Scrape all ads for each identified advertiser)
-        if len(all_ads) < target_count:
-            logger.info(f"🔍 Starting Deep Scraping Phase for {len(seen_page_ids)} advertisers...")
-            
-            for p_id in list(seen_page_ids):
                 if len(all_ads) >= target_count:
                     break
-                
-                logger.info(f"🕵️ Deep scraping advertiser page_id: {p_id}")
-                deep_cursor = None
-                deep_page = 0
-                
-                while deep_page < 5: # Limit per advertiser to avoid loops
-                    deep_page += 1
-                    deep_result = self.fetch_ads_page(keyword="", cursor=deep_cursor, page_id=p_id)
-                    
-                    if deep_result.get("error"):
-                        break
-                        
-                    deep_ads = deep_result.get("ads", [])
-                    if not deep_ads:
-                        break
-                        
-                    new_count = 0
-                    for ad in deep_ads:
-                        ad_id = ad.get("ad_archive_id")
-                        if ad_id and ad_id not in seen_ad_ids:
-                            clean_ad = self._parse_ad_snapshot(ad)
-                            all_ads.append(clean_ad)
-                            seen_ad_ids.add(ad_id)
-                            new_count += 1
-                    
-                    logger.info(f"  ✨ Found {new_count} new ads for advertiser {p_id}")
-                    
-                    deep_cursor = deep_result.get("next_cursor")
-                    if not deep_cursor or len(all_ads) >= target_count:
-                        break
+
+            logger.info(f"📊 Total collected so far: {len(all_ads)} ads")
+            
+            cursor = result.get("next_cursor")
+            if not cursor or len(all_ads) >= target_count:
+                break
 
         return all_ads[:target_count]
 
