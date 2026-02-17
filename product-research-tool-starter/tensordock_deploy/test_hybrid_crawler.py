@@ -734,38 +734,11 @@ def _count_unique_advertisers(ads: list) -> int:
             page_ids.add(str(pid))
     return len(page_ids)
 
-def _save_ads_to_file(keyword: str, ads: list, elapsed: float, proxy: Optional[str], doc_id: Optional[str], status: str = "complete"):
-    OUTPUT_DIR.mkdir(exist_ok=True)
-    safe_kw = re.sub(r'[^a-zA-Z0-9]', '_', keyword)
-    unique_advertisers = _count_unique_advertisers(ads)
-    output_file = OUTPUT_DIR / f"hybrid_{safe_kw}_{len(ads)}_{int(time.time())}.json"
-    with open(output_file, "w") as f:
-        json.dump(
-            {
-                "keyword": keyword,
-                "status": status,
-                "count": len(ads),
-                "unique_advertisers": unique_advertisers,
-                "elapsed_seconds": round(elapsed, 2),
-                "ads_per_second": round(len(ads) / elapsed, 2) if elapsed > 0 else 0,
-                "method": "hybrid",
-                "proxy": proxy,
-                "captured_doc_id": doc_id,
-                "ads": ads,
-            },
-            f,
-            indent=2,
-        )
-    logger.info(f"💾 [{keyword}] Saved {len(ads)} ads ({unique_advertisers} advertisers) to {output_file}")
-    return output_file
-
 async def run_test(
     keyword: str = "dropshipping",
     target: int = TARGET_ADS,
     proxy: Optional[str] = None,
 ):
-    OUTPUT_DIR.mkdir(exist_ok=True)
-
     crawler = HybridFacebookCrawler(proxy=proxy)
     logger.info(f"🛰️ [{keyword}] Using proxy: {crawler.proxy}")
 
@@ -773,20 +746,16 @@ async def run_test(
     try:
         ads = await crawler.scrape(keyword, target)
         elapsed = time.time() - start
-
-        _save_ads_to_file(keyword, ads, elapsed, crawler.proxy, crawler.captured_doc_id, "complete")
         rate = len(ads) / elapsed if elapsed > 0 else 0
-        logger.info(f"⏱️ [{keyword}] Time: {elapsed:.2f}s ({rate:.2f} ads/sec)")
-
+        logger.info(f"⏱️ [{keyword}] Done: {len(ads)} ads in {elapsed:.2f}s ({rate:.2f} ads/sec)")
         return ads
 
     except Exception as e:
         elapsed = time.time() - start
-        logger.error(f"❌ [{keyword}] Worker crashed: {e}")
+        logger.error(f"❌ [{keyword}] Worker crashed after {elapsed:.0f}s: {e}")
         partial = getattr(crawler, '_partial_ads', [])
         if partial:
-            _save_ads_to_file(keyword, partial, elapsed, crawler.proxy, crawler.captured_doc_id, "partial_crash")
-            logger.info(f"🔄 [{keyword}] Saved {len(partial)} partial ads before crash")
+            logger.info(f"🔄 [{keyword}] Recovered {len(partial)} partial ads before crash")
         return partial or []
 
     finally:
@@ -816,24 +785,51 @@ async def run_parallel_tasks(keywords: List[str], target_per_keyword: int, max_c
     
     total_ads = 0
     total_advertisers = 0
+    all_ads_combined = []
+    keyword_summaries = []
+    
+    for kw, result in zip(keywords, results):
+        if isinstance(result, BaseException):
+            keyword_summaries.append({"keyword": kw, "status": "failed", "count": 0, "unique_advertisers": 0, "error": str(result)})
+        elif isinstance(result, list) and len(result) > 0:
+            advertisers = _count_unique_advertisers(result)
+            total_ads += len(result)
+            total_advertisers += advertisers
+            all_ads_combined.extend(result)
+            keyword_summaries.append({"keyword": kw, "status": "complete", "count": len(result), "unique_advertisers": advertisers})
+        else:
+            keyword_summaries.append({"keyword": kw, "status": "empty", "count": 0, "unique_advertisers": 0})
+
+    OUTPUT_DIR.mkdir(exist_ok=True)
+    output_file = OUTPUT_DIR / f"hybrid_ads_{total_ads}.json"
+    with open(output_file, "w") as f:
+        json.dump(
+            {
+                "total_ads": total_ads,
+                "total_unique_advertisers": total_advertisers,
+                "keywords": keyword_summaries,
+                "ads": all_ads_combined,
+            },
+            f,
+            indent=2,
+        )
+
     print("\n" + "=" * 60)
     print("  FINAL RESULTS SUMMARY")
     print("=" * 60)
     print(f"  {'Keyword':<20} {'Ads':>8} {'Advertisers':>14}")
     print("  " + "-" * 44)
-    for kw, result in zip(keywords, results):
-        if isinstance(result, BaseException):
-            print(f"  {kw:<20} {'FAILED':>8}  {result}")
-        elif isinstance(result, list) and len(result) > 0:
-            advertisers = _count_unique_advertisers(result)
-            total_ads += len(result)
-            total_advertisers += advertisers
-            avg = len(result) / advertisers if advertisers > 0 else 0
-            print(f"  {kw:<20} {len(result):>8} {advertisers:>14}   ({avg:.1f} ads/advertiser)")
+    for s in keyword_summaries:
+        if s["status"] == "failed":
+            print(f"  {s['keyword']:<20} {'FAILED':>8}  {s.get('error','')}")
+        elif s["count"] > 0:
+            avg = s["count"] / s["unique_advertisers"] if s["unique_advertisers"] > 0 else 0
+            print(f"  {s['keyword']:<20} {s['count']:>8} {s['unique_advertisers']:>14}   ({avg:.1f} ads/advertiser)")
         else:
-            print(f"  {kw:<20} {'0':>8} {'0':>14}")
+            print(f"  {s['keyword']:<20} {'0':>8} {'0':>14}")
     print("  " + "-" * 44)
     print(f"  {'TOTAL':<20} {total_ads:>8} {total_advertisers:>14}")
+    print(f"\n  💾 Saved to: {output_file}")
     print("=" * 60 + "\n")
     
     return results
