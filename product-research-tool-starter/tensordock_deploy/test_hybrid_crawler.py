@@ -61,8 +61,11 @@ def load_proxies() -> List[str]:
 class HybridFacebookCrawler:
     def __init__(self, proxy: Optional[str] = None):
         self.all_proxies = load_proxies()
-        # Rotate proxy: Use the one provided or pick a fresh random one from the list
-        self.proxy = proxy or (random.choice(self.all_proxies) if self.all_proxies else None)
+        # Ensure we pick a proxy from the list if not provided
+        if not proxy and self.all_proxies:
+            proxy = random.choice(self.all_proxies)
+        
+        self.proxy = proxy
         self.cookies = {}
         self.cookie_header = ""
         self.fb_dtsg = None
