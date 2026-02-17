@@ -746,8 +746,8 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
     
+    # Set the global variable BEFORE any logic that uses it
     if args.proxies:
-        global PROXY_FILE_OVERRIDE
         PROXY_FILE_OVERRIDE = args.proxies
     
     keyword_list = []
