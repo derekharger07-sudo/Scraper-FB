@@ -1,14 +1,33 @@
 {
-  "doc_id": "29650582277919185",
+  "doc_id": "25987067537594875",
   "variables": {
+    "activeStatus": "active",
     "adType": "ALL",
-    "country": "US",
-    "searchType": "KEYWORD_UNORDERED",
+    "bylines": [],
+    "collationToken": null,
+    "contentLanguages": [],
+    "countries": [
+      "US"
+    ],
+    "cursor": "AQHSkG64SYtms7JHRwiUE2QQXd5G3Ml7MmcswL71xW1YKIV7lGOPbaMox4wfuHy8NHOX",
+    "excludedIDs": null,
+    "first": 10,
+    "isTargetedCountry": false,
     "location": null,
-    "queryString": "fitness",
+    "mediaType": "all",
+    "multiCountryFilterMode": null,
+    "pageIDs": [],
+    "potentialReachInput": null,
+    "publisherPlatforms": [],
+    "queryString": "jewelry",
+    "regions": null,
+    "searchType": "keyword_unordered",
+    "sessionID": "13f6fd52-ad17-4b53-b337-b721b3924e2b",
+    "sortData": null,
     "source": null,
-    "sessionId": "898f2d64-1043-4244-9d6f-46640c1dd6c2",
-    "viewAllPageId": null
+    "startDate": null,
+    "v": "5bec13",
+    "viewAllPageID": "0"
   },
   "form_fields": [
     "av",
@@ -53,6 +72,68 @@
         "source",
         "sessionId",
         "viewAllPageId"
+      ]
+    },
+    {
+      "friendly_name": "AdLibrarySearchPaginationQuery",
+      "doc_id": "25987067537594875",
+      "var_keys": [
+        "activeStatus",
+        "adType",
+        "bylines",
+        "collationToken",
+        "contentLanguages",
+        "countries",
+        "cursor",
+        "excludedIDs",
+        "first",
+        "isTargetedCountry",
+        "location",
+        "mediaType",
+        "multiCountryFilterMode",
+        "pageIDs",
+        "potentialReachInput",
+        "publisherPlatforms",
+        "queryString",
+        "regions",
+        "searchType",
+        "sessionID",
+        "sortData",
+        "source",
+        "startDate",
+        "v",
+        "viewAllPageID"
+      ]
+    },
+    {
+      "friendly_name": "AdLibrarySearchPaginationQuery",
+      "doc_id": "25987067537594875",
+      "var_keys": [
+        "activeStatus",
+        "adType",
+        "bylines",
+        "collationToken",
+        "contentLanguages",
+        "countries",
+        "cursor",
+        "excludedIDs",
+        "first",
+        "isTargetedCountry",
+        "location",
+        "mediaType",
+        "multiCountryFilterMode",
+        "pageIDs",
+        "potentialReachInput",
+        "publisherPlatforms",
+        "queryString",
+        "regions",
+        "searchType",
+        "sessionID",
+        "sortData",
+        "source",
+        "startDate",
+        "v",
+        "viewAllPageID"
       ]
     }
   ]
