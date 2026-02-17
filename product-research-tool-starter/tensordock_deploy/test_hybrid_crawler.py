@@ -713,7 +713,7 @@ if __name__ == "__main__":
         "--target", "-t", type=int, default=50, help="Target ads per keyword"
     )
     parser.add_argument("--proxy", "-p", help="Manual proxy URL (overrides rotation)")
-    parser.add_argument("--workers", "-w", type=int, default=3, help="Concurrent workers")
+    parser.add_argument("--workers", "-w", type=int, default=5, help="Concurrent workers")
 
     args = parser.parse_args()
     
