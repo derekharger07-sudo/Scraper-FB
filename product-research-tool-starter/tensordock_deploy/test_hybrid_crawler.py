@@ -815,7 +815,7 @@ async def run_parallel_tasks(keywords: List[str], target_per_keyword: int, max_c
             keyword_summaries.append({"keyword": kw, "status": "empty", "count": 0, "unique_advertisers": 0})
 
     OUTPUT_DIR.mkdir(exist_ok=True)
-    output_file = OUTPUT_DIR / f"hybrid_ads_{total_ads}.json"
+    output_file = OUTPUT_DIR / "hybrid_ads_100.json"
     with open(output_file, "w") as f:
         json.dump(
             {
