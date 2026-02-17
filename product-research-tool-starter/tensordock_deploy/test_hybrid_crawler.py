@@ -342,6 +342,8 @@ class HybridFacebookCrawler:
                 variables["viewAllPageID"] = page_id
             if "searchType" in variables:
                 variables["searchType"] = "PAGE"
+            if "queryString" in variables:
+                variables["queryString"] = None
         
         return variables
 
@@ -354,12 +356,18 @@ class HybridFacebookCrawler:
             
             form_data["variables"] = json.dumps(variables)
             form_data["doc_id"] = self.captured_doc_id or form_data.get("doc_id", "25464068859919530")
+            
+            # Use original values for critical session/security fields if not provided
             if self.fb_dtsg:
                 form_data["fb_dtsg"] = self.fb_dtsg
             if self.lsd:
                 form_data["lsd"] = self.lsd
             if self.jazoest:
                 form_data["jazoest"] = self.jazoest
+            
+            # Critical: doc_id must be exactly what we're sending variables for
+            form_data["doc_id"] = self.captured_doc_id
+            
             return form_data
         elif self.captured_form_fields:
             form_data = dict(self.captured_form_fields)
