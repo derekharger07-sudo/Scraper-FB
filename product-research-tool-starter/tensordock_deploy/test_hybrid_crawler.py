@@ -190,10 +190,14 @@ class HybridFacebookCrawler:
                 await page.route("**/*", intercept_graphql)
 
                 logger.info("Loading Ad Library page...")
-                await page.goto(url, wait_until="networkidle", timeout=60000)
+                try:
+                    await page.goto(url, wait_until="networkidle", timeout=90000)
+                except Exception as nav_err:
+                    logger.warning(f"⚠️ Page load slow, continuing anyway: {nav_err}")
 
                 await asyncio.sleep(3)
 
+                logger.info("📜 Scrolling page to trigger GraphQL requests...")
                 await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
                 await asyncio.sleep(3)
 
@@ -722,25 +726,30 @@ async def run_test(
     finally:
         crawler.close()
 
-async def run_parallel_tasks(keywords: List[str], target_per_keyword: int, max_concurrent: int = 3):
+async def run_parallel_tasks(keywords: List[str], target_per_keyword: int, max_concurrent: int = 5):
     """
-    Runs each keyword in its own worker.
+    Runs each keyword in its own worker with staggered launches.
     Each worker picks a fresh proxy from the list upon initialization.
+    Workers launch 3 seconds apart to avoid all hitting Facebook simultaneously.
     """
-    # If the user wants 1 keyword per worker, we set concurrency to the number of keywords
-    # or the specified worker count, whichever is smaller.
     concurrency = min(len(keywords), max_concurrent)
     semaphore = asyncio.Semaphore(concurrency)
     
-    logger.info(f"🚀 Launching {concurrency} workers for {len(keywords)} keywords")
+    logger.info(f"🚀 Launching {concurrency} workers for {len(keywords)} keywords (staggered 3s apart)")
     
-    async def worker_task(kw):
+    async def worker_task(kw, delay):
+        if delay > 0:
+            logger.info(f"⏳ Worker '{kw}' waiting {delay}s before launch...")
+            await asyncio.sleep(delay)
         async with semaphore:
             logger.info(f"👷 Worker started for keyword: '{kw}'")
             return await run_test(keyword=kw, target=target_per_keyword)
-            
-    tasks = [worker_task(kw) for kw in keywords]
+    
+    tasks = [worker_task(kw, i * 3) for i, kw in enumerate(keywords)]
     results = await asyncio.gather(*tasks)
+    
+    total_ads = sum(len(r) for r in results if r)
+    logger.info(f"🏁 ALL WORKERS DONE! Total ads collected: {total_ads}")
     return results
 
 if __name__ == "__main__":

@@ -1,0 +1,363 @@
+
+cd product-research-tool-starter && python3 -m uvicorn app.api.main:app --host 0.0.0.0 --port 5000 --workers 1
+Publish your app
+Primary URL
+You can add your own custom domain after publishing your app.
+python-valorabrandco
+.replit.app
+Available
+Who can access this URL?
+Anyone on the internet with the URL
+Enable feedback widget
+Add a feedback widget to the corner of your published app. Review submissions in your inbox and send to Agent for fixes. Available for web-based apps only.
+
+"Made with Replit" badge
+Display a "Made with Replit" referral badge on your published app, when someone signs up using your referral link, you earn credits. Learn more.
+
+Adjust settings
+Manually configure machine settings, secrets, build commands, ports, and more.
+Enable "Accessible Terminal" in Workspace Settings to use a screen reader with the shell.
+Proxy Setup Guide
+Step 1: Prepare Your Proxy List
+Your proxies should be in this format:
+
+http://username:password@proxy-ip-1:port1
+http://username:password@proxy-ip-2:port2
+http://username:password@proxy-ip-3:port3
+For SOCKS5:
+
+socks5://username:password@proxy-ip:port
+Step 2: Store as Environment Secret
+In Replit, go to Secrets and add:
+
+Key: PROXIES_LIST
+
+Value: (comma-separated list of all 50 proxies)
+
+http://user1:pass1@1.2.3.4:8080,http://user2:pass2@5.6.7.8:8080,http://user3:pass3@9.10.11.12:8080,...
+Step 3: Use in Your Scraper
+Option A: Quick Integration (Facebook API Scraper)
+from config.proxy_manager import init_proxy_manager
+# Initialize proxy manager at startup
+proxy_manager = init_proxy_manager(
+    rotate_every_n_ads=50,      # Rotate after 50 ads
+    rotate_every_n_minutes=5,    # Or after 5 minutes
+    rotate_on_error=True         # Rotate on error
+)
+# In your scraping loop:
+api = FacebookAdAPI()
+response = requests.get(
+    url,
+    params=params,
+    proxies=proxy_manager.get_proxy_dict()  # Use current proxy
+)
+# After scraping each ad:
+proxy_manager.record_ad()
+# On error:
+try:
+    # scraping logic
+except Exception as e:
+    proxy_manager.record_error(str(e))
+Option B: Manual Rotation
+from config.proxy_manager import get_proxy_manager
+manager = get_proxy_manager()
+# Get current proxy
+current = manager.get_current_proxy()
+# Check if should rotate
+if manager.should_rotate()[0]:
+    new_proxy = manager.rotate("Time threshold reached")
+# Get stats
+stats = manager.stats()
+print(f"Using proxy {stats['current_proxy_index']}/{stats['total_proxies']}")
+Rotation Thresholds
+Choose based on your scraping intensity:
+
+Use Case	ADS/Proxy	Time/Proxy
+Light (API only)	500-1000	10 min
+Medium (+ enrichment)	50-100	3-5 min
+Heavy (+ full analysis)	10-20	2-3 min
+Testing
+# Test proxy loading
+python -c "from config.proxy_manager import get_proxy_manager; m = get_proxy_manager(); print(f'Loaded {len(m.proxies)} proxies')"
+Environment Variable Format
+All on ONE line (comma-separated):
+
+PROXIES_LIST=http://user1:pass1@ip1:port1,http://user2:pass2@ip2:port2,http://user3:pass3@ip3:port3,...
+Don't use line breaks or quotes around individual proxies.
+
+Secrets
+SESSION_SECRET
+••••••••
+RAPIDAPI_KEY
+••••••••
+SPYFU_API_KEY
+••••••••
+OPENAI_API_KEY
+••••••••
+DATABASE_URL
+••••••••
+PGDATABASE
+••••••••
+PGHOST
+••••••••
+PGPORT
+••••••••
+PGUSER
+••••••••
+PGPASSWORD
+••••••••
+FACEBOOK_ACCESS_TOKEN
+••••••••
+FACEBOOK_ACCESS_TOKEN_NEW
+••••••••
+SEARCHAPI_KEY
+••••••••
+DATAFORSEO_LOGIN
+••••••••
+DATAFORSEO_PASSWORD
+••••••••
+SCRAPINGBEE_API_KEY
+••••••••
+TENSORDOCK_TOKEN
+••••••••
+GPU_INSTANCE_ID
+••••••••
+AUTHORIZATION_ID
+••••••••
+Access secret
+
+SESSION_SECRET
+import os
+my_secret = os.environ['SESSION_SECRET']
+Configurations
+Configurations are similar to secrets, but should only be used for non-sensitive information. They're useful for having a variable that's different between your published app and when testing on Replit.
+/
+
+No Git provider configured. To push your changes, connect to a provider.
+Commit
+There are no changes to commit.
+tensordock_hybrid_test.tar.gz
+Download this file to view in a local application
+tensordock_deploy.tar.gz
+Download this file to view in a local application
+#!/usr/bin/env python3
+
+    finally:
+        crawler.close()
+
+async def run_parallel_tasks(keywords: List[str], target_per_keyword: int, max_concurrent: int = 3):
+    """
+    Runs each keyword in its own worker.
+    Each worker picks a fresh proxy from the list upon initialization.
+    """
+    # If the user wants 1 keyword per worker, we set concurrency to the number of keywords
+    # or the specified worker count, whichever is smaller.
+    concurrency = min(len(keywords), max_concurrent)
+    semaphore = asyncio.Semaphore(concurrency)
+    
+    logger.info(f"🚀 Launching {concurrency} workers for {len(keywords)} keywords")
+    
+    async def worker_task(kw):
+        async with semaphore:
+            logger.info(f"👷 Worker started for keyword: '{kw}'")
+            return await run_test(keyword=kw, target=target_per_keyword)
+            
+    tasks = [worker_task(kw) for kw in keywords]
+    results = await asyncio.gather(*tasks)
+    return results
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Hybrid Facebook Crawler Test"
+    )
+    parser.add_argument(
+        "--keywords", "-k", help="Comma-separated keywords (e.g. 'dropshipping,fitness')"
+    )
+    parser.add_argument(
+        "--keyword", help="Single keyword (legacy support)"
+    )
+    parser.add_argument(
+        "--target", "-t", type=int, default=50, help="Target ads per keyword"
+    )
+    parser.add_argument("--proxy", "-p", help="Manual proxy URL (overrides rotation)")
+    parser.add_argument("--proxies", help="Path to proxies.txt file")
+    parser.add_argument("--workers", "-w", type=int, default=5, help="Concurrent workers")
+
+    args = parser.parse_args()
+    
+    # Set the global variable BEFORE any logic that uses it
+    if args.proxies:
+        PROXY_FILE_OVERRIDE = args.proxies
+    
+    keyword_list = []
+    if args.keywords:
+        keyword_list = [k.strip() for k in args.keywords.split(",")]
+    elif args.keyword:
+        keyword_list = [args.keyword]
+    else:
+        keyword_list = ["dropshipping"]
+
+    print(
+        f"""
+=====================================================
+  HYBRID FACEBOOK CRAWLER - MULTI-WORKER
+  Keywords: {keyword_list}
+  Workers: {args.workers}
+  Target: {args.target} ads per keyword
+=====================================================
+"""
+    )
+
+    asyncio.run(run_parallel_tasks(keyword_list, args.target, args.workers))
+
+Make scraping process more robust by staggering worker initialization
+how do the workers work? when do proxies rotate? lets make it so each wroker does 1 keyword each
+
+okay your talking 3 workers lets do 5 ey? since we have 10 proxies
+
+so if i just change target to 5000 what will it do? and is it scraping keywords til there are no more on that keyword page?
+
+Great questions! Here is exactly what happens if you set the target to 5,000:
+
+1. What will it do?
+The script will keep going until it hits that number for each keyword.
+
+The Keyword Search: It scrolls and paginates through the "fitness" search results.
+The Deep Scrape multiplier: If it finds an ad from "Nike" while searching for "fitness", and Nike has 500 active ads, the script will immediately scrape all 500 of Nike's ads. This counts toward your 5,000 target.
+Efficiency: This "Deep Scrape" behavior is why the script is so fast—one search result can often yield hundreds of ads.
+2. Does it scrape until the keyword page is empty?
+Yes and No.
+
+The "Yes": It will continue to paginate and request more results from Facebook as long as your target hasn't been reached.
+The "No": If you set the target to 5,000 but Facebook only has 1,200 ads for that specific keyword, the script will gracefully stop once it has exhausted all available results. It won't get stuck in a loop.
+The "Safety Valve":
+If Facebook starts rate-limiting a specific proxy (e.g., you've scraped 2,000 ads on one IP), the script will detect the "empty response" or "error," log the 🛰️ emoji, and the worker will finish its current task.
+
+Pro Tip: If you're going for 5,000+ ads, the 5 workers we set up will be huge. It means you're actually chasing 25,000 ads (5,000 x 5 keywords) simultaneously! 🚀🔥
+
+okay give me the script to type for it to scrape 5000 ads im assuming it just stops once all 5 keywords are exhausted or it reached all 5000
+
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:/fb-ad-scraper$ python3 product-research-tool-starter/tensordock_deploy/test_hybrid_crawler.py --keywords "fitness,jewelry,watches,hiking,yoga" --target 5000 --workers 5
+python3: can't open file '/home/user/fb-ad-scraper/product-research-tool-starter/tensordock_deploy/test_hybrid_crawler.py': [Errno 2] No such file or directory
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:/fb-ad-scraper$
+
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:/fb-ad-scraper$ python3 tensordock_deploy/test_hybrid_crawler.py --keywords "fitness,jewelry,watches,hiking,yoga" --target 5000 --workers 5
+python3: can't open file '/home/user/fb-ad-scraper/tensordock_deploy/test_hybrid_crawler.py': [Errno 2] No such file or directory
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:/fb-ad-scraper$
+
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:/fb-ad-scraper$ cd product-research-tool-starter && python3 tensordock_deploy/test_hybrid_crawler.py --keywords "fitness,jewelry,watches,hiking,yoga" --target 5000 --workers 5
+bash: cd: product-research-tool-starter: No such file or directory
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:/fb-ad-scraper$
+
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:~/fb-ad-scraper$ python test_hybrid_crawler.py --keywords "fitness,jewelry,watches,hiking,yoga" --target 5000 --workers 5
+
+=====================================================
+HYBRID FACEBOOK CRAWLER - MULTI-WORKER
+Keywords: ['fitness', 'jewelry', 'watches', 'hiking', 'yoga']
+Workers: 5
+Target: 5000 ads per keyword
+INFO:main:🚀 Launching 5 workers for 5 keywords
+INFO:main:👷 Worker started for keyword: 'fitness'
+INFO:main:🛰️ Using proxy: None
+INFO:main:🚀 Hybrid scrape: 'fitness' (target: 5000)
+INFO:main:🌐 Playwright Bootstrap: 'fitness'
+INFO:main:👷 Worker started for keyword: 'jewelry'
+INFO:main:🛰️ Using proxy: None
+INFO:main:🚀 Hybrid scrape: 'jewelry' (target: 5000)
+INFO:main:🌐 Playwright Bootstrap: 'jewelry'
+INFO:main:👷 Worker started for keyword: 'watches'
+INFO:main:🛰️ Using proxy: None
+INFO:main:🚀 Hybrid scrape: 'watches' (target: 5000)
+INFO:main:🌐 Playwright Bootstrap: 'watches'
+INFO:main:👷 Worker started for keyword: 'hiking'
+INFO:main:🛰️ Using proxy: None
+INFO:main:🚀 Hybrid scrape: 'hiking' (target: 5000)
+INFO:main:🌐 Playwright Bootstrap: 'hiking'
+INFO:main:👷 Worker started for keyword: 'yoga'
+INFO:main:🛰️ Using proxy: None
+INFO:main:🚀 Hybrid scrape: 'yoga' (target: 5000)
+INFO:main:🌐 Playwright Bootstrap: 'yoga'
+INFO:main:Loading Ad Library page...
+INFO:main:Loading Ad Library page...
+INFO:main:Loading Ad Library page...
+INFO:main:Loading Ad Library page...
+INFO:main:Loading Ad Library page... we got rate limited, the proxies seem to not be working anymore i believe tell me how to fix
+
+Time worked
+2 minutes
+Agent Usage
+$0.02
+python3 product-research-tool-starter/tensordock_deploy/test_hybrid_crawler.py --keywords "fitness,jewelry,watches,hiking,yoga" --target 5000 --workers 5 so this code doesnt owrk and this is the code i have been doing could this be why? python test_hybrid_crawler.py --keywords "fitness,jewelry,watches,hiking,yoga" --target 5000 --workers 5
+
+venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:/fb-ad-scraper$ python3 product-research-tool-starter/tensordock_deploy/test_hybrid_crawler.py --keywords "fitness,jewelry,watches,hiking,yoga" --target 5000 --workers 5
+python3: can't open file '/home/user/fb-ad-scraper/product-research-tool-starter/tensordock_deploy/test_hybrid_crawler.py': [Errno 2] No such file or directory
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:/fb-ad-scraper$ so when i type this one it always shows this
+
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:/fb-ad-scraper$ python3 product-research-tool-starter/tensordock_deploy/test_hybrid_crawler.py --keywords "fitness,jewelry,watches,hiking,yoga" --target 5000 --workers 5
+python3: can't open file '/home/user/fb-ad-scraper/product-research-tool-starter/tensordock_deploy/test_hybrid_crawler.py': [Errno 2] No such file or directory
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:/fb-ad-scraper$
+
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:/fb-ad-scraper$ python3 $(find . -name test_hybrid_crawler.py | grep tensordock_deploy) --keywords "fitness,jewelry,watches,hiking,yoga" --target 5000 --workers 5
+unknown option --keywords
+usage: python3 [option] ... [-c cmd | -m mod | file | -] [arg] ...
+Try `python -h' for more information.
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:/fb-ad-scraper$
+
+okay here is what its doing can you fix this
+
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:/fb-ad-scraper$ python test_hybrid_crawler.py --proxies /path/to/your/proxies.txt --keywords "fitness,jewelry,watches,hiking,yoga" --target 5000 --workers 5
+File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 750
+global PROXY_FILE_OVERRIDE
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: name 'PROXY_FILE_OVERRIDE' is assigned to before global declaration
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:/fb-ad-scraper$ python test_hybrid_crawler.py --keywords "fitness,jewelry,watches,hiking,yoga" --target 5000 --workers 5
+File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 750
+global PROXY_FILE_OVERRIDE
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: name 'PROXY_FILE_OVERRIDE' is assigned to before global declaration
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:~/fb-ad-scraper$
+
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:/fb-ad-scraper$ python3 product-research-tool-starter/tensordock_deploy/test_hybrid_crawler.py --keywords "fitness,jewelry" --target 5000 --workers 5
+python3: can't open file '/home/user/fb-ad-scraper/product-research-tool-starter/tensordock_deploy/test_hybrid_crawler.py': [Errno 2] No such file or directory
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:/fb-ad-scraper$ python3 product-research-tool-starter/tensordock_deploy/test_hybrid_crawler.py --proxies product-research-tool-starter/tensordock_deploy/proxies.txt --keywords "fitness,jewelry" --target 5000 --workers 5
+python3: can't open file '/home/user/fb-ad-scraper/product-research-tool-starter/tensordock_deploy/test_hybrid_crawler.py': [Errno 2] No such file or directory
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:~/fb-ad-scraper$
+
+so we are still getting rate limited, fix this once for all please it was working until we started using 5 workers.
+
+okay here is my question would there every be a way I can like you iknow how there is screenshare could i ever watch the scraper scraper like make it so i can view it at anytime or sinc eits a crawler and not fully chromium it wont work?
+
+Great question! There are actually two parts to your scraper, and one of them can be watched live:
+
+The Playwright Bootstrap Phase (Can be watched!)
+This is the part where a real Chromium browser opens up, loads Facebook's Ad Library, and scrolls the page. This phase does use a full browser, so yes — you could absolutely watch it in real-time if you wanted to.
+
+To do that on your TensorDock machine, you'd need to:
+
+Set up a VNC server (like noVNC or TigerVNC) on the TensorDock pod
+Change the Playwright launch from headless=True to headless=False
+Connect to the VNC viewer in your browser and watch the browser open, load, and scroll
+The HTTP Pagination Phase (Nothing to watch)
+After the bootstrap captures the session tokens, the script switches to pure HTTP requests — no browser involved. This is just data flowing back and forth, so there's nothing visual to see. But the emoji logs (📖, 🕵️, ✨, 📊) are your "live view" of this phase.
+
+Bottom Line:
+If you want a live view, the best approach would be to set up VNC on your TensorDock pod. Then you could watch the Playwright browsers open 5 Facebook tabs simultaneously — it's actually pretty cool to see! But after the initial bootstrap (about 10-15 seconds), the browsers close and it switches to invisible HTTP mode.
+
+Would you like me to set up the script to run in non-headless mode so it's ready for VNC viewing whenever you set that up on TensorDock?
+
+so here is the logs so far. nothing has changed and its been about 7 minutes. shouldnt more logs still be appearingj it seems to have froze
+
+I can see the problem clearly now. All 5 workers are trying to launch 5 Playwright browsers simultaneously, which is extremely resource-heavy and causing some workers to hang/timeout during the bootstrap phase. Notice how only 2-3 workers actually got to "Bootstrap success" while the others got stuck.
+
+Let me fix this by staggering the worker launches so they bootstrap one at a time, then scrape in parallel.
+
+Now let me look at the scrape function to understand the bootstrap flow:
+
+Now I understand the issue completely. The problem is that 5 Playwright browsers launching simultaneously is crushing the machine resources, causing hangs. I need to stagger the bootstraps so only 1 browser runs at a time, then let the HTTP scraping run in parallel.
+
+
+Scroll to latest
+Queue
+so i have a v16 cpu and 64gb ram is this not enough?
