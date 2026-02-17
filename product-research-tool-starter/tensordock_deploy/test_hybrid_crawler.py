@@ -618,6 +618,7 @@ class HybridFacebookCrawler:
             return []
 
         all_ads = []
+        self._partial_ads = all_ads
         seen_ad_ids = set()
         seen_page_ids = set()
         cursor = None
@@ -726,6 +727,29 @@ class HybridFacebookCrawler:
             self.http_client.close()
 
 
+def _save_ads_to_file(keyword: str, ads: list, elapsed: float, proxy: Optional[str], doc_id: Optional[str], status: str = "complete"):
+    OUTPUT_DIR.mkdir(exist_ok=True)
+    safe_kw = re.sub(r'[^a-zA-Z0-9]', '_', keyword)
+    output_file = OUTPUT_DIR / f"hybrid_{safe_kw}_{len(ads)}_{int(time.time())}.json"
+    with open(output_file, "w") as f:
+        json.dump(
+            {
+                "keyword": keyword,
+                "status": status,
+                "count": len(ads),
+                "elapsed_seconds": round(elapsed, 2),
+                "ads_per_second": round(len(ads) / elapsed, 2) if elapsed > 0 else 0,
+                "method": "hybrid",
+                "proxy": proxy,
+                "captured_doc_id": doc_id,
+                "ads": ads,
+            },
+            f,
+            indent=2,
+        )
+    logger.info(f"💾 [{keyword}] Saved {len(ads)} ads to {output_file}")
+    return output_file
+
 async def run_test(
     keyword: str = "dropshipping",
     target: int = TARGET_ADS,
@@ -734,36 +758,27 @@ async def run_test(
     OUTPUT_DIR.mkdir(exist_ok=True)
 
     crawler = HybridFacebookCrawler(proxy=proxy)
-    logger.info(f"🛰️ Using proxy: {crawler.proxy}")
+    logger.info(f"🛰️ [{keyword}] Using proxy: {crawler.proxy}")
 
+    start = time.time()
     try:
-        start = time.time()
         ads = await crawler.scrape(keyword, target)
         elapsed = time.time() - start
 
-        safe_kw = re.sub(r'[^a-zA-Z0-9]', '_', keyword)
-        output_file = OUTPUT_DIR / f"hybrid_{safe_kw}_{len(ads)}_{int(time.time())}.json"
-        with open(output_file, "w") as f:
-            json.dump(
-                {
-                    "keyword": keyword,
-                    "count": len(ads),
-                    "elapsed_seconds": round(elapsed, 2),
-                    "ads_per_second": round(len(ads) / elapsed, 2) if elapsed > 0 else 0,
-                    "method": "hybrid",
-                    "proxy": crawler.proxy,
-                    "captured_doc_id": crawler.captured_doc_id,
-                    "ads": ads,
-                },
-                f,
-                indent=2,
-            )
-
+        _save_ads_to_file(keyword, ads, elapsed, crawler.proxy, crawler.captured_doc_id, "complete")
         rate = len(ads) / elapsed if elapsed > 0 else 0
-        logger.info(f"💾 [{keyword}] Saved {len(ads)} ads to {output_file}")
         logger.info(f"⏱️ [{keyword}] Time: {elapsed:.2f}s ({rate:.2f} ads/sec)")
 
         return ads
+
+    except Exception as e:
+        elapsed = time.time() - start
+        logger.error(f"❌ [{keyword}] Worker crashed: {e}")
+        partial = getattr(crawler, '_partial_ads', [])
+        if partial:
+            _save_ads_to_file(keyword, partial, elapsed, crawler.proxy, crawler.captured_doc_id, "partial_crash")
+            logger.info(f"🔄 [{keyword}] Saved {len(partial)} partial ads before crash")
+        return partial or []
 
     finally:
         crawler.close()
@@ -795,9 +810,9 @@ async def run_parallel_tasks(keywords: List[str], target_per_keyword: int, max_c
     print("  FINAL RESULTS SUMMARY")
     print("=" * 60)
     for kw, result in zip(keywords, results):
-        if isinstance(result, Exception):
+        if isinstance(result, BaseException):
             print(f"  ❌ {kw}: FAILED - {result}")
-        elif result:
+        elif isinstance(result, list) and len(result) > 0:
             total_ads += len(result)
             print(f"  ✅ {kw}: {len(result)} ads")
         else:
