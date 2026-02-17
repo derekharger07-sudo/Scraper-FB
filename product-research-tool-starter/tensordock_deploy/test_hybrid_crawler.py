@@ -738,7 +738,7 @@ def _save_ads_to_file(keyword: str, ads: list, elapsed: float, proxy: Optional[s
     OUTPUT_DIR.mkdir(exist_ok=True)
     safe_kw = re.sub(r'[^a-zA-Z0-9]', '_', keyword)
     unique_advertisers = _count_unique_advertisers(ads)
-    output_file = OUTPUT_DIR / f"hybrid_{safe_kw}_{len(ads)}_{int(time.time())}.json"
+    output_file = OUTPUT_DIR / f"hybrid_{safe_kw}.json"
     with open(output_file, "w") as f:
         json.dump(
             {
