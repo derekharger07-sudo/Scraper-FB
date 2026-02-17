@@ -52,11 +52,20 @@ BASE_HEADERS = {
 }
 
 def load_proxies() -> List[str]:
-    proxy_file = Path(__file__).parent / "proxies.txt"
+    # Look for proxies.txt in the same directory as this script
+    script_dir = Path(__file__).parent.absolute()
+    proxy_file = script_dir / "proxies.txt"
+    
+    logger.info(f"🔍 Looking for proxies.txt at: {proxy_file}")
+    
     if not proxy_file.exists():
+        logger.warning(f"⚠️ proxies.txt not found at {proxy_file}")
         return []
+    
     with open(proxy_file, "r") as f:
-        return [line.strip() for line in f if line.strip()]
+        proxies = [line.strip() for line in f if line.strip()]
+        logger.info(f"✅ Loaded {len(proxies)} proxies from {proxy_file}")
+        return proxies
 
 class HybridFacebookCrawler:
     def __init__(self, proxy: Optional[str] = None):
