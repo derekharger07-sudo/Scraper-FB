@@ -727,9 +727,18 @@ class HybridFacebookCrawler:
             self.http_client.close()
 
 
+def _count_unique_advertisers(ads: list) -> int:
+    page_ids = set()
+    for ad in ads:
+        pid = ad.get("page_id")
+        if pid and str(pid) != "0":
+            page_ids.add(str(pid))
+    return len(page_ids)
+
 def _save_ads_to_file(keyword: str, ads: list, elapsed: float, proxy: Optional[str], doc_id: Optional[str], status: str = "complete"):
     OUTPUT_DIR.mkdir(exist_ok=True)
     safe_kw = re.sub(r'[^a-zA-Z0-9]', '_', keyword)
+    unique_advertisers = _count_unique_advertisers(ads)
     output_file = OUTPUT_DIR / f"hybrid_{safe_kw}_{len(ads)}_{int(time.time())}.json"
     with open(output_file, "w") as f:
         json.dump(
@@ -737,6 +746,7 @@ def _save_ads_to_file(keyword: str, ads: list, elapsed: float, proxy: Optional[s
                 "keyword": keyword,
                 "status": status,
                 "count": len(ads),
+                "unique_advertisers": unique_advertisers,
                 "elapsed_seconds": round(elapsed, 2),
                 "ads_per_second": round(len(ads) / elapsed, 2) if elapsed > 0 else 0,
                 "method": "hybrid",
@@ -747,7 +757,7 @@ def _save_ads_to_file(keyword: str, ads: list, elapsed: float, proxy: Optional[s
             f,
             indent=2,
         )
-    logger.info(f"💾 [{keyword}] Saved {len(ads)} ads to {output_file}")
+    logger.info(f"💾 [{keyword}] Saved {len(ads)} ads ({unique_advertisers} advertisers) to {output_file}")
     return output_file
 
 async def run_test(
@@ -806,18 +816,25 @@ async def run_parallel_tasks(keywords: List[str], target_per_keyword: int, max_c
     results = await asyncio.gather(*tasks, return_exceptions=True)
     
     total_ads = 0
+    total_advertisers = 0
     print("\n" + "=" * 60)
     print("  FINAL RESULTS SUMMARY")
     print("=" * 60)
+    print(f"  {'Keyword':<20} {'Ads':>8} {'Advertisers':>14}")
+    print("  " + "-" * 44)
     for kw, result in zip(keywords, results):
         if isinstance(result, BaseException):
-            print(f"  ❌ {kw}: FAILED - {result}")
+            print(f"  {kw:<20} {'FAILED':>8}  {result}")
         elif isinstance(result, list) and len(result) > 0:
+            advertisers = _count_unique_advertisers(result)
             total_ads += len(result)
-            print(f"  ✅ {kw}: {len(result)} ads")
+            total_advertisers += advertisers
+            avg = len(result) / advertisers if advertisers > 0 else 0
+            print(f"  {kw:<20} {len(result):>8} {advertisers:>14}   ({avg:.1f} ads/advertiser)")
         else:
-            print(f"  ⚠️ {kw}: 0 ads")
-    print(f"\n  TOTAL: {total_ads} ads across {len(keywords)} keywords")
+            print(f"  {kw:<20} {'0':>8} {'0':>14}")
+    print("  " + "-" * 44)
+    print(f"  {'TOTAL':<20} {total_ads:>8} {total_advertisers:>14}")
     print("=" * 60 + "\n")
     
     return results
