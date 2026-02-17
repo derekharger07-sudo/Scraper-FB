@@ -338,13 +338,12 @@ class HybridFacebookCrawler:
                     variables[key] = "" if page_id else keyword
                 elif key == "q":
                     variables[key] = "" if page_id else keyword
-                elif "pageid" in key_lower or key == "pageIDs":
+                elif key == "pageIDs":
                     if page_id:
                         variables[key] = [page_id]
-                    else:
-                        variables[key] = []
                 elif key == "viewAllPageID":
-                    variables[key] = page_id or "0"
+                    if page_id:
+                        variables[key] = page_id
         else:
             variables = {
                 "queryString": "" if page_id else keyword,

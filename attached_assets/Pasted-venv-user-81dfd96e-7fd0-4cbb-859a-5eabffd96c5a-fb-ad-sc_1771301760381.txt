@@ -1,0 +1,290 @@
+venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:~/fb-ad-scraper$ python test_hybrid_crawler.py --keywords "fitness,jewelry,watches,hiking,yoga" --target 5000 --workers 5
+
+=====================================================
+  HYBRID FACEBOOK CRAWLER - MULTI-WORKER
+  Keywords: ['fitness', 'jewelry', 'watches', 'hiking', 'yoga']
+  Workers: 5
+  Target: 5000 ads per keyword
+=====================================================
+
+INFO:__main__:🚀 Launching 5 workers for 5 keywords (staggered 3s apart)
+INFO:__main__:👷 Worker started for keyword: 'fitness'
+INFO:__main__:✅ Using 10 embedded proxies (no proxies.txt needed)
+INFO:__main__:🛰️ Worker assigned proxy: http://guqsjgis:6jf4za96znf8@82.23.103.107:7834
+INFO:__main__:🛰️ [fitness] Using proxy: http://guqsjgis:6jf4za96znf8@82.23.103.107:7834
+INFO:__main__:🚀 Hybrid scrape: 'fitness' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'fitness'
+INFO:__main__:⏳ Worker 'jewelry' waiting 3s before launch...
+INFO:__main__:⏳ Worker 'watches' waiting 6s before launch...
+INFO:__main__:⏳ Worker 'hiking' waiting 9s before launch...
+INFO:__main__:⏳ Worker 'yoga' waiting 12s before launch...
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:👷 Worker started for keyword: 'jewelry'
+INFO:__main__:✅ Using 10 embedded proxies (no proxies.txt needed)
+INFO:__main__:🛰️ Worker assigned proxy: http://guqsjgis:6jf4za96znf8@46.203.29.90:6577
+INFO:__main__:🛰️ [jewelry] Using proxy: http://guqsjgis:6jf4za96znf8@46.203.29.90:6577
+INFO:__main__:🚀 Hybrid scrape: 'jewelry' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'jewelry'
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:👷 Worker started for keyword: 'watches'
+INFO:__main__:✅ Using 10 embedded proxies (no proxies.txt needed)
+INFO:__main__:🛰️ Worker assigned proxy: http://guqsjgis:6jf4za96znf8@192.53.67.97:5646
+INFO:__main__:🛰️ [watches] Using proxy: http://guqsjgis:6jf4za96znf8@192.53.67.97:5646
+INFO:__main__:🚀 Hybrid scrape: 'watches' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'watches'
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:👷 Worker started for keyword: 'hiking'
+INFO:__main__:✅ Using 10 embedded proxies (no proxies.txt needed)
+INFO:__main__:🛰️ Worker assigned proxy: http://guqsjgis:6jf4za96znf8@72.1.155.124:7515
+INFO:__main__:🛰️ [hiking] Using proxy: http://guqsjgis:6jf4za96znf8@72.1.155.124:7515
+INFO:__main__:🚀 Hybrid scrape: 'hiking' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'hiking'
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:📜 Scrolling page to trigger GraphQL requests...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:👷 Worker started for keyword: 'yoga'
+INFO:__main__:✅ Using 10 embedded proxies (no proxies.txt needed)
+INFO:__main__:🛰️ Worker assigned proxy: http://guqsjgis:6jf4za96znf8@82.29.47.113:7837
+INFO:__main__:🛰️ [yoga] Using proxy: http://guqsjgis:6jf4za96znf8@82.29.47.113:7837
+INFO:__main__:🚀 Hybrid scrape: 'yoga' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'yoga'
+INFO:__main__:📜 Scrolling page to trigger GraphQL requests...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🍪 Got 3 cookies
+INFO:__main__:Using captured doc_id: 25987067537594875
+INFO:__main__:Captured variable keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:Captured form fields: ['av', '__aaid', '__user', '__a', '__req', '__hs', 'dpr', '__ccg', '__rev', '__s', '__hsi', '__dyn', '__csr', '__hsdp', '__hblp', '__sjsp', '__comet_req', 'lsd', 'jazoest', '__spin_r', '__spin_b', '__spin_t', '__jssesw', 'fb_api_caller_class', 'fb_api_req_friendly_name', 'server_timestamps', 'variables', 'doc_id']
+INFO:__main__:Saved captured request details to out/captured_request.json
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdSCS1No9jSQ3c1Qx9bI..., lsd=AdSCS1No9j...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:🍪 Got 5 cookies
+INFO:__main__:Using captured doc_id: 25987067537594875
+INFO:__main__:Captured variable keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:Captured form fields: ['av', '__aaid', '__user', '__a', '__req', '__hs', 'dpr', '__ccg', '__rev', '__s', '__hsi', '__dyn', '__csr', '__hsdp', '__hblp', '__sjsp', '__comet_req', 'lsd', 'jazoest', '__spin_r', '__spin_b', '__spin_t', '__jssesw', 'fb_api_caller_class', 'fb_api_req_friendly_name', 'server_timestamps', 'variables', 'doc_id']
+INFO:__main__:Saved captured request details to out/captured_request.json
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdQPtNRd7VjRI0WmTWsr..., lsd=AdQPtNRd7V...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:📜 Scrolling page to trigger GraphQL requests...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🍪 Got 3 cookies
+INFO:__main__:📜 Scrolling page to trigger GraphQL requests...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:Using captured doc_id: 25987067537594875
+INFO:__main__:Captured variable keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:Captured form fields: ['av', '__aaid', '__user', '__a', '__req', '__hs', 'dpr', '__ccg', '__rev', '__s', '__hsi', '__dyn', '__csr', '__hsdp', '__hblp', '__sjsp', '__comet_req', 'lsd', 'jazoest', '__spin_r', '__spin_b', '__spin_t', '__jssesw', 'fb_api_caller_class', 'fb_api_req_friendly_name', 'server_timestamps', 'variables', 'doc_id']
+INFO:__main__:Saved captured request details to out/captured_request.json
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdR9SOeOivZtgPrEvhnx..., lsd=AdR9SOeOiv...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:📖 [fitness] Keyword search page 1...
+INFO:__main__:📖 [jewelry] Keyword search page 1...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🍪 Got 3 cookies
+INFO:__main__:Using captured doc_id: 25987067537594875
+INFO:__main__:Captured variable keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:Captured form fields: ['av', '__aaid', '__user', '__a', '__req', '__hs', 'dpr', '__ccg', '__rev', '__s', '__hsi', '__dyn', '__csr', '__hsdp', '__hblp', '__sjsp', '__comet_req', 'lsd', 'jazoest', '__spin_r', '__spin_b', '__spin_t', '__jssesw', 'fb_api_caller_class', 'fb_api_req_friendly_name', 'server_timestamps', 'variables', 'doc_id']
+INFO:__main__:Saved captured request details to out/captured_request.json
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdQ8XNLlpMY3VfUTa6_-..., lsd=AdQ8XNLlpM...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:📜 Scrolling page to trigger GraphQL requests...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error noncoercible_variable_value occured. Check server logs for details.",
+    "severity": "CRITICAL",
+    "code": 1675012,
+    "api_error_code": null,
+    "summary": "Your Request Couldn't be Processed",
+    "description": "There was a problem with this request. Try again later.",
+    "description_html": null,
+    "description_raw": "There was a problem with this request. Try again later.",
+    "is_silent": false,
+    "is_transient": false,
+    "is_not_critical": false,
+    "requires_reauth": false,
+    "allow_user_retry": false,
+    "debug_info": null,
+    "query_path": null,
+    "fbtrace_id": "FrGkrqKTrZa",
+    "www_request_id": "ABzCsQ57JRqrw-XGlvbC3dp"
+  }
+]
+INFO:__main__:Saved error debug to /home/user/fb-ad-scraper/out/debug_graphql_error_0.json
+ERROR:__main__:❌ [fitness] Error: graphql_error
+INFO:__main__:🏁 [fitness] DONE! 0 ads in 3s
+INFO:__main__:💾 [fitness] Saved 0 ads (0 advertisers) to /home/user/fb-ad-scraper/out/hybrid_fitness_0_1771301662.json
+INFO:__main__:⏱️ [fitness] Time: 23.53s (0.00 ads/sec)
+INFO:__main__:📖 [watches] Keyword search page 1...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error noncoercible_variable_value occured. Check server logs for details.",
+    "severity": "CRITICAL",
+    "code": 1675012,
+    "api_error_code": null,
+    "summary": "Your Request Couldn't be Processed",
+    "description": "There was a problem with this request. Try again later.",
+    "description_html": null,
+    "description_raw": "There was a problem with this request. Try again later.",
+    "is_silent": false,
+    "is_transient": false,
+    "is_not_critical": false,
+    "requires_reauth": false,
+    "allow_user_retry": false,
+    "debug_info": null,
+    "query_path": null,
+    "fbtrace_id": "EQuOIAGoWsx",
+    "www_request_id": "A0Ipd45ACreXYgNhg1rEVT-"
+  }
+]
+INFO:__main__:Saved error debug to /home/user/fb-ad-scraper/out/debug_graphql_error_0.json
+ERROR:__main__:❌ [jewelry] Error: graphql_error
+INFO:__main__:🏁 [jewelry] DONE! 0 ads in 3s
+INFO:__main__:💾 [jewelry] Saved 0 ads (0 advertisers) to /home/user/fb-ad-scraper/out/hybrid_jewelry_0_1771301663.json
+INFO:__main__:⏱️ [jewelry] Time: 21.21s (0.00 ads/sec)
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🍪 Got 1 cookies
+INFO:__main__:Using captured doc_id: 25987067537594875
+INFO:__main__:Captured variable keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:Captured form fields: ['av', '__aaid', '__user', '__a', '__req', '__hs', 'dpr', '__ccg', '__rev', '__s', '__hsi', '__dyn', '__csr', '__hsdp', '__hblp', '__sjsp', '__comet_req', 'lsd', 'jazoest', '__spin_r', '__spin_b', '__spin_t', '__jssesw', 'fb_api_caller_class', 'fb_api_req_friendly_name', 'server_timestamps', 'variables', 'doc_id']
+INFO:__main__:Saved captured request details to out/captured_request.json
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdRTcKl7MBvoTODXWSNc..., lsd=AdRTcKl7MB...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:📖 [hiking] Keyword search page 1...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error noncoercible_variable_value occured. Check server logs for details.",
+    "severity": "CRITICAL",
+    "code": 1675012,
+    "api_error_code": null,
+    "summary": "Your Request Couldn't be Processed",
+    "description": "There was a problem with this request. Try again later.",
+    "description_html": null,
+    "description_raw": "There was a problem with this request. Try again later.",
+    "is_silent": false,
+    "is_transient": false,
+    "is_not_critical": false,
+    "requires_reauth": false,
+    "allow_user_retry": false,
+    "debug_info": null,
+    "query_path": null,
+    "fbtrace_id": "CDcU+GGXPos",
+    "www_request_id": "Av0Z2apSxXWLKhZqF7B0FGZ"
+  }
+]
+INFO:__main__:Saved error debug to /home/user/fb-ad-scraper/out/debug_graphql_error_0.json
+ERROR:__main__:❌ [watches] Error: graphql_error
+INFO:__main__:🏁 [watches] DONE! 0 ads in 3s
+INFO:__main__:💾 [watches] Saved 0 ads (0 advertisers) to /home/user/fb-ad-scraper/out/hybrid_watches_0_1771301666.json
+INFO:__main__:⏱️ [watches] Time: 21.43s (0.00 ads/sec)
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error noncoercible_variable_value occured. Check server logs for details.",
+    "severity": "CRITICAL",
+    "code": 1675012,
+    "api_error_code": null,
+    "summary": "Your Request Couldn't be Processed",
+    "description": "There was a problem with this request. Try again later.",
+    "description_html": null,
+    "description_raw": "There was a problem with this request. Try again later.",
+    "is_silent": false,
+    "is_transient": false,
+    "is_not_critical": false,
+    "requires_reauth": false,
+    "allow_user_retry": false,
+    "debug_info": null,
+    "query_path": null,
+    "fbtrace_id": "CoZZRemZDz+",
+    "www_request_id": "Auglcb97XESOmA-YrplSuDq"
+  }
+]
+INFO:__main__:Saved error debug to /home/user/fb-ad-scraper/out/debug_graphql_error_0.json
+ERROR:__main__:❌ [hiking] Error: graphql_error
+INFO:__main__:🏁 [hiking] DONE! 0 ads in 3s
+INFO:__main__:💾 [hiking] Saved 0 ads (0 advertisers) to /home/user/fb-ad-scraper/out/hybrid_hiking_0_1771301669.json
+INFO:__main__:⏱️ [hiking] Time: 21.63s (0.00 ads/sec)
+INFO:__main__:📖 [yoga] Keyword search page 1...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error noncoercible_variable_value occured. Check server logs for details.",
+    "severity": "CRITICAL",
+    "code": 1675012,
+    "api_error_code": null,
+    "summary": "Your request couldn't be processed",
+    "description": "There was a problem with this request. Try again later.",
+    "description_html": null,
+    "description_raw": "There was a problem with this request. Try again later.",
+    "is_silent": false,
+    "is_transient": false,
+    "is_not_critical": false,
+    "requires_reauth": false,
+    "allow_user_retry": false,
+    "debug_info": null,
+    "query_path": null,
+    "fbtrace_id": "G655waJsbA5",
+    "www_request_id": "A4IsbKCpUwu-KlhFcwlxQzD"
+  }
+]
+INFO:__main__:Saved error debug to /home/user/fb-ad-scraper/out/debug_graphql_error_0.json
+ERROR:__main__:❌ [yoga] Error: graphql_error
+INFO:__main__:🏁 [yoga] DONE! 0 ads in 4s
+INFO:__main__:💾 [yoga] Saved 0 ads (0 advertisers) to /home/user/fb-ad-scraper/out/hybrid_yoga_0_1771301674.json
+INFO:__main__:⏱️ [yoga] Time: 23.53s (0.00 ads/sec)
+
+============================================================
+  FINAL RESULTS SUMMARY
+============================================================
+  Keyword                   Ads    Advertisers
+  --------------------------------------------
+  fitness                     0              0
+  jewelry                     0              0
+  watches                     0              0
+  hiking                      0              0
+  yoga                        0              0
+  --------------------------------------------
+  TOTAL                       0              0
+============================================================
+
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:~/fb-ad-scraper$ 
