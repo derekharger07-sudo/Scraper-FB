@@ -1,0 +1,135 @@
+INFO:__main__:🚀 Launching 5 workers for 5 keywords
+INFO:__main__:👷 Worker started for keyword: 'fitness'
+INFO:__main__:✅ Using 10 embedded proxies (no proxies.txt needed)
+INFO:__main__:🛰️ Worker assigned proxy: http://guqsjgis:6jf4za96znf8@72.1.155.124:7515
+INFO:__main__:🛰️ Using proxy: http://guqsjgis:6jf4za96znf8@72.1.155.124:7515
+INFO:__main__:🚀 Hybrid scrape: 'fitness' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'fitness'
+INFO:__main__:👷 Worker started for keyword: 'jewelry'
+INFO:__main__:✅ Using 10 embedded proxies (no proxies.txt needed)
+INFO:__main__:🛰️ Worker assigned proxy: http://guqsjgis:6jf4za96znf8@192.46.190.35:6628
+INFO:__main__:🛰️ Using proxy: http://guqsjgis:6jf4za96znf8@192.46.190.35:6628
+INFO:__main__:🚀 Hybrid scrape: 'jewelry' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'jewelry'
+INFO:__main__:👷 Worker started for keyword: 'watches'
+INFO:__main__:✅ Using 10 embedded proxies (no proxies.txt needed)
+INFO:__main__:🛰️ Worker assigned proxy: http://guqsjgis:6jf4za96znf8@82.26.114.229:6931
+INFO:__main__:🛰️ Using proxy: http://guqsjgis:6jf4za96znf8@82.26.114.229:6931
+INFO:__main__:🚀 Hybrid scrape: 'watches' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'watches'
+INFO:__main__:👷 Worker started for keyword: 'hiking'
+INFO:__main__:✅ Using 10 embedded proxies (no proxies.txt needed)
+INFO:__main__:🛰️ Worker assigned proxy: http://guqsjgis:6jf4za96znf8@9.142.215.253:6418
+INFO:__main__:🛰️ Using proxy: http://guqsjgis:6jf4za96znf8@9.142.215.253:6418
+INFO:__main__:🚀 Hybrid scrape: 'hiking' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'hiking'
+INFO:__main__:👷 Worker started for keyword: 'yoga'
+INFO:__main__:✅ Using 10 embedded proxies (no proxies.txt needed)
+INFO:__main__:🛰️ Worker assigned proxy: http://guqsjgis:6jf4za96znf8@82.29.47.113:7837
+INFO:__main__:🛰️ Using proxy: http://guqsjgis:6jf4za96znf8@82.29.47.113:7837
+INFO:__main__:🚀 Hybrid scrape: 'yoga' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'yoga'
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🍪 Got 1 cookies
+INFO:__main__:🍪 Got 5 cookies
+INFO:__main__:Using captured doc_id: 25987067537594875
+INFO:__main__:Captured variable keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:Captured form fields: ['av', '__aaid', '__user', '__a', '__req', '__hs', 'dpr', '__ccg', '__rev', '__s', '__hsi', '__dyn', '__csr', '__hsdp', '__hblp', '__sjsp', '__comet_req', 'lsd', 'jazoest', '__spin_r', '__spin_b', '__spin_t', '__jssesw', 'fb_api_caller_class', 'fb_api_req_friendly_name', 'server_timestamps', 'variables', 'doc_id']
+INFO:__main__:Saved captured request details to out/captured_request.json
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdReuPxZpeefNK3U8nP6..., lsd=AdReuPxZpe...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:Using captured doc_id: 25987067537594875
+INFO:__main__:Captured variable keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:Captured form fields: ['av', '__aaid', '__user', '__a', '__req', '__hs', 'dpr', '__ccg', '__rev', '__s', '__hsi', '__dyn', '__csr', '__hsdp', '__hblp', '__sjsp', '__comet_req', 'lsd', 'jazoest', '__spin_r', '__spin_b', '__spin_t', '__jssesw', 'fb_api_caller_class', 'fb_api_req_friendly_name', 'server_timestamps', 'variables', 'doc_id']
+INFO:__main__:Saved captured request details to out/captured_request.json
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdR5y5vHW_I1bi7dh1uA..., lsd=AdR5y5vHW_...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:🍪 Got 3 cookies
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:Using captured doc_id: 25987067537594875
+INFO:__main__:Captured variable keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:Captured form fields: ['av', '__aaid', '__user', '__a', '__req', '__hs', 'dpr', '__ccg', '__rev', '__s', '__hsi', '__dyn', '__csr', '__hsdp', '__hblp', '__sjsp', '__comet_req', 'lsd', 'jazoest', '__spin_r', '__spin_b', '__spin_t', '__jssesw', 'fb_api_caller_class', 'fb_api_req_friendly_name', 'server_timestamps', 'variables', 'doc_id']
+INFO:__main__:Saved captured request details to out/captured_request.json
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdQu0vfi3ZJpSHimotn5..., lsd=AdQu0vfi3Z...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🍪 Got 3 cookies
+INFO:__main__:Using captured doc_id: 25987067537594875
+INFO:__main__:Captured variable keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:Captured form fields: ['av', '__aaid', '__user', '__a', '__req', '__hs', 'dpr', '__ccg', '__rev', '__s', '__hsi', '__dyn', '__csr', '__hsdp', '__hblp', '__sjsp', '__comet_req', 'lsd', 'jazoest', '__spin_r', '__spin_b', '__spin_t', '__jssesw', 'fb_api_caller_class', 'fb_api_req_friendly_name', 'server_timestamps', 'variables', 'doc_id']
+INFO:__main__:Saved captured request details to out/captured_request.json
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdQeEe_huMHC6d_E6ghe..., lsd=AdQeEe_huM...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:📖 Keyword search page 1...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:🕵️ Page ID 127676823756930 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 9 new ads for advertiser 127676823756930
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 127676823756930
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 127676823756930
+INFO:__main__:🕵️ Page ID 9465008123 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 9465008123
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 9465008123
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 9465008123
+INFO:__main__:🕵️ Page ID 1521410468170410 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
