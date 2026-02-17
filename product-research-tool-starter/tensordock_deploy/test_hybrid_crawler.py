@@ -542,7 +542,9 @@ class HybridFacebookCrawler:
                 videos.append(url)
 
         # Extract price (look for common patterns like $9.99 or Rs 100)
-        price_text = inner.get("link_description", "") + " " + inner.get("title", "") + " " + body_text
+        link_desc = inner.get("link_description") or ""
+        title = inner.get("title") or ""
+        price_text = f"{link_desc} {title} {body_text}"
         price_match = re.search(r'([$€£¥]|Rs\.?|USD|EUR)\s?(\d+([.,]\d{1,2})?)', price_text)
         price = price_match.group(0) if price_match else None
 
