@@ -818,58 +818,69 @@ async def run_parallel_tasks(keywords: List[str], target_per_keyword: int, max_c
             return await run_test(keyword=kw, target=target_per_keyword)
     
     tasks = [worker_task(kw, i * 3) for i, kw in enumerate(keywords)]
-    results = await asyncio.gather(*tasks, return_exceptions=True)
     
-    total_ads = 0
-    total_advertisers = 0
-    all_ads_combined = []
-    keyword_summaries = []
+    # Global map to store results from each worker for crash/interrupt recovery
+    all_results_map = {kw: [] for kw in keywords}
     
-    for kw, result in zip(keywords, results):
-        if isinstance(result, BaseException):
-            keyword_summaries.append({"keyword": kw, "status": "failed", "count": 0, "unique_advertisers": 0, "error": str(result)})
-        elif isinstance(result, list) and len(result) > 0:
-            advertisers = _count_unique_advertisers(result)
-            total_ads += len(result)
-            total_advertisers += advertisers
-            all_ads_combined.extend(result)
-            keyword_summaries.append({"keyword": kw, "status": "complete", "count": len(result), "unique_advertisers": advertisers})
-        else:
-            keyword_summaries.append({"keyword": kw, "status": "empty", "count": 0, "unique_advertisers": 0})
+    # Wrap worker to update the map
+    async def worker_with_tracking(kw, delay):
+        res = await worker_task(kw, delay)
+        if isinstance(res, list):
+            all_results_map[kw] = res
+        return res
 
-    OUTPUT_DIR.mkdir(exist_ok=True)
-    output_file = OUTPUT_DIR / "hybrid_ads_100.json"
-    with open(output_file, "w") as f:
-        json.dump(
-            {
-                "total_ads": total_ads,
-                "total_unique_advertisers": total_advertisers,
-                "keywords": keyword_summaries,
-                "ads": all_ads_combined,
-            },
-            f,
-            indent=2,
-        )
-
-    print("\n" + "=" * 60)
-    print("  FINAL RESULTS SUMMARY")
-    print("=" * 60)
-    print(f"  {'Keyword':<20} {'Ads':>8} {'Advertisers':>14}")
-    print("  " + "-" * 44)
-    for s in keyword_summaries:
-        if s["status"] == "failed":
-            print(f"  {s['keyword']:<20} {'FAILED':>8}  {s.get('error','')}")
-        elif s["count"] > 0:
-            avg = s["count"] / s["unique_advertisers"] if s["unique_advertisers"] > 0 else 0
-            print(f"  {s['keyword']:<20} {s['count']:>8} {s['unique_advertisers']:>14}   ({avg:.1f} ads/advertiser)")
-        else:
-            print(f"  {s['keyword']:<20} {'0':>8} {'0':>14}")
-    print("  " + "-" * 44)
-    print(f"  {'TOTAL':<20} {total_ads:>8} {total_advertisers:>14}")
-    print(f"\n  💾 Saved to: {output_file}")
-    print("=" * 60 + "\n")
+    tracking_tasks = [worker_with_tracking(kw, i * 3) for i, kw in enumerate(keywords)]
     
-    return results
+    try:
+        results = await asyncio.gather(*tracking_tasks, return_exceptions=True)
+    except (KeyboardInterrupt, asyncio.CancelledError):
+        logger.warning("🛑 System interrupt! Finalizing captured data...")
+    finally:
+        total_ads = 0
+        total_advertisers = 0
+        all_ads_combined = []
+        keyword_summaries = []
+        
+        for kw in keywords:
+            # Check map first (for interrupts), then results if available
+            result = all_results_map.get(kw, [])
+            
+            if result:
+                advertisers = _count_unique_advertisers(result)
+                total_ads += len(result)
+                total_advertisers += advertisers
+                all_ads_combined.extend(result)
+                keyword_summaries.append({"keyword": kw, "status": "saved", "count": len(result), "unique_advertisers": advertisers})
+            else:
+                keyword_summaries.append({"keyword": kw, "status": "empty", "count": 0, "unique_advertisers": 0})
+
+        OUTPUT_DIR.mkdir(exist_ok=True)
+        output_file = OUTPUT_DIR / "hybrid_ads_100.json"
+        with open(output_file, "w") as f:
+            json.dump(
+                {
+                    "total_ads": total_ads,
+                    "total_unique_advertisers": total_advertisers,
+                    "keywords": keyword_summaries,
+                    "ads": all_ads_combined,
+                },
+                f,
+                indent=2,
+            )
+
+        print("\n" + "=" * 60)
+        print("  FINAL RESULTS SUMMARY (CONSOLIDATED)")
+        print("=" * 60)
+        print(f"  {'Keyword':<20} {'Ads':>8} {'Advertisers':>14}")
+        print("  " + "-" * 44)
+        for s in keyword_summaries:
+            print(f"  {s['keyword']:<20} {s['count']:>8} {s['unique_advertisers']:>14}")
+        print("  " + "-" * 44)
+        print(f"  {'TOTAL':<20} {total_ads:>8} {total_advertisers:>14}")
+        print(f"\n  💾 Saved to: {output_file}")
+        print("=" * 60 + "\n")
+    
+    return []
 
 if __name__ == "__main__":
     import argparse
