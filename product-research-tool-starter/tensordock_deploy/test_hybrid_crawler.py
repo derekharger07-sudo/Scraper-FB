@@ -127,6 +127,7 @@ class HybridFacebookCrawler:
         self.captured_doc_id = None
         self.captured_variables_template = None
         self.captured_form_fields = {}
+        self.captured_raw_post_data = None
         if self.proxy:
             logger.info(f"🛰️ Worker assigned proxy: {self.proxy}")
 
@@ -160,6 +161,7 @@ class HybridFacebookCrawler:
                             "friendly_name": fb_friendly,
                             "doc_id": doc_id,
                             "variables": variables,
+                            "variables_raw": variables_str,
                             "full_form_body": full_form,
                             "raw_post_data": post_data,
                         })
@@ -260,6 +262,7 @@ class HybridFacebookCrawler:
                     self.captured_doc_id = best["doc_id"]
                     self.captured_variables_template = best["variables"]
                     self.captured_form_fields = best["full_form_body"]
+                    self.captured_raw_post_data = best["raw_post_data"]
                     logger.info(f"Using captured doc_id: {self.captured_doc_id}")
                     logger.info(f"Captured variable keys: {list(self.captured_variables_template.keys())}")
                     logger.info(f"Captured form fields: {list(self.captured_form_fields.keys())}")
@@ -316,6 +319,69 @@ class HybridFacebookCrawler:
             follow_redirects=True,
         )
 
+    def _build_variables(self, keyword: str, cursor: Optional[str] = None, page_id: Optional[str] = None) -> Dict[str, Any]:
+        variables = json.loads(json.dumps(self.captured_variables_template))
+        
+        if "cursor" in variables:
+            variables["cursor"] = cursor if cursor else None
+        if "forwardCursor" in variables:
+            variables["forwardCursor"] = cursor if cursor else None
+        if "backwardCursor" in variables:
+            variables["backwardCursor"] = None
+        if "first" in variables:
+            variables["first"] = ADS_PER_PAGE
+        if "queryString" in variables:
+            variables["queryString"] = "" if page_id else keyword
+        if "excludedIDs" in variables:
+            variables["excludedIDs"] = []
+        
+        if page_id:
+            if "pageIDs" in variables:
+                variables["pageIDs"] = [page_id]
+            if "viewAllPageID" in variables:
+                variables["viewAllPageID"] = page_id
+            if "searchType" in variables:
+                variables["searchType"] = "PAGE"
+        
+        return variables
+
+    def _build_form_data(self, variables: Dict[str, Any]) -> Dict[str, str]:
+        if self.captured_raw_post_data:
+            parsed = parse_qs(self.captured_raw_post_data, keep_blank_values=True)
+            form_data = {}
+            for k, v_list in parsed.items():
+                form_data[k] = v_list[0] if len(v_list) == 1 else v_list[0]
+            
+            form_data["variables"] = json.dumps(variables)
+            form_data["doc_id"] = self.captured_doc_id or form_data.get("doc_id", "25464068859919530")
+            if self.fb_dtsg:
+                form_data["fb_dtsg"] = self.fb_dtsg
+            if self.lsd:
+                form_data["lsd"] = self.lsd
+            if self.jazoest:
+                form_data["jazoest"] = self.jazoest
+            return form_data
+        elif self.captured_form_fields:
+            form_data = dict(self.captured_form_fields)
+            form_data["fb_dtsg"] = self.fb_dtsg
+            form_data["lsd"] = self.lsd
+            form_data["doc_id"] = self.captured_doc_id or "25464068859919530"
+            form_data["variables"] = json.dumps(variables)
+            if self.jazoest:
+                form_data["jazoest"] = self.jazoest
+            return form_data
+        else:
+            form_data = {
+                "fb_dtsg": self.fb_dtsg,
+                "lsd": self.lsd,
+                "fb_api_req_friendly_name": "AdLibrarySearchPaginationQuery",
+                "doc_id": self.captured_doc_id or "25464068859919530",
+                "variables": json.dumps(variables),
+            }
+            if self.jazoest:
+                form_data["jazoest"] = self.jazoest
+            return form_data
+
     def fetch_ads_page(
         self, keyword: str, cursor: Optional[str] = None, page_id: Optional[str] = None
     ) -> Dict[str, Any]:
@@ -323,41 +389,7 @@ class HybridFacebookCrawler:
             self.http_client = self._create_http_client()
 
         if self.captured_variables_template:
-            variables = json.loads(json.dumps(self.captured_variables_template))
-            
-            overrides = {}
-            if "cursor" in variables:
-                overrides["cursor"] = cursor if cursor else None
-            if "forwardCursor" in variables:
-                overrides["forwardCursor"] = cursor if cursor else None
-            if "backwardCursor" in variables:
-                overrides["backwardCursor"] = None
-            if "first" in variables:
-                overrides["first"] = ADS_PER_PAGE
-            if "queryString" in variables:
-                overrides["queryString"] = "" if page_id else keyword
-            if "excludedIDs" in variables:
-                overrides["excludedIDs"] = []
-            if "collationToken" in variables:
-                overrides["collationToken"] = None
-            if "potentialReachInput" in variables:
-                overrides["potentialReachInput"] = None
-            if "v" in variables:
-                overrides["v"] = variables.get("v")
-            if "searchType" in variables:
-                overrides["searchType"] = "KEYWORD_UNORDERED" if not page_id else "PAGE"
-            
-            if page_id:
-                if "pageIDs" in variables:
-                    overrides["pageIDs"] = [page_id]
-                if "viewAllPageID" in variables:
-                    overrides["viewAllPageID"] = page_id
-                if "queryString" in variables:
-                    overrides["queryString"] = ""
-            
-            variables.update(overrides)
-            
-            logger.debug(f"📤 Variables being sent: { {k: v for k, v in variables.items() if k in overrides} }")
+            variables = self._build_variables(keyword, cursor, page_id)
         else:
             variables = {
                 "queryString": "" if page_id else keyword,
@@ -371,26 +403,7 @@ class HybridFacebookCrawler:
             if page_id:
                 variables["viewAllPageID"] = page_id
 
-        doc_id = self.captured_doc_id or "25464068859919530"
-
-        if self.captured_form_fields:
-            form_data = dict(self.captured_form_fields)
-            form_data["fb_dtsg"] = self.fb_dtsg
-            form_data["lsd"] = self.lsd
-            form_data["doc_id"] = doc_id
-            form_data["variables"] = json.dumps(variables)
-            if self.jazoest:
-                form_data["jazoest"] = self.jazoest
-        else:
-            form_data = {
-                "fb_dtsg": self.fb_dtsg,
-                "lsd": self.lsd,
-                "fb_api_req_friendly_name": "AdLibrarySearchPaginationQuery",
-                "doc_id": doc_id,
-                "variables": json.dumps(variables),
-            }
-            if self.jazoest:
-                form_data["jazoest"] = self.jazoest
+        form_data = self._build_form_data(variables)
 
         headers = {
             "Content-Type": "application/x-www-form-urlencoded",
@@ -477,8 +490,10 @@ class HybridFacebookCrawler:
                     else:
                         OUTPUT_DIR.mkdir(exist_ok=True)
                         debug_file = OUTPUT_DIR / f"debug_graphql_error_{attempt}.json"
+                        sent_form_keys = {k: (v[:80] + "..." if isinstance(v, str) and len(v) > 80 else v) for k, v in form_data.items() if k != "variables"}
                         with open(debug_file, "w") as f:
-                            json.dump({"sent_variables": variables, "sent_doc_id": doc_id, "response": data}, f, indent=2)
+                            json.dump({"sent_variables": variables, "sent_form_fields_preview": sent_form_keys, "response": data}, f, indent=2)
+                        logger.error(f"📋 Sent variable types: { {k: type(v).__name__ for k, v in variables.items()} }")
                         logger.info(f"Saved error debug to {debug_file}")
                         return {
                             "ads": [],
