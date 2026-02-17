@@ -324,26 +324,31 @@ class HybridFacebookCrawler:
 
         if self.captured_variables_template:
             variables = json.loads(json.dumps(self.captured_variables_template))
-            for key in variables:
-                key_lower = key.lower()
-                if "forwardcursor" in key_lower or key == "forwardCursor":
-                    variables[key] = cursor or ""
-                elif key == "cursor":
-                    variables[key] = cursor or ""
-                elif "backwardcursor" in key_lower or key == "backwardCursor":
-                    variables[key] = ""
-                elif key == "first":
-                    variables[key] = ADS_PER_PAGE
-                elif "querystring" in key_lower or key == "queryString":
-                    variables[key] = "" if page_id else keyword
-                elif key == "q":
-                    variables[key] = "" if page_id else keyword
-                elif key == "pageIDs":
-                    if page_id:
-                        variables[key] = [page_id]
-                elif key == "viewAllPageID":
-                    if page_id:
-                        variables[key] = page_id
+            
+            overrides = {}
+            if "cursor" in variables:
+                overrides["cursor"] = cursor if cursor else None
+            if "forwardCursor" in variables:
+                overrides["forwardCursor"] = cursor if cursor else None
+            if "backwardCursor" in variables:
+                overrides["backwardCursor"] = None
+            if "first" in variables:
+                overrides["first"] = ADS_PER_PAGE
+            if "queryString" in variables:
+                overrides["queryString"] = "" if page_id else keyword
+            if "excludedIDs" in variables:
+                overrides["excludedIDs"] = []
+            if page_id:
+                if "pageIDs" in variables:
+                    overrides["pageIDs"] = [page_id]
+                if "viewAllPageID" in variables:
+                    overrides["viewAllPageID"] = page_id
+                if "queryString" in variables:
+                    overrides["queryString"] = ""
+            
+            variables.update(overrides)
+            
+            logger.debug(f"📤 Variables being sent: { {k: v for k, v in variables.items() if k in overrides} }")
         else:
             variables = {
                 "queryString": "" if page_id else keyword,
