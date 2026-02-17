@@ -1,0 +1,234 @@
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:~/fb-ad-scraper$ python test_hybrid_crawler.py --keywords "fitness,jewelry,watches,hiking,yoga" --target 5000 --workers 5
+
+=====================================================
+  HYBRID FACEBOOK CRAWLER - MULTI-WORKER
+  Keywords: ['fitness', 'jewelry', 'watches', 'hiking', 'yoga']
+  Workers: 5
+  Target: 5000 ads per keyword
+=====================================================
+
+INFO:__main__:🚀 Launching 5 workers for 5 keywords
+INFO:__main__:👷 Worker started for keyword: 'fitness'
+INFO:__main__:🔍 Looking for proxies.txt at: /home/user/fb-ad-scraper/proxies.txt
+WARNING:__main__:⚠️ proxies.txt not found at /home/user/fb-ad-scraper/proxies.txt
+INFO:__main__:🛰️ Using proxy: None
+INFO:__main__:🚀 Hybrid scrape: 'fitness' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'fitness'
+INFO:__main__:👷 Worker started for keyword: 'jewelry'
+INFO:__main__:🔍 Looking for proxies.txt at: /home/user/fb-ad-scraper/proxies.txt
+WARNING:__main__:⚠️ proxies.txt not found at /home/user/fb-ad-scraper/proxies.txt
+INFO:__main__:🛰️ Using proxy: None
+INFO:__main__:🚀 Hybrid scrape: 'jewelry' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'jewelry'
+INFO:__main__:👷 Worker started for keyword: 'watches'
+INFO:__main__:🔍 Looking for proxies.txt at: /home/user/fb-ad-scraper/proxies.txt
+WARNING:__main__:⚠️ proxies.txt not found at /home/user/fb-ad-scraper/proxies.txt
+INFO:__main__:🛰️ Using proxy: None
+INFO:__main__:🚀 Hybrid scrape: 'watches' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'watches'
+INFO:__main__:👷 Worker started for keyword: 'hiking'
+INFO:__main__:🔍 Looking for proxies.txt at: /home/user/fb-ad-scraper/proxies.txt
+WARNING:__main__:⚠️ proxies.txt not found at /home/user/fb-ad-scraper/proxies.txt
+INFO:__main__:🛰️ Using proxy: None
+INFO:__main__:🚀 Hybrid scrape: 'hiking' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'hiking'
+INFO:__main__:👷 Worker started for keyword: 'yoga'
+INFO:__main__:🔍 Looking for proxies.txt at: /home/user/fb-ad-scraper/proxies.txt
+WARNING:__main__:⚠️ proxies.txt not found at /home/user/fb-ad-scraper/proxies.txt
+INFO:__main__:🛰️ Using proxy: None
+INFO:__main__:🚀 Hybrid scrape: 'yoga' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'yoga'
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🍪 Got 3 cookies
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:Using captured doc_id: 25987067537594875
+INFO:__main__:Captured variable keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:Captured form fields: ['av', '__aaid', '__user', '__a', '__req', '__hs', 'dpr', '__ccg', '__rev', '__s', '__hsi', '__dyn', '__csr', '__hsdp', '__hblp', '__sjsp', '__comet_req', 'lsd', 'jazoest', '__spin_r', '__spin_b', '__spin_t', '__jssesw', 'fb_api_caller_class', 'fb_api_req_friendly_name', 'server_timestamps', 'variables', 'doc_id']
+INFO:__main__:Saved captured request details to out/captured_request.json
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdRr_3xDEjK4X6-TGAOo..., lsd=AdRr_3xDEj...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🍪 Got 3 cookies
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:Using captured doc_id: 25987067537594875
+INFO:__main__:Captured variable keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:Captured form fields: ['av', '__aaid', '__user', '__a', '__req', '__hs', 'dpr', '__ccg', '__rev', '__s', '__hsi', '__dyn', '__csr', '__hsdp', '__hblp', '__sjsp', '__comet_req', 'lsd', 'jazoest', '__spin_r', '__spin_b', '__spin_t', '__jssesw', 'fb_api_caller_class', 'fb_api_req_friendly_name', 'server_timestamps', 'variables', 'doc_id']
+INFO:__main__:Saved captured request details to out/captured_request.json
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdRsG0rwUmGU2Dy41UwY..., lsd=AdRsG0rwUm...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🍪 Got 3 cookies
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:Using captured doc_id: 25987067537594875
+INFO:__main__:Captured variable keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:Captured form fields: ['av', '__aaid', '__user', '__a', '__req', '__hs', 'dpr', '__ccg', '__rev', '__s', '__hsi', '__dyn', '__csr', '__hsdp', '__hblp', '__sjsp', '__comet_req', 'lsd', 'jazoest', '__spin_r', '__spin_b', '__spin_t', '__jssesw', 'fb_api_caller_class', 'fb_api_req_friendly_name', 'server_timestamps', 'variables', 'doc_id']
+INFO:__main__:Saved captured request details to out/captured_request.json
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdRmzvugE2ucFTbh934z..., lsd=AdRmzvugE2...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:🍪 Got 3 cookies
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:Using captured doc_id: 25987067537594875
+INFO:__main__:Captured variable keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:Captured form fields: ['av', '__aaid', '__user', '__a', '__req', '__hs', 'dpr', '__ccg', '__rev', '__s', '__hsi', '__dyn', '__csr', '__hsdp', '__hblp', '__sjsp', '__comet_req', 'lsd', 'jazoest', '__spin_r', '__spin_b', '__spin_t', '__jssesw', 'fb_api_caller_class', 'fb_api_req_friendly_name', 'server_timestamps', 'variables', 'doc_id']
+INFO:__main__:Saved captured request details to out/captured_request.json
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdQee1kXGBgPrS95Bu6A..., lsd=AdQee1kXGB...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:🍪 Got 3 cookies
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:Using captured doc_id: 25987067537594875
+INFO:__main__:Captured variable keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:Captured form fields: ['av', '__aaid', '__user', '__a', '__req', '__hs', 'dpr', '__ccg', '__rev', '__s', '__hsi', '__dyn', '__csr', '__hsdp', '__hblp', '__sjsp', '__comet_req', 'lsd', 'jazoest', '__spin_r', '__spin_b', '__spin_t', '__jssesw', 'fb_api_caller_class', 'fb_api_req_friendly_name', 'server_timestamps', 'variables', 'doc_id']
+INFO:__main__:Saved captured request details to out/captured_request.json
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdQNU3cMEIfetPLsbBZa..., lsd=AdQNU3cMEI...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:📖 Keyword search page 1...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 10s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 20s before retry...
+^CTraceback (most recent call last):
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 751, in <module>
+    asyncio.run(run_parallel_tasks(keyword_list, args.target, args.workers))
+  File "/usr/lib/python3.10/asyncio/runners.py", line 47, in run
+    _cancel_all_tasks(loop)
+  File "/usr/lib/python3.10/asyncio/runners.py", line 63, in _cancel_all_tasks
+    loop.run_until_complete(tasks.gather(*to_cancel, return_exceptions=True))
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 636, in run_until_complete
+    self.run_forever()
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 603, in run_forever
+    self._run_once()
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 1909, in _run_once
+    handle._run()
+  File "/usr/lib/python3.10/asyncio/events.py", line 80, in _run
+    self._context.run(self._callback, *self._args)
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 709, in run_parallel_tasks
+    results = await asyncio.gather(*tasks)
+  File "/usr/lib/python3.10/asyncio/runners.py", line 44, in run
+    return loop.run_until_complete(main)
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 636, in run_until_complete
+    self.run_forever()
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 603, in run_forever
+    self._run_once()
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 1909, in _run_once
+    handle._run()
+  File "/usr/lib/python3.10/asyncio/events.py", line 80, in _run
+    self._context.run(self._callback, *self._args)
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 706, in worker_task
+    return await run_test(keyword=kw, target=target_per_keyword)
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 659, in run_test
+    ads = await crawler.scrape(keyword, target)
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 577, in scrape
+    result = self.fetch_ads_page(keyword, cursor)
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 407, in fetch_ads_page
+    time.sleep(wait)
+KeyboardInterrupt
+ERROR:asyncio:Task exception was never retrieved
+future: <Task finished name='Task-1' coro=<run_parallel_tasks() done, defined at /home/user/fb-ad-scraper/test_hybrid_crawler.py:691> exception=KeyboardInterrupt()>
+Traceback (most recent call last):
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 751, in <module>
+    asyncio.run(run_parallel_tasks(keyword_list, args.target, args.workers))
+  File "/usr/lib/python3.10/asyncio/runners.py", line 47, in run
+    _cancel_all_tasks(loop)
+  File "/usr/lib/python3.10/asyncio/runners.py", line 63, in _cancel_all_tasks
+    loop.run_until_complete(tasks.gather(*to_cancel, return_exceptions=True))
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 636, in run_until_complete
+    self.run_forever()
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 603, in run_forever
+    self._run_once()
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 1909, in _run_once
+    handle._run()
+  File "/usr/lib/python3.10/asyncio/events.py", line 80, in _run
+    self._context.run(self._callback, *self._args)
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 709, in run_parallel_tasks
+    results = await asyncio.gather(*tasks)
+  File "/usr/lib/python3.10/asyncio/runners.py", line 44, in run
+    return loop.run_until_complete(main)
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 636, in run_until_complete
+    self.run_forever()
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 603, in run_forever
+    self._run_once()
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 1909, in _run_once
+    handle._run()
+  File "/usr/lib/python3.10/asyncio/events.py", line 80, in _run
+    self._context.run(self._callback, *self._args)
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 706, in worker_task
+    return await run_test(keyword=kw, target=target_per_keyword)
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 659, in run_test
+    ads = await crawler.scrape(keyword, target)
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 577, in scrape
+    result = self.fetch_ads_page(keyword, cursor)
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 407, in fetch_ads_page
+    time.sleep(wait)
+KeyboardInterrupt

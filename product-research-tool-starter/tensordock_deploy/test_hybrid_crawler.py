@@ -51,21 +51,37 @@ BASE_HEADERS = {
     "Sec-Fetch-Site": "same-origin",
 }
 
+PROXY_FILE_OVERRIDE = None
+
 def load_proxies() -> List[str]:
-    # Look for proxies.txt in the same directory as this script
+    search_paths = []
+    
+    if PROXY_FILE_OVERRIDE:
+        search_paths.append(Path(PROXY_FILE_OVERRIDE))
+    
     script_dir = Path(__file__).parent.absolute()
-    proxy_file = script_dir / "proxies.txt"
+    cwd = Path.cwd().absolute()
     
-    logger.info(f"🔍 Looking for proxies.txt at: {proxy_file}")
+    search_paths.extend([
+        script_dir / "proxies.txt",
+        cwd / "proxies.txt",
+        cwd / "tensordock_deploy" / "proxies.txt",
+        cwd / "product-research-tool-starter" / "tensordock_deploy" / "proxies.txt",
+        cwd / "config" / "proxies.txt",
+        Path.home() / "proxies.txt",
+    ])
     
-    if not proxy_file.exists():
-        logger.warning(f"⚠️ proxies.txt not found at {proxy_file}")
-        return []
+    for proxy_file in search_paths:
+        if proxy_file.exists():
+            with open(proxy_file, "r") as f:
+                proxies = [line.strip() for line in f if line.strip()]
+                if proxies:
+                    logger.info(f"✅ Loaded {len(proxies)} proxies from {proxy_file}")
+                    return proxies
     
-    with open(proxy_file, "r") as f:
-        proxies = [line.strip() for line in f if line.strip()]
-        logger.info(f"✅ Loaded {len(proxies)} proxies from {proxy_file}")
-        return proxies
+    searched = [str(p) for p in search_paths]
+    logger.warning(f"⚠️ proxies.txt not found in any of: {searched}")
+    return []
 
 class HybridFacebookCrawler:
     def __init__(self, proxy: Optional[str] = None):
@@ -725,9 +741,14 @@ if __name__ == "__main__":
         "--target", "-t", type=int, default=50, help="Target ads per keyword"
     )
     parser.add_argument("--proxy", "-p", help="Manual proxy URL (overrides rotation)")
+    parser.add_argument("--proxies", help="Path to proxies.txt file")
     parser.add_argument("--workers", "-w", type=int, default=5, help="Concurrent workers")
 
     args = parser.parse_args()
+    
+    if args.proxies:
+        global PROXY_FILE_OVERRIDE
+        PROXY_FILE_OVERRIDE = args.proxies
     
     keyword_list = []
     if args.keywords:
