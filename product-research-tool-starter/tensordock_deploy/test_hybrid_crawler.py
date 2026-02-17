@@ -338,6 +338,15 @@ class HybridFacebookCrawler:
                 overrides["queryString"] = "" if page_id else keyword
             if "excludedIDs" in variables:
                 overrides["excludedIDs"] = []
+            if "collationToken" in variables:
+                overrides["collationToken"] = None
+            if "potentialReachInput" in variables:
+                overrides["potentialReachInput"] = None
+            if "v" in variables:
+                overrides["v"] = variables.get("v")
+            if "searchType" in variables:
+                overrides["searchType"] = "KEYWORD_UNORDERED" if not page_id else "PAGE"
+            
             if page_id:
                 if "pageIDs" in variables:
                     overrides["pageIDs"] = [page_id]
