@@ -51,6 +51,19 @@ BASE_HEADERS = {
     "Sec-Fetch-Site": "same-origin",
 }
 
+EMBEDDED_PROXIES = [
+    "http://guqsjgis:6jf4za96znf8@82.23.103.107:7834",
+    "http://guqsjgis:6jf4za96znf8@46.203.29.90:6577",
+    "http://guqsjgis:6jf4za96znf8@192.53.67.97:5646",
+    "http://guqsjgis:6jf4za96znf8@72.1.155.124:7515",
+    "http://guqsjgis:6jf4za96znf8@82.29.47.113:7837",
+    "http://guqsjgis:6jf4za96znf8@9.142.215.253:6418",
+    "http://guqsjgis:6jf4za96znf8@192.46.190.35:6628",
+    "http://guqsjgis:6jf4za96znf8@46.203.21.105:7092",
+    "http://guqsjgis:6jf4za96znf8@46.203.43.71:6058",
+    "http://guqsjgis:6jf4za96znf8@82.26.114.229:6931",
+]
+
 PROXY_FILE_OVERRIDE = None
 
 def load_proxies() -> List[str]:
@@ -79,8 +92,11 @@ def load_proxies() -> List[str]:
                     logger.info(f"✅ Loaded {len(proxies)} proxies from {proxy_file}")
                     return proxies
     
-    searched = [str(p) for p in search_paths]
-    logger.warning(f"⚠️ proxies.txt not found in any of: {searched}")
+    if EMBEDDED_PROXIES:
+        logger.info(f"✅ Using {len(EMBEDDED_PROXIES)} embedded proxies (no proxies.txt needed)")
+        return EMBEDDED_PROXIES.copy()
+    
+    logger.warning(f"⚠️ No proxies available - running without proxy protection!")
     return []
 
 class HybridFacebookCrawler:
