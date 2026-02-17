@@ -99,12 +99,22 @@ def load_proxies() -> List[str]:
     logger.warning(f"⚠️ No proxies available - running without proxy protection!")
     return []
 
+_proxy_assignment_index = 0
+_proxy_assignment_lock = None
+
+def get_next_proxy(proxies: List[str]) -> Optional[str]:
+    global _proxy_assignment_index
+    if not proxies:
+        return None
+    proxy = proxies[_proxy_assignment_index % len(proxies)]
+    _proxy_assignment_index += 1
+    return proxy
+
 class HybridFacebookCrawler:
     def __init__(self, proxy: Optional[str] = None):
         self.all_proxies = load_proxies()
-        # Ensure we pick a proxy from the list if not provided
         if not proxy and self.all_proxies:
-            proxy = random.choice(self.all_proxies)
+            proxy = get_next_proxy(self.all_proxies)
         
         self.proxy = proxy
         self.cookies = {}
@@ -324,13 +334,17 @@ class HybridFacebookCrawler:
                     variables[key] = ""
                 elif key == "first":
                     variables[key] = ADS_PER_PAGE
-                elif key == "querystring" in key_lower or key == "queryString":
+                elif "querystring" in key_lower or key == "queryString":
                     variables[key] = "" if page_id else keyword
                 elif key == "q":
                     variables[key] = "" if page_id else keyword
-                elif "pageid" in key_lower or key == "pageID":
+                elif "pageid" in key_lower or key == "pageIDs":
                     if page_id:
-                        variables[key] = page_id
+                        variables[key] = [page_id]
+                    else:
+                        variables[key] = []
+                elif key == "viewAllPageID":
+                    variables[key] = page_id or "0"
         else:
             variables = {
                 "queryString": "" if page_id else keyword,
@@ -545,23 +559,25 @@ class HybridFacebookCrawler:
         else:
             inner = snapshot
 
-        body_text = inner.get("body", {}).get("text", "")
+        body_raw = inner.get("body")
+        body_text = body_raw.get("text", "") if isinstance(body_raw, dict) else (body_raw if isinstance(body_raw, str) else "")
         
-        # Extract images
         images = []
-        for img in inner.get("images", []):
+        for img in (inner.get("images") or []):
+            if not isinstance(img, dict):
+                continue
             url = img.get("resized_image_url") or img.get("original_image_url")
             if url:
                 images.append(url)
         
-        # Extract videos
         videos = []
-        for vid in inner.get("videos", []):
+        for vid in (inner.get("videos") or []):
+            if not isinstance(vid, dict):
+                continue
             url = vid.get("video_hd_url") or vid.get("video_sd_url")
             if url:
                 videos.append(url)
 
-        # Extract price (look for common patterns like $9.99 or Rs 100)
         link_desc = inner.get("link_description") or ""
         title = inner.get("title") or ""
         price_text = f"{link_desc} {title} {body_text}"
@@ -606,75 +622,103 @@ class HybridFacebookCrawler:
         seen_page_ids = set()
         cursor = None
         page = 0
+        scrape_start = time.time()
+        MAX_SCRAPE_TIME = 1800
 
-        # Step 1: Initial keyword search
         while len(all_ads) < target_count:
-            page += 1
-            logger.info(f"📖 Keyword search page {page}...")
+            if time.time() - scrape_start > MAX_SCRAPE_TIME:
+                logger.warning(f"⏰ [{keyword}] Hit 30min time limit with {len(all_ads)} ads")
+                break
 
-            result = self.fetch_ads_page(keyword, cursor)
+            page += 1
+            logger.info(f"📖 [{keyword}] Keyword search page {page}...")
+
+            result = await asyncio.to_thread(self.fetch_ads_page, keyword, cursor)
 
             if result.get("error") == "token_expired":
-                logger.warning("🔄 Re-bootstrapping...")
+                logger.warning(f"🔄 [{keyword}] Re-bootstrapping...")
                 if await self.playwright_bootstrap(keyword):
                     continue
                 else:
                     break
 
             if result.get("error"):
-                logger.error(f"❌ Error: {result['error']}")
+                logger.error(f"❌ [{keyword}] Error: {result['error']}")
                 break
 
             ads = result.get("ads", [])
             if not ads:
-                logger.info("📭 No more keyword results")
+                logger.info(f"📭 [{keyword}] No more keyword results")
                 break
 
             for ad in ads:
                 ad_id = ad.get("ad_archive_id")
                 if ad_id and ad_id not in seen_ad_ids:
-                    clean_ad = self._parse_ad_snapshot(ad)
-                    all_ads.append(clean_ad)
-                    seen_ad_ids.add(ad_id)
+                    try:
+                        clean_ad = self._parse_ad_snapshot(ad)
+                        all_ads.append(clean_ad)
+                        seen_ad_ids.add(ad_id)
+                    except Exception as e:
+                        logger.warning(f"⚠️ [{keyword}] Failed to parse ad {ad_id}: {e}")
+                        continue
                     
-                    # Track page_id for immediate deep scraping
                     p_id = ad.get("page_id")
-                    if p_id and p_id not in seen_page_ids:
+                    if p_id and str(p_id) != "0" and p_id not in seen_page_ids:
                         seen_page_ids.add(p_id)
                         
-                        # IMMEDIATE DEEP SCRAPE for this advertiser
-                        logger.info(f"🕵️ Page ID {p_id} found. Scraping all ads for this advertiser immediately...")
+                        logger.info(f"🕵️ [{keyword}] Deep scraping advertiser {p_id}...")
                         deep_cursor = None
                         deep_page = 0
-                        while deep_page < 3:  # Keep it reasonable per advertiser
+                        deep_new_total = 0
+                        while deep_page < 3:
                             deep_page += 1
-                            deep_result = self.fetch_ads_page(keyword="", cursor=deep_cursor, page_id=p_id)
-                            if deep_result.get("error"): break
+                            try:
+                                deep_result = await asyncio.to_thread(
+                                    self.fetch_ads_page, "", deep_cursor, p_id
+                                )
+                            except Exception as e:
+                                logger.warning(f"⚠️ [{keyword}] Deep scrape error for {p_id}: {e}")
+                                break
+                            if deep_result.get("error"):
+                                break
                             
                             deep_ads = deep_result.get("ads", [])
-                            if not deep_ads: break
+                            if not deep_ads:
+                                break
                             
                             new_count = 0
                             for d_ad in deep_ads:
                                 d_id = d_ad.get("ad_archive_id")
                                 if d_id and d_id not in seen_ad_ids:
-                                    all_ads.append(self._parse_ad_snapshot(d_ad))
-                                    seen_ad_ids.add(d_id)
-                                    new_count += 1
+                                    try:
+                                        all_ads.append(self._parse_ad_snapshot(d_ad))
+                                        seen_ad_ids.add(d_id)
+                                        new_count += 1
+                                    except Exception as e:
+                                        logger.warning(f"⚠️ [{keyword}] Failed to parse deep ad {d_id}: {e}")
+                                        continue
                             
-                            logger.info(f"  ✨ Found {new_count} new ads for advertiser {p_id}")
+                            deep_new_total += new_count
                             deep_cursor = deep_result.get("next_cursor")
-                            if not deep_cursor or len(all_ads) >= target_count: break
+                            if not deep_cursor or len(all_ads) >= target_count:
+                                break
+                        
+                        if deep_new_total > 0:
+                            logger.info(f"  ✨ [{keyword}] +{deep_new_total} ads from advertiser {p_id}")
 
                 if len(all_ads) >= target_count:
                     break
 
-            logger.info(f"📊 Total collected so far: {len(all_ads)} ads")
+            elapsed = time.time() - scrape_start
+            rate = len(all_ads) / elapsed if elapsed > 0 else 0
+            logger.info(f"📊 [{keyword}] Total: {len(all_ads)} ads | {elapsed:.0f}s | {rate:.1f} ads/sec")
             
             cursor = result.get("next_cursor")
             if not cursor or len(all_ads) >= target_count:
                 break
 
+        elapsed = time.time() - scrape_start
+        logger.info(f"🏁 [{keyword}] DONE! {len(all_ads)} ads in {elapsed:.0f}s")
         return all_ads[:target_count]
 
     def close(self):
@@ -697,16 +741,15 @@ async def run_test(
         ads = await crawler.scrape(keyword, target)
         elapsed = time.time() - start
 
-        output_file = OUTPUT_DIR / f"hybrid_ads_{len(ads)}_{int(time.time())}.json"
+        safe_kw = re.sub(r'[^a-zA-Z0-9]', '_', keyword)
+        output_file = OUTPUT_DIR / f"hybrid_{safe_kw}_{len(ads)}_{int(time.time())}.json"
         with open(output_file, "w") as f:
             json.dump(
                 {
                     "keyword": keyword,
                     "count": len(ads),
                     "elapsed_seconds": round(elapsed, 2),
-                    "ads_per_second": round(len(ads) / elapsed, 2)
-                    if elapsed > 0
-                    else 0,
+                    "ads_per_second": round(len(ads) / elapsed, 2) if elapsed > 0 else 0,
                     "method": "hybrid",
                     "proxy": crawler.proxy,
                     "captured_doc_id": crawler.captured_doc_id,
@@ -716,10 +759,9 @@ async def run_test(
                 indent=2,
             )
 
-        logger.info(f"💾 Saved {len(ads)} ads to {output_file}")
-        logger.info(
-            f"⏱️ Time: {elapsed:.2f}s ({len(ads)/elapsed:.2f} ads/sec)"
-        )
+        rate = len(ads) / elapsed if elapsed > 0 else 0
+        logger.info(f"💾 [{keyword}] Saved {len(ads)} ads to {output_file}")
+        logger.info(f"⏱️ [{keyword}] Time: {elapsed:.2f}s ({rate:.2f} ads/sec)")
 
         return ads
 
@@ -746,10 +788,23 @@ async def run_parallel_tasks(keywords: List[str], target_per_keyword: int, max_c
             return await run_test(keyword=kw, target=target_per_keyword)
     
     tasks = [worker_task(kw, i * 3) for i, kw in enumerate(keywords)]
-    results = await asyncio.gather(*tasks)
+    results = await asyncio.gather(*tasks, return_exceptions=True)
     
-    total_ads = sum(len(r) for r in results if r)
-    logger.info(f"🏁 ALL WORKERS DONE! Total ads collected: {total_ads}")
+    total_ads = 0
+    print("\n" + "=" * 60)
+    print("  FINAL RESULTS SUMMARY")
+    print("=" * 60)
+    for kw, result in zip(keywords, results):
+        if isinstance(result, Exception):
+            print(f"  ❌ {kw}: FAILED - {result}")
+        elif result:
+            total_ads += len(result)
+            print(f"  ✅ {kw}: {len(result)} ads")
+        else:
+            print(f"  ⚠️ {kw}: 0 ads")
+    print(f"\n  TOTAL: {total_ads} ads across {len(keywords)} keywords")
+    print("=" * 60 + "\n")
+    
     return results
 
 if __name__ == "__main__":

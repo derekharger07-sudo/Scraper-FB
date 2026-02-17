@@ -1,0 +1,284 @@
+venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:~/fb-ad-scraper$ python test_hybrid_crawler.py --keywords "fitness,jewelry,watches,hiking,yoga" --target 5000 --workers 5
+
+=====================================================
+  HYBRID FACEBOOK CRAWLER - MULTI-WORKER
+  Keywords: ['fitness', 'jewelry', 'watches', 'hiking', 'yoga']
+  Workers: 5
+  Target: 5000 ads per keyword
+=====================================================
+
+INFO:__main__:🚀 Launching 5 workers for 5 keywords (staggered 3s apart)
+INFO:__main__:👷 Worker started for keyword: 'fitness'
+INFO:__main__:✅ Using 10 embedded proxies (no proxies.txt needed)
+INFO:__main__:🛰️ Worker assigned proxy: http://guqsjgis:6jf4za96znf8@192.46.190.35:6628
+INFO:__main__:🛰️ Using proxy: http://guqsjgis:6jf4za96znf8@192.46.190.35:6628
+INFO:__main__:🚀 Hybrid scrape: 'fitness' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'fitness'
+INFO:__main__:⏳ Worker 'jewelry' waiting 3s before launch...
+INFO:__main__:⏳ Worker 'watches' waiting 6s before launch...
+INFO:__main__:⏳ Worker 'hiking' waiting 9s before launch...
+INFO:__main__:⏳ Worker 'yoga' waiting 12s before launch...
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:👷 Worker started for keyword: 'jewelry'
+INFO:__main__:✅ Using 10 embedded proxies (no proxies.txt needed)
+INFO:__main__:🛰️ Worker assigned proxy: http://guqsjgis:6jf4za96znf8@46.203.43.71:6058
+INFO:__main__:🛰️ Using proxy: http://guqsjgis:6jf4za96znf8@46.203.43.71:6058
+INFO:__main__:🚀 Hybrid scrape: 'jewelry' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'jewelry'
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:👷 Worker started for keyword: 'watches'
+INFO:__main__:✅ Using 10 embedded proxies (no proxies.txt needed)
+INFO:__main__:🛰️ Worker assigned proxy: http://guqsjgis:6jf4za96znf8@192.46.190.35:6628
+INFO:__main__:🛰️ Using proxy: http://guqsjgis:6jf4za96znf8@192.46.190.35:6628
+INFO:__main__:🚀 Hybrid scrape: 'watches' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'watches'
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:👷 Worker started for keyword: 'hiking'
+INFO:__main__:✅ Using 10 embedded proxies (no proxies.txt needed)
+INFO:__main__:🛰️ Worker assigned proxy: http://guqsjgis:6jf4za96znf8@46.203.21.105:7092
+INFO:__main__:🛰️ Using proxy: http://guqsjgis:6jf4za96znf8@46.203.21.105:7092
+INFO:__main__:🚀 Hybrid scrape: 'hiking' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'hiking'
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:👷 Worker started for keyword: 'yoga'
+INFO:__main__:✅ Using 10 embedded proxies (no proxies.txt needed)
+INFO:__main__:🛰️ Worker assigned proxy: http://guqsjgis:6jf4za96znf8@46.203.21.105:7092
+INFO:__main__:🛰️ Using proxy: http://guqsjgis:6jf4za96znf8@46.203.21.105:7092
+INFO:__main__:🚀 Hybrid scrape: 'yoga' (target: 5000)
+INFO:__main__:🌐 Playwright Bootstrap: 'yoga'
+INFO:__main__:📜 Scrolling page to trigger GraphQL requests...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:Loading Ad Library page...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:📜 Scrolling page to trigger GraphQL requests...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🍪 Got 3 cookies
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibraryFilterContextProviderQuery doc_id=29650582277919185
+INFO:__main__:  Variables keys: ['adType', 'country', 'searchType', 'location', 'queryString', 'source', 'sessionId', 'viewAllPageId']
+INFO:__main__:  Form field count: 28
+INFO:__main__:Using captured doc_id: 25987067537594875
+INFO:__main__:Captured variable keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:Captured form fields: ['av', '__aaid', '__user', '__a', '__req', '__hs', 'dpr', '__ccg', '__rev', '__s', '__hsi', '__dyn', '__csr', '__hsdp', '__hblp', '__sjsp', '__comet_req', 'lsd', 'jazoest', '__spin_r', '__spin_b', '__spin_t', '__jssesw', 'fb_api_caller_class', 'fb_api_req_friendly_name', 'server_timestamps', 'variables', 'doc_id']
+INFO:__main__:Saved captured request details to out/captured_request.json
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdTaik15AUmnDvnPMCLI..., lsd=AdTaik15AU...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:📜 Scrolling page to trigger GraphQL requests...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🍪 Got 3 cookies
+INFO:__main__:Using captured doc_id: 25987067537594875
+INFO:__main__:Captured variable keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:Captured form fields: ['av', '__aaid', '__user', '__a', '__req', '__hs', 'dpr', '__ccg', '__rev', '__s', '__hsi', '__dyn', '__csr', '__hsdp', '__hblp', '__sjsp', '__comet_req', 'lsd', 'jazoest', '__spin_r', '__spin_b', '__spin_t', '__jssesw', 'fb_api_caller_class', 'fb_api_req_friendly_name', 'server_timestamps', 'variables', 'doc_id']
+INFO:__main__:Saved captured request details to out/captured_request.json
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdQfsDScSBhrsASzJqd2..., lsd=AdQfsDScSB...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:📜 Scrolling page to trigger GraphQL requests...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:🍪 Got 3 cookies
+INFO:__main__:Using captured doc_id: 25987067537594875
+INFO:__main__:Captured variable keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:Captured form fields: ['av', '__aaid', '__user', '__a', '__req', '__hs', 'dpr', '__ccg', '__rev', '__s', '__hsi', '__dyn', '__csr', '__hsdp', '__hblp', '__sjsp', '__comet_req', 'lsd', 'jazoest', '__spin_r', '__spin_b', '__spin_t', '__jssesw', 'fb_api_caller_class', 'fb_api_req_friendly_name', 'server_timestamps', 'variables', 'doc_id']
+INFO:__main__:Saved captured request details to out/captured_request.json
+INFO:__main__:✅ Bootstrap success! fb_dtsg=AdS9HGzU_uNX-zgXHF9h..., lsd=AdS9HGzU_u...
+INFO:__main__:⏳ Waiting 5s before API calls...
+INFO:__main__:🛰️ CAPTURED GraphQL: AdLibrarySearchPaginationQuery doc_id=25987067537594875
+INFO:__main__:  Variables keys: ['activeStatus', 'adType', 'bylines', 'collationToken', 'contentLanguages', 'countries', 'cursor', 'excludedIDs', 'first', 'isTargetedCountry', 'location', 'mediaType', 'multiCountryFilterMode', 'pageIDs', 'potentialReachInput', 'publisherPlatforms', 'queryString', 'regions', 'searchType', 'sessionID', 'sortData', 'source', 'startDate', 'v', 'viewAllPageID']
+INFO:__main__:  Form field count: 28
+INFO:__main__:📖 Keyword search page 1...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:🕵️ Page ID 144719459286954 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 9 new ads for advertiser 144719459286954
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 2 ads, has_next=False
+INFO:__main__:  ✨ Found 2 new ads for advertiser 144719459286954
+INFO:__main__:🕵️ Page ID 104116678816422 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 9 new ads for advertiser 104116678816422
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 104116678816422
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 104116678816422
+INFO:__main__:🕵️ Page ID 154575817896432 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 9 new ads for advertiser 154575817896432
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 154575817896432
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 154575817896432
+INFO:__main__:🕵️ Page ID 376793279099347 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 1 ads, has_next=False
+INFO:__main__:  ✨ Found 0 new ads for advertiser 376793279099347
+INFO:__main__:🕵️ Page ID 1766176913638752 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 1 ads, has_next=False
+INFO:__main__:  ✨ Found 0 new ads for advertiser 1766176913638752
+INFO:__main__:📊 Total collected so far: 74 ads
+INFO:__main__:📖 Keyword search page 2...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:🕵️ Page ID 127365380670242 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 1 ads, has_next=False
+INFO:__main__:  ✨ Found 0 new ads for advertiser 127365380670242
+INFO:__main__:🕵️ Page ID 150123041508232 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 9 new ads for advertiser 150123041508232
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 150123041508232
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 150123041508232
+INFO:__main__:🕵️ Page ID 608650595820049 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 9 new ads for advertiser 608650595820049
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 608650595820049
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 608650595820049
+INFO:__main__:🕵️ Page ID 131305029855 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 9 new ads for advertiser 131305029855
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 131305029855
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 131305029855
+INFO:__main__:🕵️ Page ID 1658649031115908 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 9 new ads for advertiser 1658649031115908
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 1658649031115908
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 1658649031115908
+INFO:__main__:🕵️ Page ID 137607936314314 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 9 new ads for advertiser 137607936314314
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 137607936314314
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 137607936314314
+INFO:__main__:📊 Total collected so far: 225 ads
+INFO:__main__:📖 Keyword search page 3...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 9 ads, has_next=True
+INFO:__main__:🕵️ Page ID 116380854675021 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 9 new ads for advertiser 116380854675021
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 116380854675021
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 10 new ads for advertiser 116380854675021
+INFO:__main__:🕵️ Page ID 110121034069566 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 7 ads, has_next=False
+INFO:__main__:  ✨ Found 6 new ads for advertiser 110121034069566
+INFO:__main__:🕵️ Page ID 109254711414822 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ Found 9 new ads for advertiser 109254711414822
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 9 ads, has_next=False
+INFO:__main__:  ✨ Found 9 new ads for advertiser 109254711414822
+INFO:__main__:🕵️ Page ID 314031292741942 found. Scraping all ads for this advertiser immediately...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:📜 Scrolling page to trigger GraphQL requests...
+^CTraceback (most recent call last):
+  File "/usr/lib/python3.10/asyncio/runners.py", line 44, in run
+    return loop.run_until_complete(main)
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 649, in run_until_complete
+    return future.result()
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 749, in run_parallel_tasks
+    results = await asyncio.gather(*tasks)
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 746, in worker_task
+    return await run_test(keyword=kw, target=target_per_keyword)
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 697, in run_test
+    ads = await crawler.scrape(keyword, target)
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 661, in scrape
+    all_ads.append(self._parse_ad_snapshot(d_ad))
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 548, in _parse_ad_snapshot
+    body_text = inner.get("body", {}).get("text", "")
+AttributeError: 'NoneType' object has no attribute 'get'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/user/fb-ad-scraper/test_hybrid_crawler.py", line 799, in <module>
+    asyncio.run(run_parallel_tasks(keyword_list, args.target, args.workers))
+  File "/usr/lib/python3.10/asyncio/runners.py", line 47, in run
+    _cancel_all_tasks(loop)
+  File "/usr/lib/python3.10/asyncio/runners.py", line 63, in _cancel_all_tasks
+    loop.run_until_complete(tasks.gather(*to_cancel, return_exceptions=True))
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 636, in run_until_complete
+    self.run_forever()
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 603, in run_forever
+    self._run_once()
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 1871, in _run_once
+    event_list = self._selector.select(timeout)
+  File "/usr/lib/python3.10/selectors.py", line 469, in select
+    fd_event_list = self._selector.poll(timeout, max_ev)
+KeyboardInterrupt
+Exception ignored in: <function BaseSubprocessTransport.__del__ at 0x7fa30bccf130>
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/asyncio/base_subprocess.py", line 126, in __del__
+  File "/usr/lib/python3.10/asyncio/base_subprocess.py", line 104, in close
+  File "/usr/lib/python3.10/asyncio/unix_events.py", line 547, in close
+  File "/usr/lib/python3.10/asyncio/unix_events.py", line 571, in _close
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 753, in call_soon
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 515, in _check_closed
+RuntimeError: Event loop is closed
+
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:~/fb-ad-scraper$ 
