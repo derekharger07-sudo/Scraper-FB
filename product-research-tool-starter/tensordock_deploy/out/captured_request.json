@@ -9,7 +9,7 @@
     "countries": [
       "US"
     ],
-    "cursor": "AQHSdc0idmdIC7-nxTo_YgzibYw4WjyAzwNGUJ1holLakuXuE5h5vapC7VORh5CGb-Pu",
+    "cursor": "AQHSAZJVWvrnv1wR4cuGAgZEtiSl8vz9Xr8Xvq0ioi-TiIcT0UgV4lSLbbGA-a-8KGmz",
     "excludedIDs": null,
     "first": 10,
     "isTargetedCountry": false,
@@ -19,14 +19,14 @@
     "pageIDs": [],
     "potentialReachInput": null,
     "publisherPlatforms": [],
-    "queryString": "watches",
+    "queryString": "jewelry",
     "regions": null,
     "searchType": "keyword_unordered",
-    "sessionID": "8079d3e0-eece-4394-b2fb-18eb4cbb9387",
+    "sessionID": "22a711eb-7b65-4a57-bae3-b12969ef6457",
     "sortData": null,
     "source": null,
     "startDate": null,
-    "v": "d48610",
+    "v": "5bec13",
     "viewAllPageID": "0"
   },
   "form_fields": [
