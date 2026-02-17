@@ -61,6 +61,7 @@ def load_proxies() -> List[str]:
 class HybridFacebookCrawler:
     def __init__(self, proxy: Optional[str] = None):
         self.all_proxies = load_proxies()
+        # Rotate proxy: Use the one provided or pick a fresh random one from the list
         self.proxy = proxy or (random.choice(self.all_proxies) if self.all_proxies else None)
         self.cookies = {}
         self.cookie_header = ""
@@ -72,6 +73,8 @@ class HybridFacebookCrawler:
         self.captured_doc_id = None
         self.captured_variables_template = None
         self.captured_form_fields = {}
+        if self.proxy:
+            logger.info(f"🛰️ Worker assigned proxy: {self.proxy}")
 
     async def playwright_bootstrap(self, keyword: str) -> bool:
         logger.info(f"🌐 Playwright Bootstrap: '{keyword}'")
@@ -674,14 +677,23 @@ async def run_test(
         crawler.close()
 
 async def run_parallel_tasks(keywords: List[str], target_per_keyword: int, max_concurrent: int = 3):
-    """Runs multiple scrapers in parallel with different keywords and rotating proxies."""
-    semaphore = asyncio.Semaphore(max_concurrent)
+    """
+    Runs each keyword in its own worker.
+    Each worker picks a fresh proxy from the list upon initialization.
+    """
+    # If the user wants 1 keyword per worker, we set concurrency to the number of keywords
+    # or the specified worker count, whichever is smaller.
+    concurrency = min(len(keywords), max_concurrent)
+    semaphore = asyncio.Semaphore(concurrency)
     
-    async def limited_task(kw):
+    logger.info(f"🚀 Launching {concurrency} workers for {len(keywords)} keywords")
+    
+    async def worker_task(kw):
         async with semaphore:
+            logger.info(f"👷 Worker started for keyword: '{kw}'")
             return await run_test(keyword=kw, target=target_per_keyword)
             
-    tasks = [limited_task(kw) for kw in keywords]
+    tasks = [worker_task(kw) for kw in keywords]
     results = await asyncio.gather(*tasks)
     return results
 
