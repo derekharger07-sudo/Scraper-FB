@@ -315,8 +315,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--workers", "-w",
         type=int,
-        default=5,
-        help="Concurrent download/upload threads (default: 5)",
+        default=50,
+        help="Concurrent download/upload threads (default: 50 for high-speed VMs)",
     )
 
     args = parser.parse_args()
