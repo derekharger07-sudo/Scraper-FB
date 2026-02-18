@@ -1,0 +1,870 @@
+NFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ [hiking] +29 ads from advertiser 480582765464730
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 287351427787485...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 6 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +5 ads from advertiser 287351427787485
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 111219978917507...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 3 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +2 ads from advertiser 111219978917507
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 111911174270563...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 4 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +3 ads from advertiser 111911174270563
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 761636290363012...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 160s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ [hiking] +29 ads from advertiser 761636290363012
+INFO:__main__:📊 [hiking] Total: 2824 ads | 1482s | 1.9 ads/sec
+INFO:__main__:📖 [hiking] Keyword search page 21...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 104064064410314...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 80s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 6 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +15 ads from advertiser 104064064410314
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 1447611315530482...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 6 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +5 ads from advertiser 1447611315530482
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 107265377534919...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ [hiking] +29 ads from advertiser 107265377534919
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 341094822892418...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ [hiking] +29 ads from advertiser 341094822892418
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 156075754260053...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ [yoga] +9 ads from advertiser 176456005823190
+INFO:__main__:🕵️ [yoga] Deep scraping advertiser 100421486322994...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 10s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ [hiking] +29 ads from advertiser 156075754260053
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 106220599097716...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 1 ads, has_next=False
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 178631838662116...
+INFO:__main__:  ✨ [jewelry] +9 ads from advertiser 107516087779
+INFO:__main__:🕵️ [jewelry] Deep scraping advertiser 194518436675...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 20s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 10s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 20s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 160s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ [hiking] +28 ads from advertiser 178631838662116
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 1425927524397503...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 40s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 40s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 8 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +17 ads from advertiser 1425927524397503
+INFO:__main__:📊 [hiking] Total: 2984 ads | 1597s | 1.9 ads/sec
+INFO:__main__:📖 [hiking] Keyword search page 22...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 8 ads, has_next=True
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 102478991512636...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 2 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +1 ads from advertiser 102478991512636
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 313292568527611...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 2 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +1 ads from advertiser 313292568527611
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 68830566542...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "CRITICAL",
+    "mids": [
+      "33bf8537d1bb45929999320dcbdd82f8"
+    ],
+    "debug_link": "https://www.meta.com/debug/?mid=33bf8537d1bb45929999320dcbdd82f8",
+    "code": 1675012,
+    "api_error_code": null,
+    "summary": "Your Request Couldn't be Processed",
+    "description": "There was a problem with this request. Try again later.",
+    "description_html": null,
+    "description_raw": "There was a problem with this request. Try again later.",
+    "is_silent": false,
+    "is_transient": false,
+    "is_not_critical": false,
+    "requires_reauth": false,
+    "allow_user_retry": false,
+    "debug_info": null,
+    "query_path": null,
+    "fbtrace_id": "G7fJVsGG7GE",
+    "www_request_id": "A5QcpzNHcKeJnMvSKGrYu5m"
+  }
+]
+ERROR:__main__:📋 Sent variable types: {'activeStatus': 'str', 'adType': 'str', 'bylines': 'list', 'collationToken': 'NoneType', 'contentLanguages': 'list', 'countries': 'list', 'cursor': 'str', 'excludedIDs': 'list', 'first': 'int', 'isTargetedCountry': 'bool', 'location': 'NoneType', 'mediaType': 'str', 'multiCountryFilterMode': 'NoneType', 'pageIDs': 'list', 'potentialReachInput': 'NoneType', 'publisherPlatforms': 'list', 'queryString': 'NoneType', 'regions': 'NoneType', 'searchType': 'str', 'sessionID': 'str', 'sortData': 'NoneType', 'source': 'NoneType', 'startDate': 'NoneType', 'v': 'str', 'viewAllPageID': 'str'}
+INFO:__main__:Saved error debug to /home/user/fb-ad-scraper/out/debug_graphql_error_0.json
+INFO:__main__:  ✨ [hiking] +9 ads from advertiser 68830566542
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 141701767994...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 3 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +2 ads from advertiser 141701767994
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 105980595619508...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 80s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ [hiking] +29 ads from advertiser 105980595619508
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 101527509918278...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 80s before retry...
+ERROR:__main__:❌ [watches] Error: max_retries
+INFO:__main__:🏁 [watches] DONE! 2269 ads in 1643s
+INFO:__main__:⏱️ [watches] Done: 2269 ads in 1660.93s (1.37 ads/sec)
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 1 ads, has_next=False
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 106680178827149...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ [hiking] +29 ads from advertiser 106680178827149
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 165538106791545...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 4 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +3 ads from advertiser 165538106791545
+INFO:__main__:📊 [hiking] Total: 3066 ads | 1661s | 1.8 ads/sec
+INFO:__main__:📖 [hiking] Keyword search page 23...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 9 ads, has_next=True
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 283687695046130...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 1 ads, has_next=False
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 126054721656...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 4 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +3 ads from advertiser 126054721656
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 546084015551096...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 1 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +20 ads from advertiser 546084015551096
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 410265692795...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 9 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +8 ads from advertiser 410265692795
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 133354443384623...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 3 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +12 ads from advertiser 133354443384623
+INFO:__main__:📊 [hiking] Total: 3114 ads | 1697s | 1.8 ads/sec
+INFO:__main__:📖 [hiking] Keyword search page 24...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 9 ads, has_next=True
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 656131384255985...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 2 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +1 ads from advertiser 656131384255985
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 105597371500459...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 160s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ [hiking] +29 ads from advertiser 105597371500459
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 104488195241210...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "CRITICAL",
+    "mids": [
+      "33bf8537d1bb45929999320dcbdd82f8"
+    ],
+    "debug_link": "https://www.meta.com/debug/?mid=33bf8537d1bb45929999320dcbdd82f8",
+    "code": 1675012,
+    "api_error_code": null,
+    "summary": "Your Request Couldn't be Processed",
+    "description": "There was a problem with this request. Try again later.",
+    "description_html": null,
+    "description_raw": "There was a problem with this request. Try again later.",
+    "is_silent": false,
+    "is_transient": false,
+    "is_not_critical": false,
+    "requires_reauth": false,
+    "allow_user_retry": false,
+    "debug_info": null,
+    "query_path": null,
+    "fbtrace_id": "GEMEZ0a5FCU",
+    "www_request_id": "ANwUth9FkldLGeLkmGy4_09"
+  }
+]
+ERROR:__main__:📋 Sent variable types: {'activeStatus': 'str', 'adType': 'str', 'bylines': 'list', 'collationToken': 'NoneType', 'contentLanguages': 'list', 'countries': 'list', 'cursor': 'NoneType', 'excludedIDs': 'list', 'first': 'int', 'isTargetedCountry': 'bool', 'location': 'NoneType', 'mediaType': 'str', 'multiCountryFilterMode': 'NoneType', 'pageIDs': 'list', 'potentialReachInput': 'NoneType', 'publisherPlatforms': 'list', 'queryString': 'NoneType', 'regions': 'NoneType', 'searchType': 'str', 'sessionID': 'str', 'sortData': 'NoneType', 'source': 'NoneType', 'startDate': 'NoneType', 'v': 'str', 'viewAllPageID': 'str'}
+INFO:__main__:Saved error debug to /home/user/fb-ad-scraper/out/debug_graphql_error_0.json
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 798766270296630...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 160s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 7 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +16 ads from advertiser 798766270296630
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 106235069406072...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+ERROR:__main__:❌ [fitness] Error: max_retries
+INFO:__main__:🏁 [fitness] DONE! 2463 ads in 1742s
+INFO:__main__:⏱️ [fitness] Done: 2463 ads in 1763.23s (1.40 ads/sec)
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ [hiking] +29 ads from advertiser 106235069406072
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 111053481900254...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 9 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +8 ads from advertiser 111053481900254
+INFO:__main__:📊 [hiking] Total: 3204 ads | 1744s | 1.8 ads/sec
+INFO:__main__:📖 [hiking] Keyword search page 25...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+INFO:__main__:📄 HTTP fetch: 9 ads, has_next=True
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 116661775075342...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 2 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +1 ads from advertiser 116661775075342
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 91454100943...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 9 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 1 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 6 ads, has_next=True
+INFO:__main__:  ✨ [hiking] +15 ads from advertiser 91454100943
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 100762179594676...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 4 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +3 ads from advertiser 100762179594676
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 198323380253...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 7 ads, has_next=False
+INFO:__main__:  ✨ [hiking] +16 ads from advertiser 198323380253
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 117658894943673...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 1 ads, has_next=False
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 691880284292089...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ [hiking] +29 ads from advertiser 691880284292089
+INFO:__main__:🕵️ [hiking] Deep scraping advertiser 288243917712403...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+ERROR:__main__:GraphQL errors: [
+  {
+    "message": "A server error missing_required_variable_value occured. Check server logs for details.",
+    "severity": "WARNING"
+  }
+]
+INFO:__main__:Response has data despite errors, trying to parse...
+INFO:__main__:📄 HTTP fetch: 10 ads, has_next=True
+INFO:__main__:  ✨ [hiking] +29 ads from advertiser 288243917712403
+INFO:__main__:📊 [hiking] Total: 3304 ads | 1807s | 1.8 ads/sec
+WARNING:__main__:⏰ [hiking] Hit 30min time limit with 3304 ads
+INFO:__main__:🏁 [hiking] DONE! 3304 ads in 1807s
+INFO:__main__:⏱️ [hiking] Done: 3304 ads in 1824.32s (1.81 ads/sec)
+
+INFO:__main__:📊 [yoga] Total: 2027 ads | 1851s | 1.1 ads/sec
+WARNING:__main__:⏰ [yoga] Hit 30min time limit with 2027 ads
+INFO:__main__:🏁 [yoga] DONE! 2027 ads in 1851s
+INFO:__main__:⏱️ [yoga] Done: 2027 ads in 1885.12s (1.08 ads/sec)
+INFO:__main__:🕵️ [jewelry] Deep scraping advertiser 404279186799345...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 10s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 20s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 40s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 80s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 160s before retry...
+INFO:__main__:🕵️ [jewelry] Deep scraping advertiser 622699101129345...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 10s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 20s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 40s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 80s before retry...
+INFO:httpx:HTTP Request: POST https://www.facebook.com/api/graphql/ "HTTP/1.1 200 OK"
+WARNING:__main__:Rate limited (GraphQL), waiting 160s before retry...
+INFO:__main__:📊 [jewelry] Total: 2360 ads | 2540s | 0.9 ads/sec
+WARNING:__main__:⏰ [jewelry] Hit 30min time limit with 2360 ads
+INFO:__main__:🏁 [jewelry] DONE! 2360 ads in 2540s
+INFO:__main__:⏱️ [jewelry] Done: 2360 ads in 2558.17s (0.92 ads/sec)
+
+============================================================
+  FINAL RESULTS SUMMARY
+============================================================
+  Keyword                   Ads    Advertisers
+  --------------------------------------------
+  fitness                  2463            134   (18.4 ads/advertiser)
+  jewelry                  2360            117   (20.2 ads/advertiser)
+  watches                  2269            137   (16.6 ads/advertiser)
+  hiking                   3304            178   (18.6 ads/advertiser)
+  yoga                     2027            119   (17.0 ads/advertiser)
+  --------------------------------------------
+  TOTAL                   12423            685
+
+  💾 Saved to: /home/user/fb-ad-scraper/out/hybrid_ads_100.json
+============================================================
+
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:~/fb-ad-scraper$ 
+(venv) user@81dfd96e-7fd0-4cbb-859a-5eabffd96c5a:~/fb-ad-scraper$ 

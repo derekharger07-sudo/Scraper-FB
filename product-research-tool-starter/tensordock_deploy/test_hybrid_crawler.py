@@ -331,7 +331,7 @@ class HybridFacebookCrawler:
         if "first" in variables:
             variables["first"] = ADS_PER_PAGE
         if "queryString" in variables:
-            variables["queryString"] = "" if page_id else keyword
+            variables["queryString"] = keyword if not page_id else ""
         if "excludedIDs" in variables:
             variables["excludedIDs"] = []
         
@@ -343,7 +343,7 @@ class HybridFacebookCrawler:
             if "searchType" in variables:
                 variables["searchType"] = "PAGE"
             if "queryString" in variables:
-                variables["queryString"] = None
+                variables["queryString"] = ""
         
         return variables
 
