@@ -3,7 +3,7 @@ modules = ["python-3.11", "postgresql-16"]
 
 [nix]
 channel = "stable-25_05"
-packages = ["cargo", "chromium", "freetype", "gitFull", "lcms2", "libGL", "libGLU", "libiconv", "libimagequant", "libjpeg", "libtiff", "libuv", "libwebp", "libxcrypt", "libyaml", "openjpeg", "playwright-driver", "rustc", "tcl", "tesseract", "tk", "zlib", "nspr", "nss", "dbus", "at-spi2-atk", "cups", "xorg.libXcomposite", "xorg.libXdamage", "xorg.libXfixes", "mesa", "libxkbcommon", "cairo", "pango", "alsa-lib", "at-spi2-core", "libgbm"]
+packages = ["alsa-lib", "at-spi2-atk", "at-spi2-core", "cairo", "cargo", "chromium", "cups", "dbus", "freetype", "gitFull", "lcms2", "libGL", "libGLU", "libgbm", "libiconv", "libimagequant", "libjpeg", "libtiff", "libuv", "libwebp", "libxcrypt", "libxkbcommon", "libyaml", "mesa", "nspr", "nss", "openjpeg", "pango", "playwright-driver", "rustc", "tcl", "tesseract", "tk", "xorg.libXcomposite", "xorg.libXdamage", "xorg.libXfixes", "zlib"]
 
 [unitTest]
 language = "python3"
