@@ -22,6 +22,7 @@ import argparse
 import threading
 from pathlib import Path
 from datetime import datetime
+from typing import List, Dict, Optional, Any, Union
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.parse import urlparse
 
@@ -67,7 +68,7 @@ def test_connection():
         return False
 
 
-def download_media(url: str, timeout: int = 30) -> bytes:
+def download_media(url: str, timeout: int = 30) -> Optional[bytes]:
     try:
         with httpx.Client(timeout=timeout, follow_redirects=True) as client:
             resp = client.get(url)
@@ -75,6 +76,21 @@ def download_media(url: str, timeout: int = 30) -> bytes:
             return resp.content
     except Exception as e:
         logger.warning(f"Failed to download {url[:80]}...: {e}")
+        return None
+
+
+def upload_to_b2(s3_client, data: bytes, key: str, content_type: str = "application/octet-stream") -> Optional[str]:
+    try:
+        s3_client.put_object(
+            Bucket=B2_BUCKET_NAME,
+            Key=key,
+            Body=data,
+            ContentType=content_type,
+        )
+        public_url = f"{B2_ENDPOINT_URL}/{B2_BUCKET_NAME}/{key}"
+        return public_url
+    except Exception as e:
+        logger.error(f"Failed to upload {key}: {e}")
         return None
 
 
@@ -110,21 +126,6 @@ def get_content_type(ext: str) -> str:
         ".webm": "video/webm",
     }
     return mapping.get(ext, "application/octet-stream")
-
-
-def upload_to_b2(s3_client, data: bytes, key: str, content_type: str = "application/octet-stream") -> str:
-    try:
-        s3_client.put_object(
-            Bucket=B2_BUCKET_NAME,
-            Key=key,
-            Body=data,
-            ContentType=content_type,
-        )
-        public_url = f"{B2_ENDPOINT_URL}/{B2_BUCKET_NAME}/{key}"
-        return public_url
-    except Exception as e:
-        logger.error(f"Failed to upload {key}: {e}")
-        return None
 
 
 stats_lock = threading.Lock()
