@@ -1,0 +1,139 @@
+  "publisher_platform": [
+          "FACEBOOK",
+          "INSTAGRAM",
+          "AUDIENCE_NETWORK"
+        ],
+        "start_date": 1690268400,
+        "contains_sensitive_content": false,
+        "total_active_time": null,
+        "regional_regulation_data": {
+          "finserv": {
+            "is_deemed_finserv": false,
+            "is_limited_delivery": false
+          },
+          "tw_anti_scam": {
+            "is_limited_delivery": false
+          }
+        },
+        "hide_data_status": "NONE",
+        "fev_info": null,
+        "ad_id": null,
+        "targeted_or_reached_countries": []
+      }
+    },
+    {
+      "ad_archive_id": "404585779207837",
+      "page_name": "Ang\u00ea",
+      "page_id": "144719459286954",
+      "start_date": 1719298800,
+      "is_active": true,
+      "collation_count": 1,
+      "cta_text": "Shop now",
+      "cta_type": "SHOP_NOW",
+      "link_url": "https://www.useange.com.br/athletica/c",
+      "link_title": "Athletica - Ang\u00ea",
+      "link_description": "Este site utiliza cookies (pr\u00f3prios e de terceiros) para oferecer a voc\u00ea a melhor experi\u00eancia poss\u00edvel em sua navega\u00e7\u00e3o.",
+      "body_text": "Que tal come\u00e7ar a semana com este look queridinho da Athletica, escolhido pela maravilhosa @pallomaolii ?\n\nAcesse nosso site e confira!",
+      "image_urls": [
+        "https://scontent.fyzd1-3.fna.fbcdn.net/v/t39.35426-6/449132291_502057492176019_3679202876573057499_n.jpg?stp=dst-jpg_s600x600_tt6&_nc_cat=100&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=DU48M0pyP-IQ7kNvwGbzPYB&_nc_oc=AdlMcoS-lB0sFCmiR6YYGJLaHuKAzHkJg-ENPokOUP2RBbbxvgCRrm7Nrx9ruA4zkCA&_nc_zt=14&_nc_ht=scontent.fyzd1-3.fna&_nc_gid=DXlejXPSksUiZj-g10oxsA&oh=00_AfvP0npXIYIZ9c_WvXUbtLYK4-WjVTOxUeNrej27XhtE6Q&oe=699B4266"
+      ],
+      "video_urls": [],
+      "price": null,
+      "page_like_count": 227937,
+      "page_profile_picture_url": "https://scontent.fyzd1-3.fna.fbcdn.net/v/t39.35426-6/449203561_2186563368374234_9064957097928978489_n.jpg?stp=dst-jpg_s60x60_tt6&_nc_cat=100&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=LnnTZQ6Y0fMQ7kNvwEz3H7r&_nc_oc=AdmHkaMIs9lHNBjjNrgDsMlVphEY9UPyNaZlQLQ9COgjIpg9Pn0t-xX7jPfik7kW1yo&_nc_zt=14&_nc_ht=scontent.fyzd1-3.fna&_nc_gid=DXlejXPSksUiZj-g10oxsA&oh=00_AfufSrq9-i2F0RQ5Ak48UEuG1XQe-vGoVmPDRMANve4yEQ&oe=699B65FA",
+      "raw_snapshot": {
+        "ad_archive_id": "404585779207837",
+        "collation_count": 1,
+        "collation_id": "475555341830074",
+        "page_id": "144719459286954",
+        "snapshot": {
+          "branded_content": null,
+          "page_id": "144719459286954",
+          "page_is_deleted": false,
+          "page_profile_uri": "https://www.facebook.com/useange/",
+          "root_reshared_post": null,
+          "byline": null,
+          "disclaimer_label": null,
+          "page_name": "Ang\u00ea",
+          "page_profile_picture_url": "https://scontent.fyzd1-3.fna.fbcdn.net/v/t39.35426-6/449203561_2186563368374234_9064957097928978489_n.jpg?stp=dst-jpg_s60x60_tt6&_nc_cat=100&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=LnnTZQ6Y0fMQ7kNvwEz3H7r&_nc_oc=AdmHkaMIs9lHNBjjNrgDsMlVphEY9UPyNaZlQLQ9COgjIpg9Pn0t-xX7jPfik7kW1yo&_nc_zt=14&_nc_ht=scontent.fyzd1-3.fna&_nc_gid=DXlejXPSksUiZj-g10oxsA&oh=00_AfufSrq9-i2F0RQ5Ak48UEuG1XQe-vGoVmPDRMANve4yEQ&oe=699B65FA",
+          "event": null,
+          "caption": "useange.com.br",
+          "cta_text": "Shop now",
+          "cards": [],
+          "body": {
+            "text": "Que tal come\u00e7ar a semana com este look queridinho da Athletica, escolhido pela maravilhosa @pallomaolii ?\n\nAcesse nosso site e confira!"
+          },
+          "cta_type": "SHOP_NOW",
+          "display_format": "IMAGE",
+          "link_description": "Este site utiliza cookies (pr\u00f3prios e de terceiros) para oferecer a voc\u00ea a melhor experi\u00eancia poss\u00edvel em sua navega\u00e7\u00e3o.",
+          "link_url": "https://www.useange.com.br/athletica/c",
+          "images": [
+            {
+              "image_crops": [],
+              "original_image_url": "https://scontent.fyzd1-3.fna.fbcdn.net/v/t39.35426-6/449075465_437309852458304_2348807330922611516_n.jpg?_nc_cat=100&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=LQ_x7oBn2BYQ7kNvwG5qSia&_nc_oc=AdnnqPx8B6Rwk9gjPgG1WEI_QxMRcDwBxZmkgqvqaZd1SU4e7rraXXVfso3OzwyGyPc&_nc_zt=14&_nc_ht=scontent.fyzd1-3.fna&_nc_gid=DXlejXPSksUiZj-g10oxsA&oh=00_AftHXsmC-mepmeqNoJTnIVJu6IvHIt4bGHR920ISBC968w&oe=699B36F8",
+              "resized_image_url": "https://scontent.fyzd1-3.fna.fbcdn.net/v/t39.35426-6/449132291_502057492176019_3679202876573057499_n.jpg?stp=dst-jpg_s600x600_tt6&_nc_cat=100&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=DU48M0pyP-IQ7kNvwGbzPYB&_nc_oc=AdlMcoS-lB0sFCmiR6YYGJLaHuKAzHkJg-ENPokOUP2RBbbxvgCRrm7Nrx9ruA4zkCA&_nc_zt=14&_nc_ht=scontent.fyzd1-3.fna&_nc_gid=DXlejXPSksUiZj-g10oxsA&oh=00_AfvP0npXIYIZ9c_WvXUbtLYK4-WjVTOxUeNrej27XhtE6Q&oe=699B4266",
+              "watermarked_resized_image_url": ""
+            }
+          ],
+          "page_categories": [
+            "Website"
+          ],
+          "page_like_count": 227937,
+          "title": "Athletica - Ang\u00ea",
+          "videos": [],
+          "is_reshared": false,
+          "extra_links": [],
+          "extra_texts": [],
+          "extra_images": [],
+          "extra_videos": [],
+          "country_iso_code": null,
+          "brazil_tax_id": null,
+          "additional_info": null,
+          "ec_certificates": []
+        },
+        "is_active": true,
+        "has_user_reported": false,
+        "report_count": null,
+        "menu_items": [],
+        "state_media_run_label": null,
+        "page_is_deleted": false,
+        "page_name": "Ang\u00ea",
+        "impressions_with_index": {
+          "impressions_text": null,
+          "impressions_index": -1
+        },
+        "gated_type": "ELIGIBLE",
+        "categories": [
+          "UNKNOWN"
+        ],
+        "is_aaa_eligible": false,
+        "contains_digital_created_media": false,
+        "reach_estimate": null,
+        "currency": "",
+        "spend": null,
+        "end_date": 1771401600,
+        "publisher_platform": [
+          "FACEBOOK",
+          "INSTAGRAM",
+          "AUDIENCE_NETWORK",
+          "MESSENGER"
+        ],
+        "start_date": 1719298800,
+        "contains_sensitive_content": false,
+        "total_active_time": null,
+        "regional_regulation_data": {
+          "finserv": {
+            "is_deemed_finserv": false,
+            "is_limited_delivery": false
+          },
+          "tw_anti_scam": {
+            "is_limited_delivery": false
+          }
+        },
+        "hide_data_status": "NONE",
+        "fev_info": null,
+        "ad_id": null,
+        "targeted_or_reached_countries": []
+      }
+    },
+    {
