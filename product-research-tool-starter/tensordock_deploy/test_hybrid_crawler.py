@@ -19,12 +19,11 @@ import re
 import time
 import asyncio
 import httpx
-import logging
-from datetime import datetime
 from pathlib import Path
 from typing import Optional, Dict, Any, List
 from urllib.parse import parse_qs, unquote
 from playwright.async_api import async_playwright
+import logging
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -624,32 +623,25 @@ class HybridFacebookCrawler:
         # Extract duplicate count (collation_count)
         collation_count = snapshot.get("collation_count", 1)
 
-        # Helper to convert timestamp to readable date
-        def _format_date(ts):
-            if not ts: return None
-            try:
-                return datetime.fromtimestamp(ts).strftime('%Y-%m-%d')
-            except:
-                return str(ts)
-
         return {
             "ad_archive_id": ad.get("ad_archive_id"),
-            "advertiser_name": ad.get("page_name"),
+            "page_name": ad.get("page_name"),
             "page_id": ad.get("page_id"),
-            "start_date": _format_date(ad.get("start_date")),
+            "start_date": ad.get("start_date"),
             "is_active": ad.get("is_active"),
             "collation_count": collation_count,
             "cta_text": inner.get("cta_text"),
-            "landing_page_url": inner.get("link_url"),
-            "product_name": inner.get("title"),
-            "description": inner.get("link_description"),
+            "cta_type": inner.get("cta_type"),
+            "link_url": inner.get("link_url"),
+            "link_title": inner.get("title"),
+            "link_description": inner.get("link_description"),
             "body_text": body_text,
             "image_urls": images,
             "video_urls": videos,
             "price": price,
             "page_like_count": inner.get("page_like_count"),
             "page_profile_picture_url": inner.get("page_profile_picture_url"),
-            "publisher_platforms": snapshot.get("publisher_platform", []),
+            "raw_snapshot": snapshot # Keep original just in case
         }
 
     async def scrape(
