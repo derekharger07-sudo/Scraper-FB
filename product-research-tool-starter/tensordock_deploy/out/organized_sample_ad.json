@@ -1,28 +1,21 @@
 {
   "ad_archive_id": "404585779207837",
-  "product_summary": {
-    "brand_name": "Angê",
-    "product_name": "Athletica - Angê",
-    "price": "Not Detected (null)",
-    "landing_page": "https://www.useange.com.br/athletica/c"
-  },
-  "ad_content": {
-    "headline": "Athletica - Angê",
-    "body_text": "Que tal começar a semana com este look queridinho da Athletica, escolhido pela maravilhosa @pallomaolii ?\n\nAcesse nosso site e confira!",
-    "cta": "Shop now",
-    "description": "Este site utiliza cookies (próprios e de terceiros) para oferecer a você a melhor experiência possível em sua navegação."
-  },
-  "media": {
-    "images": [
-      "https://scontent.fyzd1-3.fna.fbcdn.net/v/t39.35426-6/449132291_502057492176019_3679202876573057499_n.jpg..."
-    ],
-    "videos": [],
-    "profile_picture": "https://scontent.fyzd1-3.fna.fbcdn.net/v/t39.35426-6/449203561_2186563368374234_9064957097928978489_n.jpg..."
-  },
-  "stats": {
-    "page_likes": 227937,
-    "is_active": true,
-    "start_date": "2024-06-25 (Timestamp: 1719298800)",
-    "platforms": ["FACEBOOK", "INSTAGRAM", "AUDIENCE_NETWORK", "MESSENGER"]
-  }
+  "advertiser_name": "Angê",
+  "page_id": "144719459286954",
+  "start_date": "2024-06-25",
+  "is_active": true,
+  "collation_count": 1,
+  "cta_text": "Shop now",
+  "landing_page_url": "https://www.useange.com.br/athletica/c",
+  "product_name": "Athletica - Angê",
+  "description": "Este site utiliza cookies (próprios e de terceiros) para oferecer a você a melhor experiência possível em sua navegação.",
+  "body_text": "Que tal começar a semana com este look queridinho da Athletica, escolhido pela maravilhosa @pallomaolii ?\n\nAcesse nosso site e confira!",
+  "image_urls": [
+    "https://scontent.fyzd1-3.fna.fbcdn.net/v/t39.35426-6/449132291_502057492176019_3679202876573057499_n.jpg..."
+  ],
+  "video_urls": [],
+  "price": null,
+  "page_like_count": 227937,
+  "page_profile_picture_url": "https://scontent.fyzd1-3.fna.fbcdn.net/v/t39.35426-6/449203561_2186563368374234_9064957097928978489_n.jpg...",
+  "publisher_platforms": ["FACEBOOK", "INSTAGRAM", "AUDIENCE_NETWORK", "MESSENGER"]
 }
