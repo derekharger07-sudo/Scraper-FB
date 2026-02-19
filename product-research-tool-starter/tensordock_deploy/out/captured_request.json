@@ -9,7 +9,7 @@
     "countries": [
       "US"
     ],
-    "cursor": "AQHS49mU0lyPHYd7l76eNmz6KbrSvvS9erl7aO3BNliYSLNI7gVSmgwtyUDq9iJ2dtn8",
+    "cursor": "AQHS54-p2KVOLDHp_Ku6CfeJA-jBUwC0a0sbmlSOczG0ggJT0EdBZR2nZ0kaLIXGF-kk",
     "excludedIDs": null,
     "first": 10,
     "isTargetedCountry": false,
@@ -19,14 +19,14 @@
     "pageIDs": [],
     "potentialReachInput": null,
     "publisherPlatforms": [],
-    "queryString": "hiking",
+    "queryString": "fitness",
     "regions": null,
     "searchType": "keyword_unordered",
-    "sessionID": "9582cd84-e38e-4d72-9599-0485940907e1",
+    "sessionID": "d1a3190c-ecaa-4300-a07c-0c55296f2076",
     "sortData": null,
     "source": null,
     "startDate": null,
-    "v": "5741d2",
+    "v": "71cbcc",
     "viewAllPageID": "0"
   },
   "form_fields": [
