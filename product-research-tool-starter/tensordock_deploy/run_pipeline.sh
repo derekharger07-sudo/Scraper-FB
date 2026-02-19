@@ -20,13 +20,12 @@ then
 fi
 
 # 1. Start Scraper in a screen session named 'scraper'
-# This runs your exact command inside a background screen
-screen -dmS scraper python3 test_hybrid_crawler.py --keywords "$KEYWORDS" --target "$TARGET" --workers "$SCRAPER_WORKERS"
+# Added 'cd' to ensure it runs in the correct directory and using full path for python
+screen -dmS scraper bash -c "cd $(dirname \"$0\") && /usr/bin/python3 test_hybrid_crawler.py --keywords '$KEYWORDS' --target $TARGET --workers $SCRAPER_WORKERS"
 echo "✅ Scraper started in screen 'scraper'"
 
 # 2. Start Uploader in a screen session named 'uploader' (with 30s delay)
-# This also runs in the background
-screen -dmS uploader bash -c "sleep 30 && python3 b2_uploader.py --workers $UPLOADER_WORKERS"
+screen -dmS uploader bash -c "sleep 30 && cd $(dirname \"$0\") && /usr/bin/python3 b2_uploader.py --workers $UPLOADER_WORKERS"
 echo "✅ Uploader started in screen 'uploader'"
 
 echo "--------------------------------------------------------"
