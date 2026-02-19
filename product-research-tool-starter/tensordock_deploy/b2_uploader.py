@@ -33,13 +33,17 @@ from botocore.config import Config
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
-B2_KEY_ID = os.environ.get("B2_APPLICATION_KEY_ID", "")
-B2_APP_KEY = os.environ.get("B2_APPLICATION_KEY", "")
-B2_BUCKET_NAME = os.environ.get("B2_BUCKET_NAME", "")
-B2_ENDPOINT_URL = os.environ.get("B2_ENDPOINT_URL", "")
+B2_KEY_ID = os.environ.get("B2_APPLICATION_KEY_ID", "").strip()
+B2_APP_KEY = os.environ.get("B2_APPLICATION_KEY", "").strip()
+B2_BUCKET_NAME = os.environ.get("B2_BUCKET_NAME", "").strip()
+B2_ENDPOINT_URL = os.environ.get("B2_ENDPOINT_URL", "").strip()
 
-if not B2_ENDPOINT_URL.startswith("http"):
+if B2_ENDPOINT_URL:
+    # Remove any extra https:// prefixes that might have been added by strip or env var
+    B2_ENDPOINT_URL = B2_ENDPOINT_URL.replace("https://", "").replace("http://", "")
     B2_ENDPOINT_URL = f"https://{B2_ENDPOINT_URL}"
+else:
+    logger.error("B2_ENDPOINT_URL is not set in environment variables")
 
 OUTPUT_DIR = Path(__file__).parent / "out"
 
