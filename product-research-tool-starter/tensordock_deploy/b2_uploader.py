@@ -302,6 +302,25 @@ def run_upload(input_file: str, skip_media: bool = False, max_workers: int = 5):
     print(f"  Local copy:       {local_output}")
     print("=" * 60 + "\n")
 
+    # After successful upload, move the input file to an 'uploaded' archive
+    archive_dir = input_path.parent / "uploaded"
+    archive_dir.mkdir(exist_ok=True)
+    
+    # Rename with timestamp to avoid collisions
+    archive_name = f"{input_path.stem}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{input_path.suffix}"
+    try:
+        input_path.rename(archive_dir / archive_name)
+        logger.info(f"Archived input file to {archive_dir / archive_name}")
+        
+        # Cleanup old archives (keep only past 3 days)
+        now = time.time()
+        for old_file in archive_dir.glob("*.json"):
+            if now - old_file.stat().st_mtime > 3 * 24 * 3600:
+                old_file.unlink()
+                logger.info(f"Deleted old archive: {old_file.name}")
+    except Exception as e:
+        logger.error(f"Failed to archive/cleanup input file: {e}")
+
     return json_url
 
 
