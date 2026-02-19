@@ -20,12 +20,12 @@ then
 fi
 
 # 1. Start Scraper in a screen session named 'scraper'
-# Added 'cd' to ensure it runs in the correct directory and using full path for python
-screen -dmS scraper bash -c "cd $(dirname \"$0\") && /usr/bin/python3 test_hybrid_crawler.py --keywords '$KEYWORDS' --target $TARGET --workers $SCRAPER_WORKERS"
+# This version uses a simpler command to help debug why it's closing
+screen -dmS scraper bash -c "cd $(dirname \"$0\") && python3 test_hybrid_crawler.py --keywords '$KEYWORDS' --target $TARGET --workers $SCRAPER_WORKERS; echo '---'; echo 'SCRAPER STOPPED'; echo 'If you see this, the python script finished or crashed.'; exec bash"
 echo "✅ Scraper started in screen 'scraper'"
 
 # 2. Start Uploader in a screen session named 'uploader' (with 30s delay)
-screen -dmS uploader bash -c "sleep 30 && cd $(dirname \"$0\") && /usr/bin/python3 b2_uploader.py --workers $UPLOADER_WORKERS"
+screen -dmS uploader bash -c "sleep 30 && cd $(dirname \"$0\") && python3 b2_uploader.py --workers $UPLOADER_WORKERS; echo '---'; echo 'UPLOADER STOPPED'; exec bash"
 echo "✅ Uploader started in screen 'uploader'"
 
 echo "--------------------------------------------------------"
