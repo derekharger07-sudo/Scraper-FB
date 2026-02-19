@@ -20,15 +20,17 @@ then
 fi
 
 # 1. Start Scraper in a screen session named 'scraper'
+# This runs your exact command inside a background screen
 screen -dmS scraper python3 test_hybrid_crawler.py --keywords "$KEYWORDS" --target "$TARGET" --workers "$SCRAPER_WORKERS"
 echo "✅ Scraper started in screen 'scraper'"
 
 # 2. Start Uploader in a screen session named 'uploader' (with 30s delay)
+# This also runs in the background
 screen -dmS uploader bash -c "sleep 30 && python3 b2_uploader.py --workers $UPLOADER_WORKERS"
 echo "✅ Uploader started in screen 'uploader'"
 
 echo "--------------------------------------------------------"
-echo "To watch the SCRAPER: screen -r scraper"
-echo "To watch the UPLOADER: screen -r uploader"
-echo "To exit a view without stopping the process: Press Ctrl+A then D"
+echo "To SEE your scraper logs (like before): screen -r scraper"
+echo "To SEE your uploader logs:             screen -r uploader"
+echo "To EXIT the view (keep it running):    Press Ctrl+A then D"
 echo "--------------------------------------------------------"
