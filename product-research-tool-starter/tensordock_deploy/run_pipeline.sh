@@ -6,37 +6,29 @@ TARGET=100
 SCRAPER_WORKERS=5
 UPLOADER_WORKERS=50
 
-# Create a logs directory if it doesn't exist
-mkdir -p logs
-
-echo "🚀 Starting Parallel Ad Intelligence Pipeline..."
-echo "📂 Scraper logs: tail -f logs/scraper.log"
-echo "📂 Uploader logs: tail -f logs/uploader.log"
-
-# 1. Start the Scraper in the background
-nohup python3 test_hybrid_crawler.py --keywords "$KEYWORDS" --target "$TARGET" --workers "$SCRAPER_WORKERS" > logs/scraper.log 2>&1 &
-SCRAPER_PID=$!
-echo "✅ Scraper started (PID: $SCRAPER_PID)"
-
-# 2. Wait 30 seconds for the first batch of data
-echo "⏳ Waiting 30s for initial data..."
-sleep 30
-
-# 3. Start the Uploader in the background
-nohup python3 b2_uploader.py --workers "$UPLOADER_WORKERS" > logs/uploader.log 2>&1 &
-UPLOADER_PID=$!
-echo "✅ Uploader started (PID: $UPLOADER_PID)"
-
+echo "🚀 Starting Parallel Ad Intelligence Pipeline (Screen Mode)..."
 echo "--------------------------------------------------------"
-echo "To watch the Scraper logs, run: tail -f logs/scraper.log"
-echo "To watch the Uploader logs, run: tail -f logs/uploader.log"
+echo "This script uses 'screen' to run processes in the background."
+echo "No log files will be created on disk."
 echo "--------------------------------------------------------"
 
-# Wait for scraper to finish
-wait $SCRAPER_PID
-echo "🏁 Scraper finished. Running final upload catch-up..."
+# Check if screen is installed
+if ! command -v screen &> /dev/null
+then
+    echo "❌ 'screen' is not installed. Installing it now..."
+    sudo apt-get update && sudo apt-get install -y screen
+fi
 
-# Final uploader run to ensure everything is synced
-python3 b2_uploader.py --workers "$UPLOADER_WORKERS" >> logs/uploader.log 2>&1
+# 1. Start Scraper in a screen session named 'scraper'
+screen -dmS scraper python3 test_hybrid_crawler.py --keywords "$KEYWORDS" --target "$TARGET" --workers "$SCRAPER_WORKERS"
+echo "✅ Scraper started in screen 'scraper'"
 
-echo "✨ All tasks complete!"
+# 2. Start Uploader in a screen session named 'uploader' (with 30s delay)
+screen -dmS uploader bash -c "sleep 30 && python3 b2_uploader.py --workers $UPLOADER_WORKERS"
+echo "✅ Uploader started in screen 'uploader'"
+
+echo "--------------------------------------------------------"
+echo "To watch the SCRAPER: screen -r scraper"
+echo "To watch the UPLOADER: screen -r uploader"
+echo "To exit a view without stopping the process: Press Ctrl+A then D"
+echo "--------------------------------------------------------"
