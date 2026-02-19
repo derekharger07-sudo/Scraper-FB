@@ -2,8 +2,8 @@
 
 # Configuration
 KEYWORDS="hiking,yoga,fitness,jewelry,camping"
-TARGET=100
-SCRAPER_WORKERS=5
+TARGET=500
+SCRAPER_WORKERS=10
 UPLOADER_WORKERS=50
 
 echo "🚀 Starting Parallel Ad Intelligence Pipeline (Screen Mode)..."
