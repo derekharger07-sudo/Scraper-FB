@@ -23,6 +23,7 @@ playwright install chromium
 chmod +x run_pipeline.sh
 
 # 3. Start the whole operation
+# IMPORTANT: Use ./ to run from current directory
 ./run_pipeline.sh
 ```
 
