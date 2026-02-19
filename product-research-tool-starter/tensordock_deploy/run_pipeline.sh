@@ -20,12 +20,14 @@ then
 fi
 
 # 1. Start Scraper in a screen session named 'scraper'
-# This version uses a simpler command to help debug why it's closing
-screen -dmS scraper bash -c "cd $(dirname \"$0\") && python3 test_hybrid_crawler.py --keywords '$KEYWORDS' --target $TARGET --workers $SCRAPER_WORKERS; echo '---'; echo 'SCRAPER STOPPED'; echo 'If you see this, the python script finished or crashed.'; exec bash"
+# Added 'cd' to the current directory of the script
+# Added 'which python3' to confirm path
+# Added 'ls' to confirm files are present
+screen -dmS scraper bash -c "cd \"$(dirname \"$0\")\"; echo \"Current Dir: \$(pwd)\"; ls -l test_hybrid_crawler.py; which python3; python3 test_hybrid_crawler.py --keywords '$KEYWORDS' --target $TARGET --workers $SCRAPER_WORKERS; echo '---'; echo 'SCRAPER STOPPED'; exec bash"
 echo "✅ Scraper started in screen 'scraper'"
 
 # 2. Start Uploader in a screen session named 'uploader' (with 30s delay)
-screen -dmS uploader bash -c "sleep 30 && cd $(dirname \"$0\") && python3 b2_uploader.py --workers $UPLOADER_WORKERS; echo '---'; echo 'UPLOADER STOPPED'; exec bash"
+screen -dmS uploader bash -c "sleep 30; cd \"$(dirname \"$0\")\"; python3 b2_uploader.py --workers $UPLOADER_WORKERS; echo '---'; echo 'UPLOADER STOPPED'; exec bash"
 echo "✅ Uploader started in screen 'uploader'"
 
 echo "--------------------------------------------------------"
