@@ -30,6 +30,16 @@ import httpx
 import boto3
 from botocore.config import Config
 
+try:
+    from ad_schema import normalize_ad, normalize_ads_batch
+except ImportError:
+    import importlib.util
+    _spec = importlib.util.spec_from_file_location("ad_schema", Path(__file__).parent / "ad_schema.py")
+    _mod = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    normalize_ad = _mod.normalize_ad
+    normalize_ads_batch = _mod.normalize_ads_batch
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
@@ -136,6 +146,7 @@ stats_lock = threading.Lock()
 
 
 def process_single_ad(s3_client, ad: dict, stats: dict) -> dict:
+    ad = normalize_ad(ad)
     ad_id = ad.get("ad_archive_id", "unknown")
     new_image_urls = []
     new_video_urls = []
@@ -204,8 +215,11 @@ def process_single_ad(s3_client, ad: dict, stats: dict) -> dict:
     ad["image_urls"] = new_image_urls
     ad["video_urls"] = new_video_urls
     ad["page_profile_picture_url"] = new_profile_pic
+    ad["b2_uploaded_at"] = datetime.utcnow().isoformat()
     if "raw_snapshot" in ad:
         del ad["raw_snapshot"]
+    if "snapshot" in ad:
+        del ad["snapshot"]
 
     with stats_lock:
         stats["ads_processed"] += 1
@@ -231,8 +245,9 @@ def run_upload(input_file: str, skip_media: bool = False, max_workers: int = 5):
     with open(input_path, "r") as f:
         data = json.load(f)
 
-    ads = data.get("ads", [])
-    logger.info(f"Found {len(ads)} ads to process")
+    ads = normalize_ads_batch(data.get("ads", []))
+    data["ads"] = ads
+    logger.info(f"Found {len(ads)} ads to process (schema normalized)")
 
     s3 = get_s3_client()
 

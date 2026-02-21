@@ -607,10 +607,16 @@ class HybridFacebookCrawler:
             link_desc = inner.get("link_description") or ""
             title = inner.get("title") or ""
             
+            page_profile_pic = None
+            page_profile = inner.get("page_profile_picture") or {}
+            if isinstance(page_profile, dict):
+                page_profile_pic = page_profile.get("uri")
+
             parsed_ads.append({
-                "ad_id": ad.get("ad_archive_id"),
+                "ad_archive_id": ad.get("ad_archive_id"),
                 "page_name": ad.get("page_name"),
                 "page_id": ad.get("page_id"),
+                "page_profile_picture_url": page_profile_pic,
                 "start_date": ad.get("start_date"),
                 "is_active": ad.get("is_active"),
                 "body_text": body_text,
@@ -618,9 +624,9 @@ class HybridFacebookCrawler:
                 "link_url": link_url,
                 "link_title": title,
                 "link_description": link_desc,
-                "images": images,
-                "videos": videos,
-                "collation_count": snapshot.get("collation_count", 1)
+                "image_urls": images,
+                "video_urls": videos,
+                "collation_count": snapshot.get("collation_count", 1),
             })
             
         return parsed_ads
@@ -671,7 +677,7 @@ async def run_parallel_tasks(keywords: List[str], target_per_keyword: int, worke
     for i, result in enumerate(results):
         kw = keywords[i]
         if result:
-            advertisers = len(set(ad["page_id"] for ad in result))
+            advertisers = len(set(ad.get("page_id", "") for ad in result))
             total_ads += len(result)
             total_advertisers += advertisers
             all_ads_combined.extend(result)

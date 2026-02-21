@@ -31,6 +31,16 @@ from urllib.parse import urlparse
 import httpx
 from playwright.async_api import async_playwright
 
+try:
+    from ad_schema import normalize_ad, normalize_ads_batch
+except ImportError:
+    import importlib.util
+    _spec = importlib.util.spec_from_file_location("ad_schema", Path(__file__).parent / "ad_schema.py")
+    _mod = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    normalize_ad = _mod.normalize_ad
+    normalize_ads_batch = _mod.normalize_ads_batch
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
@@ -210,8 +220,9 @@ def calculate_score(ad: Dict) -> Dict:
 # 🚀 ENRICHMENT LOGIC
 # =========================================================
 async def enrich_ad(context, ad: Dict, semaphore, stats: Dict):
+    ad = normalize_ad(ad)
     url = ad.get("link_url")
-    ad_id = ad.get("ad_id", "Unknown")
+    ad_id = ad.get("ad_archive_id", "Unknown")
     if not url or "facebook.com" in url:
         stats["skipped"] += 1
         logger.info(f"⏩ Skipping ad {ad_id}: No valid landing page URL")
@@ -249,6 +260,7 @@ async def enrich_ad(context, ad: Dict, semaphore, stats: Dict):
             ad["page_type"] = detect_page_type(html, url)
             ad.update(detect_suppliers(html))
             
+            ad["enriched_at"] = datetime.utcnow().isoformat()
             stats["enriched"] += 1
             logger.info(f"✅ [AD {ad_id}] Success | Platform: {ad['platform_type']} | Page: {ad['page_type']} | Price: {ad['product_price']} | Time: {load_time:.2f}s")
             
@@ -267,25 +279,38 @@ async def main():
     parser.add_argument("--input", default=str(OUTPUT_DIR / "hybrid_ads_100.json"))
     parser.add_argument("--workers", type=int, default=10)
     args = parser.parse_args()
-    
-    if not Path(args.input).exists(): return logger.error("Input not found")
-    with open(args.input) as f: data = json.load(f)
+
+    input_path = Path(args.input)
+    if not input_path.exists():
+        return logger.error("Input not found")
+    with open(input_path) as f:
+        data = json.load(f)
     ads = data.get("ads", [])
-    
+
     stats = {"enriched": 0, "errors": 0, "skipped": 0, "total": len(ads), "start": time.time()}
     logger.info(f"🚀 Starting enrichment for {len(ads)} ads using {args.workers} workers...")
-    
+
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True, args=["--no-sandbox"])
         context = await browser.new_context(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
         sem = asyncio.Semaphore(args.workers)
-        tasks = [enrich_ad(context, ad, sem, stats) for ad in ads]
-        data["ads"] = await asyncio.gather(*tasks)
+        enrichment_tasks = [enrich_ad(context, ad, sem, stats) for ad in ads]
+        data["ads"] = await asyncio.gather(*enrichment_tasks)
         await browser.close()
-    
-    out = Path(args.input).parent / Path(args.input).name.replace(".json", "_enriched.json")
-    with open(out, "w") as f: json.dump(data, f, indent=2)
-    logger.info(f"Done! Enriched {stats['enriched']} ads. Saved to {out}")
+
+    data["enrichment_date"] = datetime.utcnow().isoformat()
+    data["enrichment_stats"] = {
+        "enriched": stats["enriched"],
+        "errors": stats["errors"],
+        "skipped": stats["skipped"],
+        "total": stats["total"],
+        "elapsed_seconds": round(time.time() - stats["start"], 1),
+    }
+
+    with open(input_path, "w") as f:
+        json.dump(data, f, indent=2)
+    logger.info(f"Done! Enriched {stats['enriched']}/{stats['total']} ads. Overwrote {input_path}")
+    logger.info(f"  Errors: {stats['errors']} | Skipped: {stats['skipped']} | Time: {time.time() - stats['start']:.1f}s")
 
 if __name__ == "__main__":
     asyncio.run(main())
