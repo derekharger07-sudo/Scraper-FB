@@ -211,16 +211,23 @@ def calculate_score(ad: Dict) -> Dict:
 # =========================================================
 async def enrich_ad(context, ad: Dict, semaphore, stats: Dict):
     url = ad.get("link_url")
+    ad_id = ad.get("ad_id", "Unknown")
     if not url or "facebook.com" in url:
         stats["skipped"] += 1
+        logger.info(f"⏩ Skipping ad {ad_id}: No valid landing page URL")
         return calculate_score(ad)
 
     async with semaphore:
         page = None
         try:
+            logger.info(f"🔍 [AD {ad_id}] Processing: {url}")
             page = await context.new_page()
             await page.route("**/*", lambda r: r.abort() if r.request.resource_type in ["image", "font", "media"] else r.continue_())
+            
+            start_time = time.time()
             await page.goto(url, wait_until="domcontentloaded", timeout=PAGE_TIMEOUT)
+            load_time = time.time() - start_time
+            
             await asyncio.sleep(1)
             
             html = await page.content()
@@ -241,10 +248,15 @@ async def enrich_ad(context, ad: Dict, semaphore, stats: Dict):
             ad["platform_type"] = detect_platform(html)
             ad["page_type"] = detect_page_type(html, url)
             ad.update(detect_suppliers(html))
+            
             stats["enriched"] += 1
+            logger.info(f"✅ [AD {ad_id}] Success | Platform: {ad['platform_type']} | Page: {ad['page_type']} | Price: {ad['product_price']} | Time: {load_time:.2f}s")
+            
         except Exception as e:
             stats["errors"] += 1
-            ad["enrichment_error"] = str(e)[:50]
+            error_msg = str(e)[:100]
+            ad["enrichment_error"] = error_msg
+            logger.error(f"❌ [AD {ad_id}] Error: {error_msg}")
         finally:
             if page: await page.close()
             
@@ -261,6 +273,8 @@ async def main():
     ads = data.get("ads", [])
     
     stats = {"enriched": 0, "errors": 0, "skipped": 0, "total": len(ads), "start": time.time()}
+    logger.info(f"🚀 Starting enrichment for {len(ads)} ads using {args.workers} workers...")
+    
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True, args=["--no-sandbox"])
         context = await browser.new_context(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
