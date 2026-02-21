@@ -228,9 +228,14 @@ async def enrich_ad(context, ad: Dict, semaphore, stats: Dict):
             
             ad["product_price"] = await page.evaluate("""() => {
                 const s = window.ShopifyAnalytics?.meta?.product;
-                if (s) return (window.Shopify?.currency?.active || '$') + (s.price/100).toFixed(2);
+                if (s && s.price) return (window.Shopify?.currency?.active || '$') + (s.price/100).toFixed(2);
                 const m = document.querySelector('meta[property="og:price:amount"]');
-                return m ? '$' + m.content : null;
+                if (m && m.content && !isNaN(parseFloat(m.content))) return '$' + m.content;
+                
+                // Fallback: search for price in text
+                const bodyText = document.body.innerText;
+                const priceMatch = bodyText.match(/([$€£¥]\s*\d+[.,]?\d*|\d+[.,]?\d*\s*[$€£¥])/);
+                return priceMatch ? priceMatch[0] : null;
             }""")
             
             ad["platform_type"] = detect_platform(html)
