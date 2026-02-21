@@ -46,13 +46,13 @@ PLATFORM_PATTERNS = {
         r"shopifycdn\.com", r"monorail-edge\.shopifysvc\.com",
         r"ShopifyAnalytics", r"shopify-payment-button", r"shopify-digital-wallet"
     ],
-    "woocommerce": [
-        r"wp-content/plugins/woocommerce", r"woocommerce",
-        r'class=["\'].*woocommerce.*["\']', r"generator.*woocommerce"
-    ],
     "wix": [
         r"_wix", r"static\.wixstatic\.com", r"wix\.com", r"X-Wix-",
         r"x-wix-request-id", r"x-wix-renderer-server"
+    ],
+    "woocommerce": [
+        r"wp-content/plugins/woocommerce", r"woocommerce",
+        r"class=[\"'].*woocommerce.*[\"']"
     ],
     "squarespace": [
         r"squarespace\.com", r"static1\.squarespace\.com",
@@ -62,13 +62,13 @@ PLATFORM_PATTERNS = {
         r"bigcommerce\.com", r"cdn[0-9]*\.bigcommerce\.com", r"x-bc-storefront-origin"
     ],
     "wordpress": [
-        r"wp-content", r"wp-includes", r"wordpress", r"generator.*wordpress"
+        r"wp-content", r"wp-includes", r"wordpress"
     ],
     "magento": [
         r"Mage\.Cookies", r"/static/frontend/", r"var/magento", r"x-magento-cache-id"
     ],
     "prestashop": [
-        r"prestashop", r"generator.*prestashop", r"content_only=1"
+        r"prestashop", r"content_only=1"
     ],
     "webflow": [
         r"webflow\.com", r"assets\.website-files\.com"
@@ -81,6 +81,17 @@ def detect_platform(html: str) -> str:
         for pattern in patterns:
             if re.search(pattern, html, re.IGNORECASE):
                 return platform
+        # Check meta tags (Matches platform_detector.py)
+        meta_patterns = {
+            "shopify": ["shopify-digital-wallet"],
+            "woocommerce": ["generator.*woocommerce"],
+            "wordpress": ["generator.*wordpress"],
+            "prestashop": ["generator.*prestashop"]
+        }
+        if platform in meta_patterns:
+            for mp in meta_patterns[platform]:
+                if re.search(f'<meta.*{mp}', html, re.IGNORECASE):
+                    return platform
     return "custom"
 
 # =========================================================
@@ -102,49 +113,82 @@ def detect_suppliers(html: str) -> Dict[str, bool]:
 # =========================================================
 # 🎯 PAGE TYPE DETECTION (Matches ProductPageDetectorV2 + AdvertorialDetector)
 # =========================================================
-SURVEY_PHRASES = ["take our quiz", "personalized plan", "start quiz", "calculate your", "step 1 of", "next question", "take the quiz", "start assessment", "start the quiz"]
+SURVEY_PHRASES = [
+    "take our quiz", "personalized plan", "start quiz", "calculate your",
+    "step 1 of", "next question", "take the quiz", "start assessment", "start the quiz"
+]
 SURVEY_URL_KEYWORDS = ["quiz", "assessment", "onboarding", "flow", "funnel"]
-AD_DISCLOSURES = ["sponsored", "advertorial", "partner content", "paid post", "this is an advertisement", "brand story", "presented by"]
-AFFILIATE_PATTERNS = [r"awin1\.com", r"impact\.com", r"rakuten", r"shareasale\.com", r"clickbank\.net", r"go\.[^/]+/track"]
+EDITORIAL_DISCLOSURES = [
+    "sponsored", "advertorial", "partner content", "paid post",
+    "this is an advertisement", "brand story", "presented by"
+]
+AFFILIATE_PATTERNS = [
+    r"awin1\.com", r"impact\.com", r"rakuten", r"shareasale\.com",
+    r"clickbank\.net", r"go\.[^/]+/track"
+]
 
 def detect_page_type(html: str, url: str) -> str:
     if not html: return "product_page"
-    h_lower = html.lower()
+    html_lower = html.lower()
     url_lower = url.lower() if url else ""
     
-    # 1. Survey Check
+    # 1. Survey Check (Pre-Guards)
     vis = re.sub(r'<script[^>]*>.*?</script>|<style[^>]*>.*?</style>|<[^>]+>', ' ', html, flags=re.DOTALL|re.IGNORECASE)
     vis_lower = vis.lower()
     if any(p in vis_lower for p in SURVEY_PHRASES) or any(k in url_lower for k in SURVEY_URL_KEYWORDS):
         return "survey_page"
     
-    # 2. Structural Product Check
-    has_cart = bool(re.search(r'action[^>]*="/cart/add"|<button[^>]*name="add"|class="single_add_to_cart_button"|wc-ajax=add_to_cart|data-product-id=', h_lower))
+    # 2. Structural Product Check (Matches ProductPageDetectorV2)
+    # P1: Cart form patterns
+    has_p1 = bool(re.search(r'action[^>]*="/cart/add"|<button[^>]*name="add"|class="single_add_to_cart_button"|wc-ajax=add_to_cart|data-product-id=', html_lower))
+    # P4: Price-Cart proximity
     has_price = bool(re.search(r'([$€£¥]\s*\d+[.,]?\d*|\d+[.,]?\d*\s*[$€£¥])', html))
-    if has_cart or (has_price and any(kw in h_lower for kw in ["add to cart", "buy now", "checkout", "shop now"])):
-        return "product_page"
+    has_cart_kw = any(kw in html_lower for kw in ["add to cart", "add to bag", "buy now", "purchase", "checkout"])
+    has_p4 = has_price and has_cart_kw
     
-    # 3. Advertorial Check
-    if any(d in vis_lower for d in AD_DISCLOSURES) or (sum(1 for p in AFFILIATE_PATTERNS if re.search(p, h_lower)) >= 2 and "<article" in h_lower):
+    if has_p1 and has_p4:
+        return "product_page"
+
+    # 3. Advertorial Check (Matches AdvertorialDetector)
+    # Check for disclosures
+    has_disclosure = any(d in vis_lower for d in EDITORIAL_DISCLOSURES)
+    # Check for article shell
+    has_article = bool(re.search(r'<article[^>]*>', html_lower))
+    word_count = len(vis.split())
+    
+    if has_disclosure or (has_article and word_count >= 600):
         return "advertorial"
-    if "<article" in h_lower and len(vis.split()) >= 600:
-        return "likely_advertorial"
         
     return "product_page"
 
 # =========================================================
 # 🏷️ PRODUCT NAME & PRICE (Enhanced Extraction)
 # =========================================================
-def extract_fallback_name(url: str) -> str:
+def extract_product_name(url: str, html: str) -> str:
+    # 1. Try URL-based extraction (Matches url_product_extractor.py)
     try:
-        path = urlparse(url).path
-        match = re.search(r'/products?/([^/?#]+)|/p/([^/?#]+)', path, re.IGNORECASE)
-        if match:
-            slug = match.group(1) or match.group(2)
-            return slug.replace('-', ' ').replace('_', ' ').title()
-        brand = urlparse(url).netloc.replace('www.', '').split('.')[0].title()
-        return f"{brand} Product"
-    except: return "Unknown Product"
+        parsed = urlparse(url)
+        path = parsed.path
+        product_patterns = [
+            r'/products?/([^/?#]+)', r'/p/([^/?#]+)', r'/items?/([^/?#]+)',
+            r'/shop/([^/?#]+)', r'/buy/([^/?#]+)'
+        ]
+        for pattern in product_patterns:
+            match = re.search(pattern, path, re.IGNORECASE)
+            if match:
+                slug = match.group(1).replace('-', ' ').replace('_', ' ').title()
+                if len(slug) > 3: return slug
+    except: pass
+
+    # 2. Fallback to Meta/Title (Matches landing_page_enricher logic)
+    try:
+        match = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', html, re.IGNORECASE)
+        if match: return match.group(1).strip()
+        match = re.search(r'<title>(.*?)</title>', html, re.IGNORECASE)
+        if match: return match.group(1).strip()
+    except: pass
+    
+    return "Unknown Product"
 
 # =========================================================
 # 🧮 SCORING (Matches app/scoring/ad_scoring.py)
@@ -180,10 +224,7 @@ async def enrich_ad(context, ad: Dict, semaphore, stats: Dict):
             await asyncio.sleep(1)
             
             html = await page.content()
-            ad["product_name"] = await page.evaluate("""() => {
-                const t = document.querySelector('meta[property="og:title"], meta[name="og:title"], h1');
-                return t ? t.content || t.textContent.trim() : null;
-            }""") or extract_fallback_name(url)
+            ad["product_name"] = extract_product_name(url, html)
             
             ad["product_price"] = await page.evaluate("""() => {
                 const s = window.ShopifyAnalytics?.meta?.product;
